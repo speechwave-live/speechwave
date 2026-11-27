@@ -59,4 +59,19 @@ defmodule SpeechwaveWeb.E2E.SessionAnalyticsTest do
     |> visit("/dashboard")
     |> assert_path("/users/log-in")
   end
+
+  # The LiveView tests can't run the .LocalTime hook, so this checks that the
+  # browser really rewrites the server's UTC text. Auckland is UTC+13 in
+  # November through March, so it can't be mistaken for the runner's own zone.
+  @tag browser_context_opts: [timezone_id: "Pacific/Auckland"]
+  test "shows the session start in the browser's time zone", %{conn: conn} do
+    user = user_fixture()
+    %{session1: session1} = talk_with_two_finished_sessions_fixture(user)
+
+    conn
+    |> log_in_as(user)
+    |> visit("/sessions/#{session1.id}")
+    |> assert_has("#session-start", text: "GMT+13")
+    |> refute_has("#session-start", text: "UTC")
+  end
 end

@@ -257,6 +257,45 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     end
   end
 
+  describe "session times" do
+    test "gives the start and end as ISO 8601 UTC for the browser to localise", %{
+      conn: conn,
+      session: session
+    } do
+      ended_at = DateTime.add(session.started_at, 45 * 60, :second)
+
+      Speechwave.Repo.update_all(
+        from(s in Speechwave.Talks.TalkSession, where: s.id == ^session.id),
+        set: [ended_at: ended_at]
+      )
+
+      {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
+
+      start_iso = DateTime.to_iso8601(session.started_at)
+      end_iso = DateTime.to_iso8601(ended_at)
+
+      assert has_element?(
+               view,
+               ~s(#session-start[phx-hook][datetime="#{start_iso}"])
+             )
+
+      assert has_element?(view, ~s(#session-end[phx-hook][datetime="#{end_iso}"]))
+    end
+
+    test "labels the server's fallback text as UTC", %{conn: conn, session: session} do
+      {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
+
+      assert view |> element("#session-start") |> render() =~ "UTC"
+    end
+
+    test "has no end time while the session is active", %{conn: conn, session: session} do
+      {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
+
+      assert has_element?(view, "#session-start")
+      refute has_element?(view, "#session-end")
+    end
+  end
+
   describe "participant limit" do
     # Sets the limit-hit time to `minutes` after the session started.
     defp hit_limit_after(session, minutes) do

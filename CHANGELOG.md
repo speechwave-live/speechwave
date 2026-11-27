@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The start and end time at the top of a session's analytics page now show in your own time zone, with the zone named. Before, they were shown in UTC with no label.
+
 ### Fixed
 
 - The admin stats page no longer shows "could not read" for the suspicious deletions strip when a deletion is being saved at the same moment. It now waits up to 5 seconds per read for the save to finish.
