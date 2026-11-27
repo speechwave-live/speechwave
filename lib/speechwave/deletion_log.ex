@@ -31,6 +31,8 @@ defmodule Speechwave.DeletionLog do
   alias Exqlite.Sqlite3
 
   @scrub_after_days 30
+  # How long a connection waits for another one's write lock, in milliseconds.
+  @busy_timeout_ms 5_000
 
   # The only reasons a deletion can be recorded for. In SQLite they are stored
   # as text and mapped back to atoms explicitly (see `source_atom/1`), never
@@ -186,6 +188,11 @@ defmodule Speechwave.DeletionLog do
     {:ok, conn} = Sqlite3.open(log_path, mode: :readonly)
 
     try do
+      # Wait as long as writes do. exqlite's own default is 2 seconds, and
+      # a read makes two queries, so a deletion being written would
+      # otherwise make the stats page show "could not read".
+      :ok = Sqlite3.execute(conn, "PRAGMA busy_timeout = #{@busy_timeout_ms}")
+
       case fun.(conn) do
         {:ok, rows} ->
           rows
@@ -246,7 +253,7 @@ defmodule Speechwave.DeletionLog do
     case Sqlite3.open(log_path) do
       {:ok, conn} ->
         try do
-          with :ok <- Sqlite3.execute(conn, "PRAGMA busy_timeout = 5000"),
+          with :ok <- Sqlite3.execute(conn, "PRAGMA busy_timeout = #{@busy_timeout_ms}"),
                :ok <- ensure_schema(conn) do
             fun.(conn)
           end

@@ -6,10 +6,30 @@
       </.link>
       <h1 class="text-2xl font-bold mt-2 text-ink">{@session.label}</h1>
       <p class="text-steel">{@talk.title}</p>
+      <%!-- The server writes a UTC fallback; the .LocalTime hook swaps in the
+           viewer's local time. phx-update="ignore" stops LiveView from
+           overwriting the hook's text on re-render. --%>
       <p class="text-muted text-sm mt-1">
-        {Calendar.strftime(@session.started_at, "%b %d, %Y %H:%M")}
+        <time
+          id="session-start"
+          phx-hook=".LocalTime"
+          phx-update="ignore"
+          data-format="datetime"
+          datetime={DateTime.to_iso8601(@session.started_at)}
+        >
+          {Calendar.strftime(@session.started_at, "%b %d, %Y %H:%M UTC")}
+        </time>
         <%= if @session.ended_at do %>
-          → {Calendar.strftime(@session.ended_at, "%H:%M")}
+          →
+          <time
+            id="session-end"
+            phx-hook=".LocalTime"
+            phx-update="ignore"
+            data-format="clock"
+            datetime={DateTime.to_iso8601(@session.ended_at)}
+          >
+            {Calendar.strftime(@session.ended_at, "%H:%M")}
+          </time>
         <% else %>
           <span class="text-mint-deep">• Active</span>
         <% end %>
@@ -199,11 +219,26 @@
       // An unparseable value gives an "Invalid Date" whose time is NaN. Leave
       // the server's UTC text alone in that case.
       if (isNaN(date)) return
-      el.textContent = date.toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit",
-        timeZoneName: "short",
-      })
+      // "datetime" is a full start time, "clock" a bare time of day that
+      // follows a start time already showing the zone, and the default is a
+      // time of day with its zone.
+      const format = el.dataset.format
+      if (format === "datetime") {
+        el.textContent = date.toLocaleString([], {
+          month: "short",
+          day: "2-digit",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        })
+      } else {
+        el.textContent = date.toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+          ...(format === "clock" ? {} : {timeZoneName: "short"}),
+        })
+      }
     }
 
     export default {
