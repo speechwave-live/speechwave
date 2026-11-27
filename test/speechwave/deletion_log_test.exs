@@ -204,6 +204,31 @@ defmodule Speechwave.DeletionLogTest do
     end
   end
 
+  describe "reading while a write is in progress" do
+    test "waits as long as a write does, not just exqlite's 2 second default" do
+      :ok = DeletionLog.record(1, :self)
+
+      # An exclusive lock stops readers too, because the log uses SQLite's
+      # default rollback journal.
+      {:ok, writer} = Exqlite.Sqlite3.open(DeletionLog.path())
+      :ok = Exqlite.Sqlite3.execute(writer, "BEGIN EXCLUSIVE")
+
+      reader = Task.async(fn -> DeletionLog.entries(DeletionLog.path()) end)
+
+      # Hold the lock longer than two of exqlite's default 2 second busy
+      # timeouts (the schema check and the SELECT each wait that long), so the
+      # reader only succeeds if the log sets a longer one, as writes do.
+      receive do
+      after
+        4_500 -> :ok = Exqlite.Sqlite3.execute(writer, "COMMIT")
+      end
+
+      Exqlite.Sqlite3.close(writer)
+
+      assert [{1, %DateTime{}, :self}] = Task.await(reader)
+    end
+  end
+
   describe "scrub_logging_errors/0" do
     @tag :capture_log
     test "returns :ok and logs a warning when the scrub fails" do

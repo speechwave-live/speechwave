@@ -31,10 +31,6 @@ Found reviewing the strip (`docs/specs/2026-10-23-suspicious-deletions-strip-des
   5px. The bars and the card's text label are fine. This affects every card, not
   only the strip. Fix by giving the charts a minimum width inside a horizontal
   scroll container, or by drawing larger text on narrow screens.
-- **No busy timeout when reading the log.** `DeletionLog.with_read_only/2` sets
-  none, while the write path waits up to 5 seconds. A stats page load that lands
-  while a deletion is being written fails at once and the strip shows "could not
-  read". A `PRAGMA busy_timeout` on the read connection would fix it.
 - **The whole log is read on every stats mount**, twice per page load (dead and
   connected render). Scrubbed rows are kept forever, so this grows slowly. Filter
   with `WHERE deleted_at >= ?`, which the existing index supports.
