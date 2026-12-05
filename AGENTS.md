@@ -64,3 +64,17 @@ Use `get_docs` to access documentation and the `get_source_location` tool to fin
 - `.codesight/routes.md`: route map with methods, paths, and tags
 - `.codesight/schema.md`: database models, fields, and relations
 - `.codesight/CODESIGHT.md`: full context map (components, libraries, config, middleware, dependency graph)
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues for `speechwave-live/speechwave` (server), via the `gh` CLI. The Chrome extension and docs site are separate repos with their own trackers. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
