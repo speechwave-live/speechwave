@@ -6,8 +6,7 @@ defmodule Speechwave.SignInLinkCooldownTest do
   @moduletag :capture_log
 
   setup do
-    :ets.delete_all_objects(:sign_in_link_cooldown_email)
-    :ets.delete_all_objects(:sign_in_link_cooldown_ip)
+    Speechwave.SignInLinkCooldown.clear()
     :ok
   end
 

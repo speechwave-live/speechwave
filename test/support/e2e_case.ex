@@ -82,19 +82,14 @@ defmodule SpeechwaveWeb.E2ECase do
   def enable_sign_in_link_cooldown(_context) do
     previous = Application.fetch_env!(:speechwave, :sign_in_link_cooldown_enabled)
     Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, true)
-    clear_sign_in_link_cooldown_tables()
+    Speechwave.SignInLinkCooldown.clear()
 
     ExUnit.Callbacks.on_exit(fn ->
       Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, previous)
-      clear_sign_in_link_cooldown_tables()
+      Speechwave.SignInLinkCooldown.clear()
     end)
 
     :ok
-  end
-
-  defp clear_sign_in_link_cooldown_tables do
-    :ets.delete_all_objects(:sign_in_link_cooldown_email)
-    :ets.delete_all_objects(:sign_in_link_cooldown_ip)
   end
 
   @doc """

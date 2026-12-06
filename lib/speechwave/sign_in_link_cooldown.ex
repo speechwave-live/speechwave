@@ -1,7 +1,7 @@
 defmodule Speechwave.SignInLinkCooldown do
   @moduledoc """
   Limits Sign-in link requests by email and by client IP, to slow
-  casual scripted abuse of `UserLive.Login`'s `submit_magic` event.
+  casual scripted abuse of `UserLive.Login`'s `submit_magic` event (the Sign-in link form).
 
   Two `:public` ETS tables, owned by this GenServer and recreated empty on
   restart (fail open, matching `Speechwave.ReactionCooldown`):
@@ -32,6 +32,16 @@ defmodule Speechwave.SignInLinkCooldown do
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
 
+  @doc """
+  Empties both cooldown tables. Intended for tests, which share the
+  BEAM-wide tables.
+  """
+  def clear do
+    :ets.delete_all_objects(@email_table)
+    :ets.delete_all_objects(@ip_table)
+    :ok
+  end
+
   @impl true
   def init(_) do
     :ets.new(@email_table, [:named_table, :public, read_concurrency: true])
@@ -40,7 +50,7 @@ defmodule Speechwave.SignInLinkCooldown do
   end
 
   @doc """
-  Returns `true` if a magic-link request for `email` is allowed, `false` if
+  Returns `true` if a Sign-in link request for `email` is allowed, `false` if
   the same email was sent a link within the last 60 seconds. `email` should
   already be normalized (trimmed + downcased) by the caller.
   """
@@ -59,7 +69,7 @@ defmodule Speechwave.SignInLinkCooldown do
   end
 
   @doc """
-  Returns `true` if a magic-link request from `ip` is allowed, `false` if
+  Returns `true` if a Sign-in link request from `ip` is allowed, `false` if
   `ip` is still within its cooldown window. Every call updates `last_at`;
   a violation doubles the cooldown (capped at 30 minutes) and increments
   `violation_count`, while an allowed request resets both to their base

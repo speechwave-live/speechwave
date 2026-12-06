@@ -213,9 +213,9 @@ defmodule SpeechwaveWeb.UserLive.Login do
         else: &url(~p"/users/magic_link/#{&1}")
 
     if sign_in_link_cooldown_enabled?() do
-      maybe_send_magic_link(socket.assigns.client_ip, email, url_fun)
+      maybe_send_sign_in_link(socket.assigns.client_ip, email, url_fun)
     else
-      send_magic_link(email, url_fun)
+      send_sign_in_link(email, url_fun)
     end
 
     {:noreply, assign(socket, link_sent: true, submitted_email: email)}
@@ -237,7 +237,7 @@ defmodule SpeechwaveWeb.UserLive.Login do
   defp format_ip(nil), do: nil
   defp format_ip(ip), do: ip |> :inet.ntoa() |> to_string()
 
-  defp maybe_send_magic_link(ip, email, url_fun) do
+  defp maybe_send_sign_in_link(ip, email, url_fun) do
     cond do
       is_nil(ip) ->
         Logger.info("sign_in_link_cooldown: missing client ip, skipping ip check")
@@ -252,10 +252,10 @@ defmodule SpeechwaveWeb.UserLive.Login do
   end
 
   defp send_if_email_allowed(email, url_fun) do
-    if SignInLinkCooldown.allow_email?(email), do: send_magic_link(email, url_fun)
+    if SignInLinkCooldown.allow_email?(email), do: send_sign_in_link(email, url_fun)
   end
 
-  defp send_magic_link(email, url_fun) do
+  defp send_sign_in_link(email, url_fun) do
     case Accounts.register_or_get_user_by_email(email) do
       {:ok, user} ->
         Accounts.deliver_login_instructions(user, url_fun)

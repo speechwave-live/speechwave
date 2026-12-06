@@ -12,8 +12,7 @@ defmodule SpeechwaveWeb.UserLive.LoginSignInLinkCooldownTest do
 
   setup do
     Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, true)
-    :ets.delete_all_objects(:sign_in_link_cooldown_email)
-    :ets.delete_all_objects(:sign_in_link_cooldown_ip)
+    Speechwave.SignInLinkCooldown.clear()
 
     on_exit(fn ->
       Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, false)

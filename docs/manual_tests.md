@@ -40,7 +40,7 @@ integration tests there, not as scripts.
 | Sent emails  | `/dev/mailbox`                    | real inbox (Resend)         |
 | Logs         | terminal running `mix phx.server` | `fly logs --app speechwave` |
 
-## Magic-link IP cooldown (production only)
+## Sign-in link IP cooldown (production only)
 
 Script: `scripts/manual_tests/sign_in_link_cooldown.sh --base-url https://speechwave.live`
 
@@ -50,7 +50,7 @@ covered by `test/e2e/sign_in_link_cooldown_test.exs`.
 
 This can only be checked in production. Dev has no reverse proxy, so
 `:x_headers` never carries `x-forwarded-for`, `RemoteIp.from/1` returns `nil`,
-and `client_ip` is always `nil`. `maybe_send_magic_link/2` then skips the IP
+and `client_ip` is always `nil`. `maybe_send_sign_in_link/2` then skips the IP
 check entirely (documented fail-open behavior, not a bug). The script refuses
 to run against a `localhost` or `127.0.0.1` base URL.
 
