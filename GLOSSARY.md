@@ -39,7 +39,7 @@ The page a Participant uses to take part in a Session, at the Talk's permanent U
 _Avoid_: Reaction page, audience page, attendee page, talk page
 
 **Place**:
-The claim a Participant holds on a Talk while connected, counted against the plan's participant limit. It is kept for a short grace period after a disconnect so a dropped connection can pick it back up.
+The claim a Participant holds on a Talk while connected, counted against the Plan's Participant limit. It is kept for a short grace period after a disconnect so a dropped connection can pick it back up.
 _Avoid_: Slot, seat
 
 ### Reactions
@@ -143,3 +143,41 @@ _Avoid_: Token, access token, extension key
 **Admin**:
 A User who runs Speechwave itself rather than giving Talks. An Admin can open Admin stats, and their account can't be deleted from Settings, so the site always keeps one. The same person can also be a Speaker.
 _Avoid_: Operator, super admin, administrator
+
+### Plans and pricing
+
+**Plan**:
+What a User's account is entitled to: how many people can be connected to their Talks at once, and how many full Sessions they can run each month. Every User is on exactly one Plan.
+_Avoid_: Tier, free tier, subscription, package
+
+**Free plan**:
+The Plan every User starts on, at no cost and with no time limit. It caps the Participant limit and the number of Full sessions a User can run each month.
+_Avoid_: Free tier, Basic
+
+**Pro plan**:
+A Paid plan with no Participant limit and no cap on Full sessions.
+_Avoid_: Premium, Pro tier
+
+**Enterprise plan**:
+A Paid plan for teams and conferences, with everything in the Pro plan.
+_Avoid_: Org, Organization plan, Org plan
+
+**Paid plan**:
+Any Plan other than the Free plan: the Pro plan or the Enterprise plan.
+_Avoid_: Premium plan, upgraded plan
+
+**Participant limit**:
+The most Participants a Plan allows to be connected to one Talk at once. A Participant who arrives when every Place is taken is turned away.
+_Avoid_: Participant cap, max participants, audience limit, capacity, seat limit
+
+**Full session**:
+A Session that lasted longer than 10 minutes. Only Full sessions count toward a Plan's Monthly session limit, so a quick test run is free.
+_Avoid_: Complete session, long session, billable session
+
+**Monthly session limit**:
+The most Full sessions a Plan allows a User to start in a calendar month, resetting on the 1st. Once it is reached, the User can't start another until the next month.
+_Avoid_: Session limit (unqualified), monthly limit, session quota, session cap
+
+**Connection limit**:
+The most Chrome extensions a User can have connected at once, across all their Talks. It is the same on every Plan and exists to stop one account being shared between people.
+_Avoid_: Capacity, account-sharing limit, presenter limit, extension limit

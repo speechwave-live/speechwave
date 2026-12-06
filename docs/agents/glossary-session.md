@@ -13,8 +13,8 @@ I'm populating GLOSSARY.md for this brown-field repo, one cluster of terms per
 session. I clear context between clusters, so GLOSSARY.md is the only memory
 that carries over.
 
-**This session's cluster:** Accounts and auth
-**Terms to start from:** User, scope, identity, tokens, magic link, confirmation, suspicious user reaper, throttling
+**This session's cluster:** Plans and pricing
+**Terms to start from:** plans, free tier, pricing, limits
 
 Before you ask me anything:
 
@@ -61,7 +61,7 @@ Don't commit unless I ask. When I do ask, use a conventional commit such as
 - [x] Reactions: Reaction, batching, rate limiting, presence, the overlay
 - [x] Analytics: Stats, Timeline, Chart, session analytics, CSV export
 - [x] Accounts and auth: User, scope, identity, tokens, magic link, confirmation, suspicious user reaper, throttling
-- [ ] Plans and pricing: plans, free tier, pricing, limits
+- [x] Plans and pricing: plans, free tier, pricing, limits
 - [ ] Data lifecycle: consent, data export, account deletion, deletion log, backups
 - [ ] Chrome extension: overlay size, service worker, remote config, extension tuning (this is a separate repo, so only capture terms that cross the server boundary)
 
