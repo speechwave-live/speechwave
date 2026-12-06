@@ -10,6 +10,10 @@ Speechwave lets a speaker's audience react with emoji during a talk, then shows 
 A named event a Speaker creates, with a permanent URL that all its Sessions share.
 _Avoid_: Presentation (the slide deck in Google Slides, PowerPoint or Keynote, which Speechwave never stores)
 
+**Talk slug**:
+The short name in a Talk's permanent URL. A Speaker enters it in the Chrome extension to connect to that Talk.
+_Avoid_: Talk code, Talk ID, Slug (unqualified)
+
 **Speaker**:
 The person giving a Talk, who owns it and starts its Sessions. "Presenter view" is Google Slides' own name for a screen mode and is not this term.
 _Avoid_: Presenter, host. A Speaker is one role a User can have; use User when the role doesn't matter.
@@ -58,7 +62,7 @@ _Avoid_: Overlay (unqualified, since other overlays will follow), float overlay,
 
 **Fireworks**:
 A burst animation the Reaction overlay plays when the Audience converges on the same emoji. A Speaker can turn it off.
-_Avoid_: Burst
+_Avoid_: Burst, Fireworks mode, Fireworks animations
 
 ### Analytics
 
@@ -219,3 +223,21 @@ _Avoid_: Rollback (which means reverting a database change), Recovery
 **Data export cooldown**:
 The five-minute wait before a User can download another Data export. A request made during the wait gets no zip.
 _Avoid_: Throttle, Export rate limit, Download limit
+
+### Chrome extension
+
+**Chrome extension**:
+The add-on a Speaker installs in Chrome. It connects to a Talk with their API key and draws the Reaction overlay over their Google Slides.
+_Avoid_: Browser extension, Speechwave extension, Extension (unqualified)
+
+**Extension settings**:
+A User's saved choices about how the Chrome extension looks: the Overlay size and whether Fireworks play. They apply the next time the extension connects.
+_Avoid_: Overlay settings, Presentation overlay, Extension options, Preferences
+
+**Overlay size**:
+How much of the slide the Reaction overlay covers, as a percentage. A User who hasn't chosen one gets Speechwave's default.
+_Avoid_: Overlay scale, Overlay percent, Slide coverage, Reaction overlay size
+
+**Extension tuning**:
+Speechwave-wide values that control how the Reaction overlay animates, the same for every User and not changeable by them. Speechwave can change them without a new release of the Chrome extension. Extension settings are the per-User counterpart.
+_Avoid_: Tuning constants, Animation config, Global settings
