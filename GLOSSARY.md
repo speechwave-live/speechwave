@@ -181,3 +181,41 @@ _Avoid_: Session limit (unqualified), monthly limit, session quota, session cap
 **Connection limit**:
 The most Chrome extensions a User can have connected at once, across all their Talks. It is the same on every Plan and exists to stop one account being shared between people.
 _Avoid_: Capacity, account-sharing limit, presenter limit, extension limit
+
+### Data lifecycle
+
+**Marketing consent**:
+A User's opt-in permission to be emailed about new features and announcements, given when they sign in or ask to be notified about a Plan. A User can withdraw it from Settings, and the record of it is kept either way.
+_Avoid_: Email consent, Notification consent, Opt-in, Newsletter subscription
+
+**Consent export**:
+A CSV an Admin downloads of the Users who currently have Marketing consent, filtered by where and when they gave it.
+_Avoid_: Email consent export, Mailing list export
+
+**Data export**:
+The zip a User downloads from Settings with a copy of the personal data Speechwave holds about them. The button reads "Download my data" because a button names an action; the zip it produces is the Data export.
+_Avoid_: GDPR export, Data download, Takeout
+
+**Account deletion**:
+The permanent, immediate removal of a User and everything under them: their Talks, Sessions and Reactions. The Settings button reads "Delete account".
+_Avoid_: Account removal, Erasure, Reaping
+
+**Self-deletion**:
+Account deletion that a User starts themselves from Settings, after typing their email address to confirm. An Admin cannot do it.
+_Avoid_: Self-service deletion, Account closure
+
+**Deletion log**:
+The record of which accounts have been deleted and why, kept so a Restore can't bring a deleted User back. It holds no email address or other personal details, and after 30 days it forgets which account each entry was, keeping only the date and reason for reporting.
+_Avoid_: Deletions DB, Tombstone list, Blocklist, Deleted-users table
+
+**Backup**:
+Any saved copy of Speechwave's data that could be put back after a failure, including the host's own volume snapshots. Deleted data leaves every Backup within 30 days.
+_Avoid_: Dump, Copy
+
+**Restore**:
+Putting a Backup back in place of the live data. It brings deleted Users back unless the Deletion log is applied afterwards.
+_Avoid_: Rollback (which means reverting a database change), Recovery
+
+**Data export cooldown**:
+The five-minute wait before a User can download another Data export. A request made during the wait gets no zip.
+_Avoid_: Throttle, Export rate limit, Download limit
