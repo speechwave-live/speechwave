@@ -21,7 +21,7 @@
         class="mb-6 p-4 bg-indigo-50 border border-indigo-200 rounded-lg text-sm text-indigo-800"
       >
         You're on the <strong>Free</strong>
-        plan: up to {@participant_limit} people connected at once and {@session_limit} full sessions
+        plan: up to {@participant_limit} people connected at once and {@monthly_session_limit} full sessions
         (over 10 min) per month. <strong>Pro</strong>
         with unlimited everything is <em>coming soon</em>.
       </div>
@@ -43,32 +43,32 @@
                 <span id="sessions-used">{@full_session_count}</span>
                 <span class="text-[#888888]"> / </span>
                 <span id="session-limit">
-                  <%= if @session_limit == :unlimited do %>
+                  <%= if @monthly_session_limit == :unlimited do %>
                     ∞
                   <% else %>
-                    {@session_limit}
+                    {@monthly_session_limit}
                   <% end %>
                 </span>
               </span>
             </div>
-            <%= if @session_limit != :unlimited do %>
+            <%= if @monthly_session_limit != :unlimited do %>
               <div class="w-full bg-[#f7f7f7] rounded-full h-2 overflow-hidden">
                 <div
                   class={[
                     "h-2 rounded-full transition-all",
                     cond do
-                      @full_session_count >= @session_limit -> "bg-[#d45656]"
-                      @full_session_count >= @session_limit * 0.8 -> "bg-[#c37d0d]"
+                      @full_session_count >= @monthly_session_limit -> "bg-[#d45656]"
+                      @full_session_count >= @monthly_session_limit * 0.8 -> "bg-[#c37d0d]"
                       true -> "bg-[#00d4a4]"
                     end
                   ]}
-                  style={"width: #{if @session_limit == 0, do: 0, else: min(round(@full_session_count / @session_limit * 100), 100)}%"}
+                  style={"width: #{if @monthly_session_limit == 0, do: 0, else: min(round(@full_session_count / @monthly_session_limit * 100), 100)}%"}
                 >
                 </div>
               </div>
-              <%= if @full_session_count >= @session_limit do %>
+              <%= if @full_session_count >= @monthly_session_limit do %>
                 <p class="text-xs text-[#d45656] mt-1">
-                  Monthly limit reached. Sessions will be blocked until next month.
+                  Monthly session limit reached. Sessions will be blocked until next month.
                 </p>
               <% end %>
             <% end %>

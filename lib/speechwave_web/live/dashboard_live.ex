@@ -21,7 +21,7 @@ defmodule SpeechwaveWeb.DashboardLive do
        renaming_session_id: nil,
        rename_form: nil,
        full_session_count: Talks.count_full_sessions_this_month(scope),
-       session_limit: Plans.limit(:full_sessions_per_month, user.plan),
+       monthly_session_limit: Plans.limit(:full_sessions_per_month, user.plan),
        participant_limit: Plans.limit(:participant_limit, user.plan),
        qr_cache: %{}
      )}

@@ -291,7 +291,10 @@ defmodule SpeechwaveWeb.DashboardLiveTest do
       assert has_element?(view, "#participant-limit")
     end
 
-    test "shows limit reached warning when monthly limit is hit", %{conn: conn, user: user} do
+    test "shows limit reached warning when monthly session limit is hit", %{
+      conn: conn,
+      user: user
+    } do
       talk = talk_fixture(user)
       now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -307,7 +310,7 @@ defmodule SpeechwaveWeb.DashboardLiveTest do
 
       {:ok, view, _html} = live(conn, "/dashboard")
       assert has_element?(view, "#sessions-used", "#{limit}")
-      assert render(view) =~ "Monthly limit reached"
+      assert render(view) =~ "Monthly session limit reached"
     end
   end
 end

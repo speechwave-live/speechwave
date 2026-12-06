@@ -51,7 +51,7 @@ defmodule SpeechwaveWeb.PricingLive do
                   "Fireworks mode",
                   "Single user",
                   "Up to #{@free_participant_limit} people connected at once per talk",
-                  "#{@free_session_limit} full talk sessions per month†",
+                  "#{@free_monthly_session_limit} full talk sessions per month†",
                   "QR code sharing",
                   "Browser extension",
                   "Google Slides with per-slide analytics",
@@ -228,7 +228,7 @@ defmodule SpeechwaveWeb.PricingLive do
        page_description:
          "Compare Speechwave's free and paid plans. Start free, no credit card required, and upgrade when you need more participants or sessions.",
        free_participant_limit: Plans.limit(:participant_limit, :free),
-       free_session_limit: Plans.limit(:full_sessions_per_month, :free),
+       free_monthly_session_limit: Plans.limit(:full_sessions_per_month, :free),
        show_modal: nil,
        notify_sent: false,
        notify_email: ""

@@ -33,7 +33,7 @@ defmodule SpeechwaveWeb.PageController do
   defp free_limits do
     [
       free_participant_limit: Plans.limit(:participant_limit, :free),
-      free_session_limit: Plans.limit(:full_sessions_per_month, :free)
+      free_monthly_session_limit: Plans.limit(:full_sessions_per_month, :free)
     ]
   end
 end
