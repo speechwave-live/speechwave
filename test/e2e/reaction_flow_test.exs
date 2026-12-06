@@ -47,7 +47,7 @@ defmodule SpeechwaveWeb.E2E.ReactionFlowTest do
 
     assert_has(device_b, ".floating-emoji", text: "😂")
 
-    # Both reactions were stored on the active session, as general (slide 0).
+    # Both reactions were stored on the active session, as General reactions (stored as slide 0).
     device_a
     |> log_in_as(owner)
     |> visit("/sessions/#{session.id}")
