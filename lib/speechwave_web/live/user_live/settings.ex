@@ -168,7 +168,7 @@ defmodule SpeechwaveWeb.UserLive.Settings do
           <.input
             field={@extension_settings_form[:fireworks_enabled]}
             type="checkbox"
-            label="Fireworks animations"
+            label="Fireworks"
           />
           <.button id="save-extension-settings-btn" variant="primary" phx-disable-with="Saving...">
             Save

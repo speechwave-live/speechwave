@@ -48,7 +48,7 @@ defmodule SpeechwaveWeb.PricingLive do
                 <%= for feature <- [
                   "Live emoji reactions",
                   "Session analytics",
-                  "Fireworks mode",
+                  "Fireworks",
                   "Single user",
                   "Up to #{@free_participant_limit} people connected at once per talk",
                   "#{@free_monthly_session_limit} full talk sessions per month†",
