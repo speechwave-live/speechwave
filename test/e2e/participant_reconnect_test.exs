@@ -1,4 +1,4 @@
-defmodule SpeechwaveWeb.E2E.AudienceReconnectTest do
+defmodule SpeechwaveWeb.E2E.ParticipantReconnectTest do
   @moduledoc """
   On a free-plan talk the Participant page only joins the reaction stream once
   the browser has sent its audience id. LiveView does not call a hook's

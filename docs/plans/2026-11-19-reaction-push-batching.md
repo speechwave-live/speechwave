@@ -126,7 +126,7 @@ git commit -m "feat: add reaction batcher for audience pushes"
 
 - [ ] **Step 4: Change `emoji_stream.js`.** Replace the `new_reaction` handler with `this.handleEvent("reactions_batch", ({ emojis }) => ...)`. For each emoji create the same `floating-emoji` span (same left offset and `animationend` cleanup) with `style.animationDelay` a random 0 to 250 ms. Extract the single-element creation into a small function inside the hook file.
 
-- [ ] **Step 5: Run unit and e2e tests.** `mix test`, then the e2e suite (`mix test test/e2e`, per how the repo runs Playwright tests; check `docs/manual_tests.md` or the `mix.exs` aliases). `reaction_flow_test.exs` and `audience_reconnect_test.exs` assert `.floating-emoji` after a tap and must still pass with the 250 ms delay. Also run one manual look in the dev server: tap, see the emoji float within about half a second.
+- [ ] **Step 5: Run unit and e2e tests.** `mix test`, then the e2e suite (`mix test test/e2e`, per how the repo runs Playwright tests; check `docs/manual_tests.md` or the `mix.exs` aliases). `reaction_flow_test.exs` and `participant_reconnect_test.exs` assert `.floating-emoji` after a tap and must still pass with the 250 ms delay. Also run one manual look in the dev server: tap, see the emoji float within about half a second.
 
 - [ ] **Step 6: Commit.**
 
