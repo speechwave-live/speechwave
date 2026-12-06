@@ -74,27 +74,27 @@ defmodule SpeechwaveWeb.E2ECase do
   end
 
   @doc """
-  Setup callback that turns the magic-link auth throttle on for one test (it is
-  off in the test env so other tests don't trip it) with empty throttle tables,
+  Setup callback that turns the Sign-in link cooldown on for one test (it is
+  off in the test env so other tests don't trip it) with empty cooldown tables,
   and puts everything back afterwards. Use as
-  `setup {SpeechwaveWeb.E2ECase, :enable_auth_throttle}`.
+  `setup {SpeechwaveWeb.E2ECase, :enable_sign_in_link_cooldown}`.
   """
-  def enable_auth_throttle(_context) do
-    previous = Application.fetch_env!(:speechwave, :auth_throttle_enabled)
-    Application.put_env(:speechwave, :auth_throttle_enabled, true)
-    clear_auth_throttle_tables()
+  def enable_sign_in_link_cooldown(_context) do
+    previous = Application.fetch_env!(:speechwave, :sign_in_link_cooldown_enabled)
+    Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, true)
+    clear_sign_in_link_cooldown_tables()
 
     ExUnit.Callbacks.on_exit(fn ->
-      Application.put_env(:speechwave, :auth_throttle_enabled, previous)
-      clear_auth_throttle_tables()
+      Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, previous)
+      clear_sign_in_link_cooldown_tables()
     end)
 
     :ok
   end
 
-  defp clear_auth_throttle_tables do
-    :ets.delete_all_objects(:auth_throttle_email)
-    :ets.delete_all_objects(:auth_throttle_ip)
+  defp clear_sign_in_link_cooldown_tables do
+    :ets.delete_all_objects(:sign_in_link_cooldown_email)
+    :ets.delete_all_objects(:sign_in_link_cooldown_ip)
   end
 
   @doc """

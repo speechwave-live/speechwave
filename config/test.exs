@@ -29,14 +29,14 @@ config :speechwave, SpeechwaveWeb.Endpoint,
 # In test we don't send emails
 config :speechwave, Speechwave.Mailer, adapter: Swoosh.Adapters.Test
 
-# AuthThrottle's ETS-backed cooldowns are wall-clock and global (BEAM-wide),
+# SignInLinkCooldown's ETS-backed cooldowns are wall-clock and global (BEAM-wide),
 # which would make login_test.exs's async, repeated-email submissions
-# flaky. AuthThrottle itself is covered directly by
-# test/speechwave/auth_throttle_test.exs, and
-# test/speechwave_web/live/user_live/login_auth_throttle_test.exs
+# flaky. SignInLinkCooldown itself is covered directly by
+# test/speechwave/sign_in_link_cooldown_test.exs, and
+# test/speechwave_web/live/user_live/login_sign_in_link_cooldown_test.exs
 # temporarily re-enables this flag to test the UserLive.Login wiring.
 # See docs/specs/2026-06-11-magic-link-auth-throttle-design.md.
-config :speechwave, :auth_throttle_enabled, false
+config :speechwave, :sign_in_link_cooldown_enabled, false
 
 # Speechwave.ParticipantPlaces is one global process keyed by talk id, and the
 # SQLite sandbox reuses ids between tests, so a held place would leak into a

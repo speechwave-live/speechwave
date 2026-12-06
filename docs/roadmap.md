@@ -79,7 +79,7 @@ Follow-on manual-test coverage identified while designing
 
 **Status:** no rodney script that logs in remains. The authenticated flows are
 now browser tests in `test/e2e`, which run against a local test server, and the
-only script left (`auth_throttle.sh`) doesn't log in. So this has no consumer
+only script left (`sign_in_link_cooldown.sh`) doesn't log in. So this has no consumer
 today. It is kept as a record of the idea in case a production-run check that
 needs a signed-in user comes back.
 

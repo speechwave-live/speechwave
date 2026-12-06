@@ -3,7 +3,7 @@
 Most integration testing now runs as code:
 
 - `mix test` runs the fast suite in-process (sandboxed DB, no real sockets,
-  `:auth_throttle_enabled` off, see `config/test.exs`).
+  `:sign_in_link_cooldown_enabled` off, see `config/test.exs`).
 - `mix test.browser` (or `mise run test-e2e`) drives a real Chromium through
   Playwright against a local test server. Setup is in the README under
   "Browser tests". These tests live in `test/e2e` and share helpers from
@@ -24,7 +24,7 @@ The old rodney scripts for these flows have been replaced:
 | Marketing consent: login box and pricing modal | `test/e2e/email_consent_test.exs`    |
 | Session analytics, compare, rename, delete   | `test/e2e/session_analytics_test.exs`  |
 | Attendee reactions across two devices        | `test/e2e/reaction_flow_test.exs`      |
-| Magic-link email cooldown                    | `test/e2e/auth_throttle_test.exs`      |
+| Sign-in link email cooldown                  | `test/e2e/sign_in_link_cooldown_test.exs`      |
 | First-login welcome banner                   | `test/e2e/welcome_banner_test.exs`     |
 
 The history and reasoning behind the move are in
@@ -42,11 +42,11 @@ integration tests there, not as scripts.
 
 ## Magic-link IP cooldown (production only)
 
-Script: `scripts/manual_tests/auth_throttle.sh --base-url https://speechwave.live`
+Script: `scripts/manual_tests/sign_in_link_cooldown.sh --base-url https://speechwave.live`
 
-Checks the IP half of `Speechwave.AuthThrottle` (see
+Checks the IP half of `Speechwave.SignInLinkCooldown` (see
 `docs/specs/2026-06-11-magic-link-auth-throttle-design.md`). The email half is
-covered by `test/e2e/auth_throttle_test.exs`.
+covered by `test/e2e/sign_in_link_cooldown_test.exs`.
 
 This can only be checked in production. Dev has no reverse proxy, so
 `:x_headers` never carries `x-forwarded-for`, `RemoteIp.from/1` returns `nil`,
@@ -60,10 +60,10 @@ on your `PATH`. Run `rodney --help` to confirm.
 What it does: submits the sign-in form 4 times in quick succession, each with a
 different generated email (so only the IP path is exercised), and asserts that
 `#magic-link-sent` appears each time. The page looks the same whether or not a
-request was throttled, so confirm in the logs:
+request was blocked by the cooldown, so confirm in the logs:
 
 ```sh
-fly logs --app speechwave | grep "auth_throttle: ip cooldown"
+fly logs --app speechwave | grep "sign_in_link_cooldown: ip cooldown"
 ```
 
 Expect 3 escalating warnings for this machine's IP: `cooldown_ms=60000
@@ -71,7 +71,7 @@ violation_count=1`, `cooldown_ms=120000 violation_count=2`, and
 `cooldown_ms=240000 violation_count=3`. The first submission is never logged,
 because `allow_ip?/1` only warns on violations.
 
-A request that the throttle lets through creates a
+A request that the cooldown lets through creates a
 `manual-test-<timestamp>-<n>@example.com` user in production (usually just the
 first one, since the rest are blocked). Delete those by hand when you're done.
 

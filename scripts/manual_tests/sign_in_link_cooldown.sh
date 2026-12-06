@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Manual integration test for the IP cooldown in Speechwave.AuthThrottle
+# Manual integration test for the IP cooldown in Speechwave.SignInLinkCooldown
 # (magic-link sign-in). Production only: dev has no reverse proxy, so there is
-# no client IP to throttle. The email cooldown is covered by
-# test/e2e/auth_throttle_test.exs.
+# no client IP to apply the cooldown to. The email cooldown is covered by
+# test/e2e/sign_in_link_cooldown_test.exs.
 # See docs/manual_tests.md for how to read the results.
 
 set -euo pipefail
@@ -58,7 +58,7 @@ done
 cat <<EOF
 
 To confirm the IP cooldown escalated, run:
-  fly logs --app speechwave | grep "auth_throttle: ip cooldown"
+  fly logs --app speechwave | grep "sign_in_link_cooldown: ip cooldown"
 
 Expect 3 escalating warnings for this machine's IP:
   cooldown_ms=60000  violation_count=1

@@ -1,15 +1,15 @@
-defmodule Speechwave.AuthThrottle do
+defmodule Speechwave.SignInLinkCooldown do
   @moduledoc """
-  Throttles magic-link auth requests by email and by client IP, to slow
+  Limits Sign-in link requests by email and by client IP, to slow
   casual scripted abuse of `UserLive.Login`'s `submit_magic` event.
 
   Two `:public` ETS tables, owned by this GenServer and recreated empty on
   restart (fail open, matching `Speechwave.ReactionCooldown`):
 
-    * `:auth_throttle_email` — key: normalized email (trimmed + downcased),
+    * `:sign_in_link_cooldown_email` — key: normalized email (trimmed + downcased),
       value: `last_sent_at` (monotonic ms). Fixed 60s cooldown, no
       escalation.
-    * `:auth_throttle_ip` — key: client IP string, value:
+    * `:sign_in_link_cooldown_ip` — key: client IP string, value:
       `{last_at, cooldown_ms, violation_count}`. Cooldown starts at 30s,
       doubles on each violation up to a 30-minute cap, and resets to the
       base cooldown on any allowed request. `violation_count` is carried
@@ -23,8 +23,8 @@ defmodule Speechwave.AuthThrottle do
 
   require Logger
 
-  @email_table :auth_throttle_email
-  @ip_table :auth_throttle_ip
+  @email_table :sign_in_link_cooldown_email
+  @ip_table :sign_in_link_cooldown_ip
 
   @email_cooldown_ms 60_000
   @ip_base_cooldown_ms 30_000
@@ -49,7 +49,7 @@ defmodule Speechwave.AuthThrottle do
 
     case :ets.lookup(@email_table, email) do
       [{^email, last_sent_at}] when now - last_sent_at < @email_cooldown_ms ->
-        Logger.warning("auth_throttle: email cooldown", email_domain: email_domain(email))
+        Logger.warning("sign_in_link_cooldown: email cooldown", email_domain: email_domain(email))
         false
 
       _ ->
@@ -73,7 +73,7 @@ defmodule Speechwave.AuthThrottle do
         {new_cooldown_ms, new_violation_count} = bump_cooldown(cooldown_ms, violation_count)
         :ets.insert(@ip_table, {ip, now, new_cooldown_ms, new_violation_count})
 
-        Logger.warning("auth_throttle: ip cooldown",
+        Logger.warning("sign_in_link_cooldown: ip cooldown",
           ip: ip,
           cooldown_ms: new_cooldown_ms,
           violation_count: new_violation_count

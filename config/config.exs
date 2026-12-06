@@ -44,9 +44,9 @@ config :speechwave, SpeechwaveWeb.Endpoint,
 # at the `config/runtime.exs`.
 config :speechwave, Speechwave.Mailer, adapter: Swoosh.Adapters.Local
 
-# Throttles UserLive.Login's magic-link submissions by email and client IP.
+# Applies the Sign-in link cooldown to UserLive.Login submissions by email and client IP.
 # See docs/specs/2026-06-11-magic-link-auth-throttle-design.md.
-config :speechwave, :auth_throttle_enabled, true
+config :speechwave, :sign_in_link_cooldown_enabled, true
 
 # Sessions left open (never explicitly stopped) are closed automatically
 # after this many hours. See docs/plans/2026-07-15-session-timeout.md.

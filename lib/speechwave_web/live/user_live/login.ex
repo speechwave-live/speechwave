@@ -2,7 +2,7 @@ defmodule SpeechwaveWeb.UserLive.Login do
   use SpeechwaveWeb, :live_view
 
   alias Speechwave.Accounts
-  alias Speechwave.AuthThrottle
+  alias Speechwave.SignInLinkCooldown
 
   require Logger
 
@@ -212,7 +212,7 @@ defmodule SpeechwaveWeb.UserLive.Login do
         do: &(url(~p"/users/magic_link/#{&1}") <> "?updates=true"),
         else: &url(~p"/users/magic_link/#{&1}")
 
-    if auth_throttle_enabled?() do
+    if sign_in_link_cooldown_enabled?() do
       maybe_send_magic_link(socket.assigns.client_ip, email, url_fun)
     else
       send_magic_link(email, url_fun)
@@ -240,10 +240,10 @@ defmodule SpeechwaveWeb.UserLive.Login do
   defp maybe_send_magic_link(ip, email, url_fun) do
     cond do
       is_nil(ip) ->
-        Logger.info("auth_throttle: missing client ip, skipping ip check")
+        Logger.info("sign_in_link_cooldown: missing client ip, skipping ip check")
         send_if_email_allowed(email, url_fun)
 
-      not AuthThrottle.allow_ip?(ip) ->
+      not SignInLinkCooldown.allow_ip?(ip) ->
         :ok
 
       true ->
@@ -252,7 +252,7 @@ defmodule SpeechwaveWeb.UserLive.Login do
   end
 
   defp send_if_email_allowed(email, url_fun) do
-    if AuthThrottle.allow_email?(email), do: send_magic_link(email, url_fun)
+    if SignInLinkCooldown.allow_email?(email), do: send_magic_link(email, url_fun)
   end
 
   defp send_magic_link(email, url_fun) do
@@ -265,7 +265,7 @@ defmodule SpeechwaveWeb.UserLive.Login do
     end
   end
 
-  defp auth_throttle_enabled? do
-    Application.get_env(:speechwave, :auth_throttle_enabled, true)
+  defp sign_in_link_cooldown_enabled? do
+    Application.get_env(:speechwave, :sign_in_link_cooldown_enabled, true)
   end
 end

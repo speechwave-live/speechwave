@@ -5,7 +5,7 @@ defmodule Speechwave.DataExportThrottle do
 
   A `:public` ETS table owned by this GenServer holds `{user_id, claimed_at}`
   (monotonic ms). It is recreated empty on restart, so the throttle fails
-  open, matching `Speechwave.AuthThrottle`.
+  open, matching `Speechwave.SignInLinkCooldown`.
 
   `claim/1` is atomic: `:ets.insert_new/2` and `:ets.select_replace/2` are
   single operations, so two simultaneous requests cannot both pass. The

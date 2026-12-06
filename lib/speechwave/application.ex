@@ -20,7 +20,7 @@ defmodule Speechwave.Application do
         {Phoenix.PubSub, name: Speechwave.PubSub},
         Speechwave.ReactionCooldown,
         Speechwave.ParticipantPlaces,
-        Speechwave.AuthThrottle,
+        Speechwave.SignInLinkCooldown,
         Speechwave.DataExportThrottle,
         Speechwave.Talks.SessionReaper,
         {Speechwave.Accounts.SuspiciousUserReaper,

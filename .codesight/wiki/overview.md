@@ -8,7 +8,7 @@
 
 ## Scale
 
-16 API routes · 7 database models · 1 library files · 4 middleware layers · 9 environment variables
+16 API routes · 7 database models · 1 library files · 1 middleware layers · 9 environment variables
 
 ## Subsystems
 

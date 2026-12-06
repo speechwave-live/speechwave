@@ -1,4 +1,4 @@
-defmodule SpeechwaveWeb.UserLive.LoginAuthThrottleTest do
+defmodule SpeechwaveWeb.UserLive.LoginSignInLinkCooldownTest do
   use SpeechwaveWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
@@ -11,12 +11,12 @@ defmodule SpeechwaveWeb.UserLive.LoginAuthThrottleTest do
   @moduletag :capture_log
 
   setup do
-    Application.put_env(:speechwave, :auth_throttle_enabled, true)
-    :ets.delete_all_objects(:auth_throttle_email)
-    :ets.delete_all_objects(:auth_throttle_ip)
+    Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, true)
+    :ets.delete_all_objects(:sign_in_link_cooldown_email)
+    :ets.delete_all_objects(:sign_in_link_cooldown_ip)
 
     on_exit(fn ->
-      Application.put_env(:speechwave, :auth_throttle_enabled, false)
+      Application.put_env(:speechwave, :sign_in_link_cooldown_enabled, false)
     end)
 
     :ok
@@ -25,9 +25,9 @@ defmodule SpeechwaveWeb.UserLive.LoginAuthThrottleTest do
   # Test conns never carry forwarded-IP headers, so `client_ip` is always
   # `nil` here, exercising only the `is_nil(ip)` branch of
   # `maybe_send_magic_link/2` (the email-cooldown path). The IP-cooldown
-  # branches are covered directly by test/speechwave/auth_throttle_test.exs.
-  test "throttles a second magic-link submission for the same email", %{conn: conn} do
-    email = "throttle-test@example.com"
+  # branches are covered directly by test/speechwave/sign_in_link_cooldown_test.exs.
+  test "applies the cooldown to a second magic-link submission for the same email", %{conn: conn} do
+    email = "cooldown-test@example.com"
 
     {:ok, view, _html} = live(conn, ~p"/users/log-in")
     view |> form("#magic-link-form", %{"user" => %{"email" => email}}) |> render_submit()
