@@ -41,3 +41,21 @@ _Avoid_: Reaction page, audience page, attendee page, talk page
 **Place**:
 The claim a Participant holds on a Talk while connected, counted against the plan's participant limit. It is kept for a short grace period after a disconnect so a dropped connection can pick it back up.
 _Avoid_: Slot, seat
+
+### Reactions
+
+**Reaction**:
+One emoji sent by a Participant during a Session. It is counted in the Session's analytics and shown live to the Speaker (through the Chrome extension) and to every Participant (on the Participant page).
+_Avoid_: Tap, response, vote
+
+**Cooldown**:
+The short wait after a Participant sends a Reaction before they can send another. A Reaction sent during the Cooldown is ignored.
+_Avoid_: Rate limit, rate limiting, throttle
+
+**Reaction overlay**:
+The layer of floating emoji the Chrome extension draws over the Speaker's slides, showing each Reaction as it arrives.
+_Avoid_: Overlay (unqualified, since other overlays will follow), float overlay, emoji overlay, emoji stream
+
+**Fireworks**:
+A burst animation the Reaction overlay plays when the Audience converges on the same emoji. A Speaker can turn it off.
+_Avoid_: Burst
