@@ -75,9 +75,9 @@ defmodule SpeechwaveWeb.UserLive.Settings do
 
       <%!-- API Key section --%>
       <div class="space-y-2">
-        <h3 class="font-semibold text-base-content">Browser Extension API Key</h3>
+        <h3 class="font-semibold text-base-content">Chrome Extension API Key</h3>
         <p class="text-sm text-base-content/70">
-          Paste this key into the Speechwave browser extension to authenticate.
+          Paste this key into the Speechwave Chrome extension to authenticate.
           Keep it secret.
         </p>
         <div class="flex gap-2 items-center">
@@ -121,7 +121,7 @@ defmodule SpeechwaveWeb.UserLive.Settings do
       <div class="space-y-2">
         <h3 class="font-semibold text-base-content">Extension settings</h3>
         <p class="text-sm text-base-content/70">
-          Controls the Reaction overlay in the Speechwave browser extension.
+          Controls the Reaction overlay in the Speechwave Chrome extension.
           Applies the next time you connect during a talk.
         </p>
         <.form

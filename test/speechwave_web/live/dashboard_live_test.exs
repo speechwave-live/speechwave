@@ -81,7 +81,7 @@ defmodule SpeechwaveWeb.DashboardLiveTest do
 
     assert has_element?(view, "#talk-slug", "prime")
     assert has_element?(view, "#copy-talk-slug[data-clipboard-text='prime']")
-    assert render(view) =~ "Slug for browser extension"
+    assert render(view) =~ "Talk slug for the Chrome extension"
     assert render(view) =~ "URL for your audience"
   end
 

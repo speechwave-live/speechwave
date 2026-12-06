@@ -53,7 +53,7 @@ defmodule SpeechwaveWeb.PricingLive do
                   "Up to #{@free_participant_limit} people connected at once per talk",
                   "#{@free_monthly_session_limit} full talk sessions per month†",
                   "QR code sharing",
-                  "Browser extension",
+                  "Chrome extension",
                   "Google Slides with per-slide analytics",
                   "Anything browser-based without per-slide analytics"
                 ] do %>
