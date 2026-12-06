@@ -71,6 +71,10 @@ Use `get_docs` to access documentation and the `get_source_location` tool to fin
 
 GitHub Issues for `speechwave-live/speechwave` (server), via the `gh` CLI. The Chrome extension and docs site are separate repos with their own trackers. See `docs/agents/issue-tracker.md`.
 
+### Sibling repos
+
+The docs site (`../docs`) and Chrome extension (`../chrome-extension`) are separate repos with their own trackers. Cross-repo work, such as copy or terminology changes, usually touches all three. See `docs/agents/issue-tracker.md` for paths and filing rules.
+
 ### Triage labels
 
 Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
