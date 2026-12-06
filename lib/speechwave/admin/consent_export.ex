@@ -1,6 +1,6 @@
 defmodule Speechwave.Admin.ConsentExport do
   @moduledoc """
-  Builds the marketing email consent export for Admins
+  Builds the marketing Consent export for Admins
   (docs/specs/2026-10-15-email-consent-export-design.md).
 
   `list/1` returns one row map per user whose `marketing_email` consent is

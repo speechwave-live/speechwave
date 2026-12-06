@@ -76,7 +76,7 @@ defmodule SpeechwaveWeb.Admin.StatsLive do
       if total > 0 do
         %{
           state: "bars",
-          label: "Deleted by the reaper, per day. #{total} in the last 30 days.",
+          label: "Suspicious users deleted per day. #{total} in the last 30 days.",
           svg: Chart.render_bar_svg(deletions)
         }
       else
