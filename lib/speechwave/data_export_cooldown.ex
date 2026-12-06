@@ -1,10 +1,10 @@
-defmodule Speechwave.DataExportThrottle do
+defmodule Speechwave.DataExportCooldown do
   @moduledoc """
   Limits each user to one data export (`Speechwave.DataExport`) per five
   minutes.
 
   A `:public` ETS table owned by this GenServer holds `{user_id, claimed_at}`
-  (monotonic ms). It is recreated empty on restart, so the throttle fails
+  (monotonic ms). It is recreated empty on restart, so the cooldown fails
   open, matching `Speechwave.SignInLinkCooldown`.
 
   `claim/1` is atomic: `:ets.insert_new/2` and `:ets.select_replace/2` are
@@ -17,7 +17,7 @@ defmodule Speechwave.DataExportThrottle do
 
   require Logger
 
-  @table :data_export_throttle
+  @table :data_export_cooldown
   @cooldown_ms 300_000
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
@@ -57,7 +57,7 @@ defmodule Speechwave.DataExportThrottle do
   defp blocked(user_id, now) do
     case :ets.lookup(@table, user_id) do
       [{^user_id, claimed_at}] ->
-        Logger.warning("data_export_throttle: cooldown for user #{user_id}")
+        Logger.warning("data_export_cooldown: cooldown for user #{user_id}")
         remaining_ms = @cooldown_ms - (now - claimed_at)
         {:error, max(1, ceil(remaining_ms / 1000))}
 

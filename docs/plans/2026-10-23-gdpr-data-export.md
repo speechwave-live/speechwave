@@ -4,7 +4,7 @@
 
 **Goal:** A "Download my data" button in Settings that returns `speechwave-data.zip` (JSON data, JSON Schema, README) for the signed-in user, rate limited, with the privacy page updated.
 
-**Architecture:** `Speechwave.DataExport` builds the export map for a scope's user and packs the three files into a zip in memory. `Speechwave.DataExportThrottle` is an ETS cooldown (modelled on `Speechwave.AuthThrottle`) with an atomic claim that is released if the build fails. A plain controller action serves the zip (a LiveView cannot send a file); the Settings button is a link to it.
+**Architecture:** `Speechwave.DataExport` builds the export map for a scope's user and packs the three files into a zip in memory. `Speechwave.DataExportCooldown` is an ETS cooldown (modelled on `Speechwave.AuthThrottle`) with an atomic claim that is released if the build fails. A plain controller action serves the zip (a LiveView cannot send a file); the Settings button is a link to it.
 
 **Tech Stack:** Elixir, Phoenix 1.8 LiveView, Ecto, Erlang `:zip`, Jason, `ex_json_schema` (test only).
 
@@ -32,7 +32,7 @@
 
 ## File Structure
 
-- `lib/speechwave/data_export_throttle.ex` (new): cooldown GenServer + ETS.
+- `lib/speechwave/data_export_cooldown.ex` (new): cooldown GenServer + ETS.
 - `lib/speechwave/data_export.ex` (new): `build/1`, `to_zip/1`.
 - `priv/data_export/speechwave_data.schema.json`, `priv/data_export/README.md` (new): shipped as-is into the zip (README has an `{{exported_at}}` placeholder).
 - `lib/speechwave_web/controllers/user_data_export_controller.ex` (new), `lib/speechwave_web/router.ex`, `lib/speechwave_web/live/user_live/settings.ex` (modify).
@@ -40,19 +40,19 @@
 
 ---
 
-### Task 1: Test-only dependency and the export throttle
+### Task 1: Test-only dependency and the Data export cooldown
 
 **Files:**
-- Modify: `mix.exs` (add `{:ex_json_schema, "~> 0.10", only: :test}`), `lib/speechwave/application.ex:22` (add child after `Speechwave.AuthThrottle`)
-- Create: `lib/speechwave/data_export_throttle.ex`
-- Test: `test/speechwave/data_export_throttle_test.exs`
+- Modify: `mix.exs` (add `{:ex_json_schema, "~> 0.10", only: :test}`), `lib/speechwave/application.ex:22` (add child after `Speechwave.SignInLinkCooldown`)
+- Create: `lib/speechwave/data_export_cooldown.ex`
+- Test: `test/speechwave/data_export_cooldown_test.exs`
 
 **Interfaces:**
-- Produces: `Speechwave.DataExportThrottle.claim(user_id :: integer) :: :ok | {:error, retry_after_seconds :: pos_integer}`; `release(user_id) :: :ok`.
+- Produces: `Speechwave.DataExportCooldown.claim(user_id :: integer) :: :ok | {:error, retry_after_seconds :: pos_integer}`; `release(user_id) :: :ok`.
 
-- [ ] **Step 1: Write the failing test.** Non-async, `@moduletag :capture_log`, `setup` does `:ets.delete_all_objects(:data_export_throttle)`. Tests: first `claim(1)` is `:ok`; a second `claim(1)` is `{:error, secs}` with `secs` between 1 and 300; `claim(2)` is `:ok` after `claim(1)`; after `release(1)`, `claim(1)` is `:ok`; an entry back-dated with `:ets.insert(:data_export_throttle, {1, now - 301_000})` allows `claim(1)`.
-- [ ] **Step 2: Run it.** `mix deps.get && mix test test/speechwave/data_export_throttle_test.exs`. Expected: FAIL, module not defined.
-- [ ] **Step 3: Implement `Speechwave.DataExportThrottle`** as a GenServer owning a `:public` named ETS table `:data_export_throttle` (key `user_id`, value monotonic ms of the claim), `@cooldown_ms 300_000`. `claim/1` must be atomic: use `:ets.insert_new/2` and, when the key exists but is expired, a compare-and-swap via `:ets.select_replace/2` (or equivalent) so two concurrent requests cannot both pass. Log a warning when blocking. Start it in `application.ex` next to `AuthThrottle`.
+- [ ] **Step 1: Write the failing test.** Non-async, `@moduletag :capture_log`, `setup` does `:ets.delete_all_objects(:data_export_cooldown)`. Tests: first `claim(1)` is `:ok`; a second `claim(1)` is `{:error, secs}` with `secs` between 1 and 300; `claim(2)` is `:ok` after `claim(1)`; after `release(1)`, `claim(1)` is `:ok`; an entry back-dated with `:ets.insert(:data_export_cooldown, {1, now - 301_000})` allows `claim(1)`.
+- [ ] **Step 2: Run it.** `mix deps.get && mix test test/speechwave/data_export_cooldown_test.exs`. Expected: FAIL, module not defined.
+- [ ] **Step 3: Implement `Speechwave.DataExportCooldown`** as a GenServer owning a `:public` named ETS table `:data_export_cooldown` (key `user_id`, value monotonic ms of the claim), `@cooldown_ms 300_000`. `claim/1` must be atomic: use `:ets.insert_new/2` and, when the key exists but is expired, a compare-and-swap via `:ets.select_replace/2` (or equivalent) so two concurrent requests cannot both pass. Log a warning when blocking. Start it in `application.ex` next to `AuthThrottle`.
 - [ ] **Step 4: Run it.** Expected: PASS.
 - [ ] **Step 5: Commit.** `git commit -m "feat: add per-user cooldown for data export"` (include `mix.exs`, `mix.lock`).
 
@@ -100,10 +100,10 @@
 - Test: `test/speechwave_web/controllers/user_data_export_controller_test.exs`, plus a LiveView assertion in the existing Settings test file
 
 **Interfaces:**
-- Consumes: `DataExportThrottle.claim/1`, `release/1`, `DataExport.to_zip/1`.
+- Consumes: `DataExportCooldown.claim/1`, `release/1`, `DataExport.to_zip/1`.
 - Produces: `GET /users/settings/export`, `id="download-my-data"` link on Settings (use a plain `<a href download>` or `<.link href=...>`, not `navigate`).
 
-- [ ] **Step 1: Write failing tests** (`ConnCase`, `async: false`, clear `:data_export_throttle` in `setup`): logged-in GET returns 200, `content-type` `application/zip`, `content-disposition` containing `speechwave-data.zip`, a body that unzips to the three files; second GET within the cooldown redirects to `/users/settings` with an error flash containing "minutes" and sends no file; a different user is unaffected; a logged-out GET redirects to the login page; if building the zip raises (the controller calls `Application.get_env(:speechwave, :data_export_zip_fun, &DataExport.to_zip/1)`; the test sets it to a function that raises and removes it in `on_exit`), the claim is released so the next GET works (Review Focus 5). Settings LiveView test: `has_element?(view, "#download-my-data")`, for both a normal user and an admin.
+- [ ] **Step 1: Write failing tests** (`ConnCase`, `async: false`, clear `:data_export_cooldown` in `setup`): logged-in GET returns 200, `content-type` `application/zip`, `content-disposition` containing `speechwave-data.zip`, a body that unzips to the three files; second GET within the cooldown redirects to `/users/settings` with an error flash containing "minutes" and sends no file; a different user is unaffected; a logged-out GET redirects to the login page; if building the zip raises (the controller calls `Application.get_env(:speechwave, :data_export_zip_fun, &DataExport.to_zip/1)`; the test sets it to a function that raises and removes it in `on_exit`), the claim is released so the next GET works (Review Focus 5). Settings LiveView test: `has_element?(view, "#download-my-data")`, for both a normal user and an admin.
 - [ ] **Step 2: Run** the new tests. Expected: FAIL.
 - [ ] **Step 3: Implement `UserDataExportController.show/2`:** claim, build with `to_zip`, `send_download(conn, {:binary, zip}, filename: "speechwave-data.zip", content_type: "application/zip")`; rescue-and-release on exceptions then re-raise; on `{:error, secs}` redirect with flash "You downloaded your data recently. Please try again in N minutes." (N = ceil(secs / 60)). Add the Settings card: a "Your data" block above the danger zone with a short explanation and the link, in the style of the existing cards.
 - [ ] **Step 4: Run** the new tests and `mix test test/speechwave_web`. Expected: PASS.

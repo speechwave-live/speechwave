@@ -2,7 +2,7 @@ defmodule SpeechwaveWeb.UserDataExportController do
   use SpeechwaveWeb, :controller
 
   alias Speechwave.DataExport
-  alias Speechwave.DataExportThrottle
+  alias Speechwave.DataExportCooldown
 
   @doc """
   Sends the signed-in user a zip of their personal data.
@@ -19,7 +19,7 @@ defmodule SpeechwaveWeb.UserDataExportController do
     scope = conn.assigns.current_scope
     user_id = scope.user.id
 
-    case DataExportThrottle.claim(user_id) do
+    case DataExportCooldown.claim(user_id) do
       :ok ->
         try do
           case build_zip(scope) do
@@ -30,7 +30,7 @@ defmodule SpeechwaveWeb.UserDataExportController do
               )
 
             {:error, _reason} ->
-              DataExportThrottle.release(user_id)
+              DataExportCooldown.release(user_id)
 
               conn
               |> put_flash(:error, "We could not build your download. Please try again.")
@@ -38,7 +38,7 @@ defmodule SpeechwaveWeb.UserDataExportController do
           end
         catch
           kind, value ->
-            DataExportThrottle.release(user_id)
+            DataExportCooldown.release(user_id)
             :erlang.raise(kind, value, __STACKTRACE__)
         end
 

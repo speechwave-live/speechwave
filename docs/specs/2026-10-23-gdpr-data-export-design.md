@@ -69,11 +69,11 @@ Written for an LLM reader. It must:
 README and privacy page text is user-facing: use the `writing-tracy` skill and
 the writing style rules (no AI cliches, no dash-separated phrases).
 
-### Rate limiting
+### Data export cooldown
 
 One download per user every few minutes (exact cooldown left to the builder,
 suggest 5 minutes), enforced in memory in the style of
-`Speechwave.AuthThrottle` (ETS, fail open on restart, log a warning when
+`Speechwave.SignInLinkCooldown` (ETS, fail open on restart, log a warning when
 limited). Keyed by user id. When limited the user sees a "try again in N
 minutes" message and no file is sent. The button is a plain link to a
 controller route (e.g. `GET /users/settings/export`); when limited, the

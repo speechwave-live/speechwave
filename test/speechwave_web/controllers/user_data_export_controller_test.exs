@@ -1,5 +1,5 @@
 defmodule SpeechwaveWeb.UserDataExportControllerTest do
-  # Not async: the throttle is one shared ETS table.
+  # Not async: the Data export cooldown is one shared ETS table.
   use SpeechwaveWeb.ConnCase, async: false
 
   import Speechwave.AccountsFixtures
@@ -7,7 +7,7 @@ defmodule SpeechwaveWeb.UserDataExportControllerTest do
   @moduletag :capture_log
 
   setup do
-    :ets.delete_all_objects(:data_export_throttle)
+    :ets.delete_all_objects(:data_export_cooldown)
     :ok
   end
 

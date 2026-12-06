@@ -21,7 +21,7 @@ defmodule Speechwave.Application do
         Speechwave.ReactionCooldown,
         Speechwave.ParticipantPlaces,
         Speechwave.SignInLinkCooldown,
-        Speechwave.DataExportThrottle,
+        Speechwave.DataExportCooldown,
         Speechwave.Talks.SessionReaper,
         {Speechwave.Accounts.SuspiciousUserReaper,
          Application.get_env(:speechwave, :suspicious_user_reaper, [])},
