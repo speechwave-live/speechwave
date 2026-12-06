@@ -1,9 +1,9 @@
 defmodule Speechwave.Accounts.SuspiciousUserReaper do
   @moduledoc false
-  # Periodically deletes "suspicious" users: accounts that were never
-  # confirmed (no magic link or OAuth sign-in completed) and are older than
-  # the retention cutoff. They never had a login session, so they hold no
-  # data, and anyone with a real address can simply sign up again.
+  # Periodically deletes Suspicious users (Unconfirmed, not an Admin, at
+  # least 3 days old) once they pass the retention age. They never signed
+  # in, so they hold no data, and anyone with a real address can simply sign
+  # up again.
   #
   # Modeled on Talks.SessionReaper. The first sweep runs shortly after boot
   # (:initial_delay) rather than a full interval later, because production

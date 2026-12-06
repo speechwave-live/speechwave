@@ -1,6 +1,6 @@
 defmodule SpeechwaveWeb.AdminComponents do
   @moduledoc """
-  Function components for the super-admin stats dashboard.
+  Function components for the Admin stats page.
   """
   use Phoenix.Component
 

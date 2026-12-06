@@ -1,6 +1,6 @@
 defmodule Speechwave.Admin.Stats do
   @moduledoc """
-  Aggregate queries for the super-admin stats dashboard
+  Aggregate queries for the Admin stats page
   (docs/specs/2026-07-06-super-admin-stats-design.md).
 
   Each metric is `%{current: integer, history: [{Date.t(), integer}]}`.

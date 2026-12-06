@@ -228,13 +228,14 @@ defmodule Speechwave.Accounts do
   end
 
   @doc """
-  Deletes every "suspicious" user and returns how many were deleted.
+  Deletes every Suspicious user who has passed the retention age and returns
+  how many were deleted.
 
-  A suspicious user is one who signed up but never confirmed their email (no
-  `confirmed_at`), is not an admin, and registered more than
-  `:suspicious_user_retention_days` ago (default 15). Confirmation happens the
-  first time someone logs in with a link or an OAuth provider, so these
-  accounts are almost always abandoned or created by bots.
+  A Suspicious user is an Unconfirmed user (no `confirmed_at`), not an Admin,
+  whose account is at least 3 days old. Speechwave deletes them once the
+  account is older than `:suspicious_user_retention_days` (default 15).
+  Confirmation happens the first time someone logs in with a link or an OAuth
+  provider, so these accounts are almost always abandoned or created by bots.
 
   No confirmation step or warning email is needed: the user never proved they
   own the address, so there is nobody we could reliably warn, and an account

@@ -52,8 +52,8 @@ config :speechwave, :sign_in_link_cooldown_enabled, true
 # after this many hours. See docs/plans/2026-07-15-session-timeout.md.
 config :speechwave, :session_timeout_hours, 4
 
-# Users who never confirmed their email are deleted by the suspicious user
-# reaper once they are older than this many days.
+# The age in days at which the reaper deletes Suspicious users (Unconfirmed
+# users who are not Admins).
 # See docs/specs/2026-10-22-suspicious-user-reaper-design.md.
 config :speechwave, :suspicious_user_retention_days, 15
 
