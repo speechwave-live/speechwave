@@ -15,7 +15,7 @@ defmodule SpeechwaveWeb.TalkLive do
   #   * `:held` - the visitor has a place: subscribed and allowed to react.
   #     Unlimited plans start here and never touch ParticipantPlaces.
   #   * `:full` - the talk was full when the id arrived. The page shows the
-  #     "This talk is full" panel instead of the reaction UI.
+  #     "This talk has reached its participant limit" panel instead of the reaction UI.
   def mount(%{"slug" => slug}, _session, socket) do
     case Talks.get_talk_with_owner(slug) do
       nil ->

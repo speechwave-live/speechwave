@@ -1,7 +1,7 @@
 defmodule Speechwave.ParticipantPlaces do
   @moduledoc """
   Counts how many audience members hold a place in each talk, so a plan's
-  participant limit can turn away the next person once a talk is full.
+  participant limit can turn away the next person once a talk has reached its participant limit.
 
   ## Places
 
@@ -18,7 +18,7 @@ defmodule Speechwave.ParticipantPlaces do
   switches from wifi to cellular, the browser suspends a background tab.
   If a place were freed the instant its last connection closed, a stranger
   could take it during that gap and the original person would come back to
-  "This talk is full". So when the last connection of a place goes away, the
+  "This talk has reached its participant limit". So when the last connection of a place goes away, the
   place is kept for a grace period (30 seconds by default) before it is
   freed. A reconnect inside that window simply picks the place up again.
 
@@ -50,7 +50,7 @@ defmodule Speechwave.ParticipantPlaces do
   After an app restart or a deploy, every LiveView reconnects and claims
   again, and the first visitors whose audience ID arrives get the places. On
   a full talk, someone who held a place before the deploy can come back to
-  "This talk is full", and that turn-away records a limit hit. The design
+  "This talk has reached its participant limit", and that turn-away records a limit hit. The design
   accepts this (places are "gone on restart").
 
   ## Options for `start_link/1`
