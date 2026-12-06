@@ -59,3 +59,33 @@ _Avoid_: Overlay (unqualified, since other overlays will follow), float overlay,
 **Fireworks**:
 A burst animation the Reaction overlay plays when the Audience converges on the same emoji. A Speaker can turn it off.
 _Avoid_: Burst
+
+### Analytics
+
+**Session analytics**:
+What a Speaker sees about one Session after the fact: reaction totals, how many Participants reacted, and a breakdown by slide. It has its own page for that Session.
+_Avoid_: Analytics page, analytics dashboard, per-slide analytics (the slide breakdown is one part of it), stats
+
+**Reacting participants**:
+The number of distinct Participants who sent at least one Reaction in a Session. It counts people, not Reactions, and can be lower than the number of Participants who joined.
+_Avoid_: Audience count, People reacting, reactors, unique users
+
+**Reaction timeline**:
+The part of Session analytics that shows how many Reactions arrived over the course of a Session, with the peak and each slide's first Reaction marked.
+_Avoid_: Reactions over time, timeline chart, activity graph
+
+**Admin stats**:
+The internal page where the operator tracks Speechwave's own growth: users, signups, Talks and Sessions over the last 30 days. Speakers never see it.
+_Avoid_: Stats (unqualified), dashboard, Speaker stats, session stats (use Session analytics)
+
+**General reactions**:
+Reactions that aren't tied to a slide, because the Speaker isn't presenting from a source that reports slide numbers. Session analytics groups them as General instead of under a slide.
+_Avoid_: Slide 0, untracked reactions, general bucket
+
+**Top emoji**:
+The emoji sent most often in a Session, shown in Session analytics with how many times it was sent.
+_Avoid_: Top reaction, most popular reaction, favorite emoji
+
+**Session comparison**:
+A side-by-side view in Session analytics of two Sessions of the same Talk, showing each one's Reactions slide by slide.
+_Avoid_: Compare view, diff, versus view
