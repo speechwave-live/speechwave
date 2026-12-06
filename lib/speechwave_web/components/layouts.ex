@@ -146,7 +146,7 @@ defmodule SpeechwaveWeb.Layouts do
         <button
           id="welcome-banner-dismiss"
           type="button"
-          aria-label="Dismiss welcome message"
+          aria-label="Dismiss welcome banner"
           class="shrink-0 p-2 -m-2 text-steel hover:text-ink transition-colors"
           phx-click={
             JS.hide(

@@ -498,7 +498,7 @@ defmodule Speechwave.Accounts do
   ## Welcome banner
 
   @doc """
-  Records that the user has seen the first-login welcome banner.
+  Records that the user has seen the Welcome banner.
 
   Sets `welcomed_at` to the current time only if it is still `nil`. The
   `is_nil` guard lives in the UPDATE itself, so two concurrent callers keep

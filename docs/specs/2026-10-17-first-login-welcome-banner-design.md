@@ -1,4 +1,4 @@
-# First-login welcome banner
+# Welcome banner
 
 ## Why
 
@@ -44,7 +44,7 @@ device before dismissing it on the first.
 
 The migration adds the column and then sets `welcomed_at = CURRENT_TIMESTAMP`
 for every existing user, so only accounts created after this ships see the
-banner. Without the backfill, every existing user would get a welcome message
+banner. Without the backfill, every existing user would get the Welcome banner
 on their next page load.
 
 Generate it with `mix ecto.gen.migration add_welcomed_at_to_users`. The

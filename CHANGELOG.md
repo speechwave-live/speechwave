@@ -74,7 +74,7 @@ Version 0.3.0 was tagged but never deployed, so its changes below go live with t
 
 ### Added
 
-- New users see a short welcome banner on their first login, with a link to the Getting Started guide. The close button hides it right away and it does not come back.
+- New users see a short welcome banner when they first sign in, with a link to the Getting Started guide. The close button hides it right away and it does not come back.
 - The session analytics page shows how many people reacted, the top slide and the top reaction.
 - The reaction page now creates a random ID in the audience member's browser, so the analytics can count people instead of just reactions. The server stores only a one-way hash of it combined with the session, so nothing links a person across sessions. The privacy policy describes it.
 
