@@ -45,7 +45,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave/accounts.ex`                                                            | Context: users, magic link tokens, OAuth identity upsert       |
 | `lib/speechwave/accounts/user.ex`                                                       | User schema (email, api_key, plan, is_admin, etc.)             |
 | `lib/speechwave/accounts/user_identity.ex`                                              | OAuth identity link (provider + uid to user)                   |
-| `lib/speechwave/rate_limiter.ex`                                                        | ETS-backed GenServer: 1 reaction per session per 5s            |
+| `lib/speechwave/reaction_cooldown.ex`                                                   | ETS-backed GenServer: Reaction cooldown, 1 per connection per 3s |
 | `lib/speechwave/qr_code.ex`                                                             | Wraps `eqrcode` to produce a base64 PNG data URI               |
 | `lib/speechwave_web/live/dashboard_live.ex`                                             | Speaker dashboard: create talks, QR codes, sessions panel      |
 | `lib/speechwave_web/live/session_analytics_live.ex`                                     | Per-session analytics: slide breakdown + comparison mode       |
