@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- In the data export, the `sign_in_providers` list is now called `identities`, and the file's `format_version` is 2. Each entry has the same fields as before.
+
 ## [0.8.0] - 2026-11-27
 
 ### Changed

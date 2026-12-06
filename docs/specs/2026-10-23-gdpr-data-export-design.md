@@ -33,7 +33,7 @@ Top level carries `exported_at` (UTC ISO 8601) and a `format_version`.
 
 - **account**: email, plan, `is_admin`, `confirmed_at`, `welcomed_at`,
   `overlay_size_percent`, `fireworks_enabled`, `inserted_at`, `updated_at`.
-- **sign_in_providers**: provider, provider UID, linked date. (Provider UIDs
+- **identities**: provider, provider UID, linked date. (Provider UIDs
   are included: they are identifiers about the user and not secrets.)
 - **consents**: consent type, granted, `granted_at`, `revoked_at`, source.
 - **talks**: title, slug, `inserted_at`, `updated_at`. Each talk has **sessions** (label,

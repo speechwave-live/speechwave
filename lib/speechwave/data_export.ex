@@ -20,7 +20,7 @@ defmodule Speechwave.DataExport do
   alias Speechwave.Repo
   alias Speechwave.Talks.Talk
 
-  @format_version 1
+  @format_version 2
 
   @schema_path Path.join(
                  :code.priv_dir(:speechwave) |> to_string(),
@@ -41,7 +41,7 @@ defmodule Speechwave.DataExport do
       format_version: @format_version,
       exported_at: exported_at,
       account: account(user),
-      sign_in_providers: sign_in_providers(user),
+      identities: identities(user),
       consents: consents(user),
       talks: Enum.map(talks, &talk(&1, reaction_summaries))
     }
@@ -79,7 +79,7 @@ defmodule Speechwave.DataExport do
     }
   end
 
-  defp sign_in_providers(user) do
+  defp identities(user) do
     for identity <- Accounts.list_user_identities(user) do
       %{provider: identity.provider, uid: identity.uid, linked_at: identity.inserted_at}
     end

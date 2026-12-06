@@ -8,14 +8,14 @@
     "format_version",
     "exported_at",
     "account",
-    "sign_in_providers",
+    "identities",
     "consents",
     "talks"
   ],
   "properties": {
     "format_version": {
       "type": "integer",
-      "const": 1,
+      "const": 2,
       "description": "Version of this file layout."
     },
     "exported_at": {
@@ -95,12 +95,12 @@
         }
       }
     },
-    "sign_in_providers": {
+    "identities": {
       "type": "array",
-      "description": "Sign-in providers linked to the account.",
+      "description": "Identities linked to the account.",
       "items": {
         "type": "object",
-        "description": "One linked sign-in provider.",
+        "description": "One Identity: the account's link to an Identity provider.",
         "additionalProperties": false,
         "required": [
           "provider",
@@ -110,7 +110,7 @@
         "properties": {
           "provider": {
             "type": "string",
-            "description": "Sign-in provider, such as google, microsoft or github."
+            "description": "Identity provider, such as google, microsoft or github."
           },
           "uid": {
             "type": "string",

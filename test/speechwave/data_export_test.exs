@@ -13,14 +13,14 @@ defmodule Speechwave.DataExportTest do
       user = user_fixture()
       export = DataExport.build(Scope.for_user(user))
 
-      assert export.format_version == 1
+      assert export.format_version == 2
       assert %DateTime{} = export.exported_at
       assert export.account.email == user.email
       assert export.account.plan == "free"
       assert export.account.is_admin == false
       assert export.account.fireworks_enabled == true
       assert export.account.confirmed_at == user.confirmed_at
-      assert export.sign_in_providers == []
+      assert export.identities == []
       assert export.consents == []
       assert export.talks == []
     end
@@ -33,7 +33,7 @@ defmodule Speechwave.DataExportTest do
       export = DataExport.build(Scope.for_user(user))
 
       assert [%{provider: "github", uid: "gh-123", linked_at: %DateTime{}}] =
-               export.sign_in_providers
+               export.identities
 
       assert [
                %{
