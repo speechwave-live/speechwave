@@ -5,7 +5,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   # sessions, broadcasting slide-change events to the audience topic, and
   # enforcing the monthly full-session limit.
   #
-  # Audience size limits are NOT handled here (see Speechwave.AudienceSlots).
+  # Audience size limits are NOT handled here (see Speechwave.ParticipantPlaces).
   # The only connection limit here is an account-sharing guardrail: one user
   # may have at most @max_extension_connections extension connections open at
   # the same time, across all of their talks. Each connection registers itself

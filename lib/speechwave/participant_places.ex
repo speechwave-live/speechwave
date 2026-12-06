@@ -1,4 +1,4 @@
-defmodule Speechwave.AudienceSlots do
+defmodule Speechwave.ParticipantPlaces do
   @moduledoc """
   Counts how many audience members hold a place in each talk, so a plan's
   participant limit can turn away the next person once a talk is full.
@@ -57,8 +57,8 @@ defmodule Speechwave.AudienceSlots do
 
     * `:name` - registered name, defaults to `#{inspect(__MODULE__)}`
     * `:grace_ms` - how long an empty place is held, defaults to the
-      `:audience_slot_grace_ms` app env or 30 seconds
-    * `:notify` - a pid that receives `{:slot_released, talk_id, key}` each
+      `:participant_place_grace_ms` app env or 30 seconds
+    * `:notify` - a pid that receives `{:place_released, talk_id, key}` each
       time a place is freed (used by tests), or `nil`
   """
   use GenServer
@@ -114,7 +114,7 @@ defmodule Speechwave.AudienceSlots do
   def init(opts) do
     grace_ms =
       Keyword.get_lazy(opts, :grace_ms, fn ->
-        Application.get_env(:speechwave, :audience_slot_grace_ms, @default_grace_ms)
+        Application.get_env(:speechwave, :participant_place_grace_ms, @default_grace_ms)
       end)
 
     {:ok, %{grace_ms: grace_ms, notify: Keyword.get(opts, :notify), talks: %{}, monitors: %{}}}
@@ -168,7 +168,7 @@ defmodule Speechwave.AudienceSlots do
       # Free the place only if this is the timer it is still waiting for. A
       # reconnect sets release back to nil, so an old timer falls through.
       %{release: {^release_ref, _timer}} ->
-        notify(state, {:slot_released, talk_id, key})
+        notify(state, {:place_released, talk_id, key})
         {:noreply, delete_place(state, talk_id, key)}
 
       _ ->

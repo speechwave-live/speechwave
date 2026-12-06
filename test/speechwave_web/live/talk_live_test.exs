@@ -7,15 +7,15 @@ defmodule SpeechwaveWeb.TalkLiveTest do
   import Speechwave.DataCase, only: [hold_connection: 0]
   import Speechwave.TalksFixtures
 
-  alias Speechwave.{Accounts, AudienceSlots, Plans, Talks}
+  alias Speechwave.{Accounts, ParticipantPlaces, Plans, Talks}
 
   # The test database is SQLite, which hands out the same talk ids again after
   # each test's rollback. Places held by the previous test are freed
   # asynchronously and could still count against this test's talk, so each
-  # test starts with an empty AudienceSlots server. No async test uses it.
+  # test starts with an empty ParticipantPlaces server. No async test uses it.
   setup do
-    :ok = Supervisor.terminate_child(Speechwave.Supervisor, AudienceSlots)
-    {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, AudienceSlots)
+    :ok = Supervisor.terminate_child(Speechwave.Supervisor, ParticipantPlaces)
+    {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, ParticipantPlaces)
     # Every test taps on the same slug and the batcher is shared, so emoji left
     # pending by an earlier test would join this test's batches.
     :ok = Speechwave.ReactionBatcher.flush()
@@ -359,7 +359,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
   end
 
   describe "participant limit" do
-    # The AudienceSlots server is global, so fake places are held by spawned
+    # The ParticipantPlaces server is global, so fake places are held by spawned
     # processes that the test stops when it finishes. With the test grace
     # period of 0, their places are freed right after.
     defp fill_places(talk, n) do
@@ -368,7 +368,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       pids =
         for _ <- 1..n//1 do
           pid = spawn(fn -> receive do: (:stop -> :ok) end)
-          :ok = AudienceSlots.claim(talk.id, limit, Ecto.UUID.generate(), pid)
+          :ok = ParticipantPlaces.claim(talk.id, limit, Ecto.UUID.generate(), pid)
           pid
         end
 
@@ -424,7 +424,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
       assert has_element?(view, "#emoji-buttons")
       refute has_element?(view, "#talk-full")
-      assert AudienceSlots.count(talk.id) == free_limit()
+      assert ParticipantPlaces.count(talk.id) == free_limit()
 
       Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
       render_click(view, "react", %{"emoji" => "❤️"})
@@ -463,7 +463,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
       _ = :sys.get_state(view.pid)
       refute_push_event(view, "reactions_batch", _, 100)
-      assert AudienceSlots.count(talk.id) == 0
+      assert ParticipantPlaces.count(talk.id) == 0
     end
 
     test "an invalid audience id still claims one place", %{conn: conn, talk: talk} do
@@ -471,7 +471,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       send_audience_id(view, "not-a-uuid")
 
       assert has_element?(view, "#emoji-buttons")
-      assert AudienceSlots.count(talk.id) == 1
+      assert ParticipantPlaces.count(talk.id) == 1
     end
 
     test "the first turn-away records when the session hit the limit",
@@ -533,10 +533,10 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       send_audience_id(view, String.upcase(id))
 
       expected = :crypto.hash(:sha256, id) |> Base.encode16(case: :lower)
-      places = :sys.get_state(AudienceSlots).talks[talk.id]
+      places = :sys.get_state(ParticipantPlaces).talks[talk.id]
 
       assert Map.keys(places) == [expected]
-      refute inspect(:sys.get_state(AudienceSlots)) =~ id
+      refute inspect(:sys.get_state(ParticipantPlaces)) =~ id
     end
 
     test "a pro-plan talk admits more than the free limit without tracking places",
@@ -552,7 +552,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
       assert Enum.all?(views, &has_element?(&1, "#emoji-buttons"))
       refute Enum.any?(views, &has_element?(&1, "#talk-full"))
-      assert AudienceSlots.count(talk.id) == 0
+      assert ParticipantPlaces.count(talk.id) == 0
     end
   end
 end

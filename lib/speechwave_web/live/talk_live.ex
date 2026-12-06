@@ -1,19 +1,19 @@
 defmodule SpeechwaveWeb.TalkLive do
   use SpeechwaveWeb, :live_view
 
-  alias Speechwave.{AudienceSlots, Plans, RateLimiter, Reactions, Talks}
+  alias Speechwave.{ParticipantPlaces, Plans, RateLimiter, Reactions, Talks}
 
   @uuid_format ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
   @emojis ["❤️", "😂", "👏", "🤯", "🎉", "😮", "🎯", "🔥", "💡"]
 
-  # A place in the audience (`slot`) is what entitles a visitor to the
+  # A place in the audience (the `:place` assign) is what entitles a visitor to the
   # reaction stream and to react. It moves through three states:
   #
   #   * `:pending` - a limited (free) plan, waiting for the browser's audience
   #     id. Nothing is subscribed yet, so the visitor receives nothing.
   #   * `:held` - the visitor has a place: subscribed and allowed to react.
-  #     Unlimited plans start here and never touch AudienceSlots.
+  #     Unlimited plans start here and never touch ParticipantPlaces.
   #   * `:full` - the talk was full when the id arrived. The page shows the
   #     "This talk is full" panel instead of the reaction UI.
   def mount(%{"slug" => slug}, _session, socket) do
@@ -37,15 +37,15 @@ defmodule SpeechwaveWeb.TalkLive do
 
   defp mount_talk(talk, socket) do
     limit = Plans.limit(:max_participants, talk.user.plan)
-    slot = if limit == :unlimited, do: :held, else: :pending
+    place = if limit == :unlimited, do: :held, else: :pending
 
-    if slot == :held and connected?(socket), do: subscribe(talk)
+    if place == :held and connected?(socket), do: subscribe(talk)
 
     {:ok,
      assign(socket,
        talk: talk,
        participant_limit: limit,
-       slot: slot,
+       place: place,
        emojis: @emojis,
        session_id: socket.id,
        client_id: nil,
@@ -72,7 +72,7 @@ defmodule SpeechwaveWeb.TalkLive do
     {:noreply, socket}
   end
 
-  def handle_event("react", _params, %{assigns: %{slot: slot}} = socket) when slot != :held,
+  def handle_event("react", _params, %{assigns: %{place: place}} = socket) when place != :held,
     do: {:noreply, socket}
 
   def handle_event("react", %{"emoji" => emoji}, socket) do
@@ -123,13 +123,13 @@ defmodule SpeechwaveWeb.TalkLive do
 
   defp put_client_id(socket, _params), do: socket
 
-  defp claim_place(%{assigns: %{slot: :pending, talk: talk}} = socket) do
+  defp claim_place(%{assigns: %{place: :pending, talk: talk}} = socket) do
     key = place_key(socket.assigns.client_id || socket.id)
 
-    case AudienceSlots.claim(talk.id, socket.assigns.participant_limit, key, self()) do
+    case ParticipantPlaces.claim(talk.id, socket.assigns.participant_limit, key, self()) do
       :ok ->
         subscribe(talk)
-        assign(socket, :slot, :held)
+        assign(socket, :place, :held)
 
       {:error, :full} ->
         # Only the first turn-away of a session is stored. Once the time is
@@ -139,13 +139,13 @@ defmodule SpeechwaveWeb.TalkLive do
         if session && is_nil(session.participant_limit_hit_at),
           do: Talks.record_participant_limit_hit(session)
 
-        assign(socket, :slot, :full)
+        assign(socket, :place, :full)
     end
   end
 
   defp claim_place(socket), do: socket
 
-  # AudienceSlots only needs a stable key per person, not the id itself, so
+  # ParticipantPlaces only needs a stable key per person, not the id itself, so
   # it gets a SHA-256 of it. The raw id then never reaches the server's
   # state, its call messages or a crash report. The same id always hashes to
   # the same key, so two tabs and reconnects still share one place.

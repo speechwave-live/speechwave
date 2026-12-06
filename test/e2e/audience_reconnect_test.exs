@@ -33,10 +33,10 @@ defmodule SpeechwaveWeb.E2E.AudienceReconnectTest do
 
   test "a browser that blocks storage keeps the same place after a reconnect",
        %{conn: conn} do
-    # The test database reuses talk ids, so start from an empty slot server
+    # The test database reuses talk ids, so start from an empty places server
     # and the only place in it can be this page's.
-    :ok = Supervisor.terminate_child(Speechwave.Supervisor, Speechwave.AudienceSlots)
-    {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, Speechwave.AudienceSlots)
+    :ok = Supervisor.terminate_child(Speechwave.Supervisor, Speechwave.ParticipantPlaces)
+    {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, Speechwave.ParticipantPlaces)
 
     %{talk: talk} = talk_with_active_session_fixture(user_fixture())
 
@@ -68,6 +68,6 @@ defmodule SpeechwaveWeb.E2E.AudienceReconnectTest do
   end
 
   defp place_keys(talk) do
-    :sys.get_state(Speechwave.AudienceSlots).talks |> Map.get(talk.id, %{}) |> Map.keys()
+    :sys.get_state(Speechwave.ParticipantPlaces).talks |> Map.get(talk.id, %{}) |> Map.keys()
   end
 end

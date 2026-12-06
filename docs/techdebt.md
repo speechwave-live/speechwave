@@ -17,7 +17,7 @@ Found reviewing the participant limit (`docs/specs/2026-11-05-audience-participa
   whole socket state on terminate, assigns included, so any TalkLive crash
   already logs the browser's audience ID. This predates the participant limit
   and is not specific to it.
-- **`AudienceSlots.handle_call/3` has no catch-all clause.** An unknown call
+- **`ParticipantPlaces.handle_call/3` has no catch-all clause.** An unknown call
   raises `FunctionClauseError`, and that error's text prints the server state,
   because `format_status/1` does not redact exception arguments. Only misuse
   of the module's own API can send such a call.
