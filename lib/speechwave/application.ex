@@ -18,7 +18,7 @@ defmodule Speechwave.Application do
         Speechwave.Repo,
         {DNSCluster, query: Application.get_env(:speechwave, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: Speechwave.PubSub},
-        Speechwave.RateLimiter,
+        Speechwave.ReactionCooldown,
         Speechwave.ParticipantPlaces,
         Speechwave.AuthThrottle,
         Speechwave.DataExportThrottle,

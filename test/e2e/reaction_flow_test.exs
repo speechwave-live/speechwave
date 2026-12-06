@@ -41,7 +41,7 @@ defmodule SpeechwaveWeb.E2E.ReactionFlowTest do
     device_a
     |> assert_has(".cooldown-label", text: "Tap to react", exact: true, timeout: 6_000)
     |> refute_has("#emoji-buttons.cooling-down")
-    |> tap(fn _ -> wait_out_server_rate_limit() end)
+    |> tap(fn _ -> wait_out_reaction_cooldown() end)
     |> click(@laugh)
     |> assert_has(".floating-emoji", text: "😂")
 
@@ -61,5 +61,5 @@ defmodule SpeechwaveWeb.E2E.ReactionFlowTest do
   # drops a reaction that arrives less than 3 seconds after the previous one.
   # The two clocks start a few milliseconds apart, so give the server's window
   # a little extra to close before tapping again.
-  defp wait_out_server_rate_limit, do: Process.sleep(300)
+  defp wait_out_reaction_cooldown, do: Process.sleep(300)
 end

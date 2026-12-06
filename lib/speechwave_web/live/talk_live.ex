@@ -1,7 +1,7 @@
 defmodule SpeechwaveWeb.TalkLive do
   use SpeechwaveWeb, :live_view
 
-  alias Speechwave.{ParticipantPlaces, Plans, RateLimiter, Reactions, Talks}
+  alias Speechwave.{ParticipantPlaces, Plans, ReactionCooldown, Reactions, Talks}
 
   @uuid_format ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
@@ -47,7 +47,7 @@ defmodule SpeechwaveWeb.TalkLive do
        participant_limit: limit,
        place: place,
        emojis: @emojis,
-       session_id: socket.id,
+       connection_id: socket.id,
        client_id: nil,
        current_slide: 0
      )}
@@ -55,8 +55,8 @@ defmodule SpeechwaveWeb.TalkLive do
 
   # The browser sends a random UUID kept in localStorage so a reload or a
   # reconnect is still counted as the same person. It is accepted once per
-  # connection and only if it looks like a UUID. Rate limiting keeps using
-  # `session_id`, which a client cannot choose.
+  # connection and only if it looks like a UUID. The Reaction cooldown keeps using
+  # `connection_id`, which a client cannot choose.
   #
   # The same event claims the visitor's place on a limited plan, once per
   # LiveView process. The place is keyed by a hash of the UUID so two tabs or
@@ -76,7 +76,7 @@ defmodule SpeechwaveWeb.TalkLive do
     do: {:noreply, socket}
 
   def handle_event("react", %{"emoji" => emoji}, socket) do
-    if RateLimiter.allow?(socket.assigns.session_id) do
+    if ReactionCooldown.allow?(socket.assigns.connection_id) do
       Reactions.record_reaction(
         socket.assigns.talk.id,
         emoji,

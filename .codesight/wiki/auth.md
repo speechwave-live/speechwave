@@ -14,10 +14,8 @@ The Auth subsystem handles **2 routes** and touches: auth.
 ## Middleware
 
 - **auth_throttle** (auth) — `lib/speechwave/auth_throttle.ex`
-- **rate_limiter** (auth) — `lib/speechwave/rate_limiter.ex`
 - **auth_throttle_test** (auth) — `test/e2e/auth_throttle_test.exs`
 - **auth_throttle_test** (auth) — `test/speechwave/auth_throttle_test.exs`
-- **rate_limiter_test** (auth) — `test/speechwave/rate_limiter_test.exs`
 
 ## Source Files
 

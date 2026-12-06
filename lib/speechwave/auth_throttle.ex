@@ -4,7 +4,7 @@ defmodule Speechwave.AuthThrottle do
   casual scripted abuse of `UserLive.Login`'s `submit_magic` event.
 
   Two `:public` ETS tables, owned by this GenServer and recreated empty on
-  restart (fail open, matching `Speechwave.RateLimiter`):
+  restart (fail open, matching `Speechwave.ReactionCooldown`):
 
     * `:auth_throttle_email` — key: normalized email (trimmed + downcased),
       value: `last_sent_at` (monotonic ms). Fixed 60s cooldown, no

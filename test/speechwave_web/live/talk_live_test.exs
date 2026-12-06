@@ -50,7 +50,10 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     assert {:error, {:redirect, _}} = live(conn, "/t/nonexistent")
   end
 
-  test "react event broadcasts via Endpoint when rate limit allows", %{conn: conn, talk: talk} do
+  test "react event broadcasts via Endpoint when Reaction cooldown allows", %{
+    conn: conn,
+    talk: talk
+  } do
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
     send_audience_id(view)
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
@@ -154,7 +157,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     end
   end
 
-  test "react event is silently dropped when rate limited", %{conn: conn, talk: talk} do
+  test "react event is silently dropped during the Reaction cooldown", %{conn: conn, talk: talk} do
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
     send_audience_id(view)
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")

@@ -3,9 +3,9 @@
 > **Stack:** phoenix | ecto | unknown | elixir
 > **Monorepo:** assets, speechwave-load-test
 
-> 13 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 6 middleware | 7 events | 75% test coverage
-> **Token savings:** this file is ~2,600 tokens. Without it, AI exploration would cost ~23,500 tokens. **Saves ~20,900 tokens per conversation.**
-> **Last scanned:** 2026-12-06 16:59 — re-run after significant changes
+> 13 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 4 middleware | 7 events | 75% test coverage
+> **Token savings:** this file is ~2,600 tokens. Without it, AI exploration would cost ~23,000 tokens. **Saves ~20,500 tokens per conversation.**
+> **Last scanned:** 2026-12-06 17:06 — re-run after significant changes
 
 ---
 
@@ -128,10 +128,8 @@
 
 ## auth
 - auth_throttle — `lib/speechwave/auth_throttle.ex`
-- rate_limiter — `lib/speechwave/rate_limiter.ex`
 - auth_throttle_test — `test/e2e/auth_throttle_test.exs`
 - auth_throttle_test — `test/speechwave/auth_throttle_test.exs`
-- rate_limiter_test — `test/speechwave/rate_limiter_test.exs`
 
 ---
 

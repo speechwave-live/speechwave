@@ -1,6 +1,6 @@
-defmodule Speechwave.RateLimiter do
+defmodule Speechwave.ReactionCooldown do
   @moduledoc false
-  # GenServer that throttles emoji reactions per session using an ETS table.
+  # GenServer that enforces the Reaction cooldown per connection using an ETS table.
   # ETS (Erlang Term Storage) is an in-memory key/value store built into the
   # BEAM — fast enough to check on every tap without hitting the database.
   # The table is created with :public so allow?/1 can be called directly from
@@ -8,7 +8,7 @@ defmodule Speechwave.RateLimiter do
   use GenServer
 
   @cooldown_ms 3_000
-  @table :rate_limiter
+  @table :reaction_cooldown
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
 
@@ -17,15 +17,15 @@ defmodule Speechwave.RateLimiter do
     {:ok, %{}}
   end
 
-  def allow?(session_id) do
+  def allow?(connection_id) do
     now = System.monotonic_time(:millisecond)
 
-    case :ets.lookup(@table, session_id) do
-      [{^session_id, last_at}] when now - last_at < @cooldown_ms ->
+    case :ets.lookup(@table, connection_id) do
+      [{^connection_id, last_at}] when now - last_at < @cooldown_ms ->
         false
 
       _ ->
-        :ets.insert(@table, {session_id, now})
+        :ets.insert(@table, {connection_id, now})
         true
     end
   end
