@@ -63,7 +63,9 @@
         <%= if @top_emoji do %>
           <% {top_emoji, top_emoji_count} = @top_emoji %>
           <div class="px-4 py-3 rounded-lg bg-canvas border border-hairline shadow-[rgba(0,0,0,0.07)_0px_4px_20px]">
-            <div class="text-xs text-steel uppercase tracking-wide">Top Reaction</div>
+            <div id="top-emoji-label" class="text-xs text-steel uppercase tracking-wide">
+              Top emoji
+            </div>
             <div id="top-emoji" class="text-3xl font-bold text-ink">{top_emoji}</div>
             <div class="text-xs text-muted">{top_emoji_count} reactions</div>
           </div>

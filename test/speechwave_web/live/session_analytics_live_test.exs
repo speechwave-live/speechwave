@@ -55,7 +55,13 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     refute has_element?(view, "#audience-count")
   end
 
-  test "shows the top slide and top reaction", %{conn: conn, session: session} do
+  test "labels the most-sent emoji as Top emoji", %{conn: conn, session: session} do
+    Speechwave.Reactions.create_reaction(session, "😂", 1)
+    {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
+    assert has_element?(view, "#top-emoji-label", "Top emoji")
+  end
+
+  test "shows the top slide and top emoji", %{conn: conn, session: session} do
     for {emoji, slide} <- [{"❤️", 2}, {"😂", 2}, {"😂", 2}, {"❤️", 3}, {"😂", 0}, {"😂", 0}, {"😂", 0}] do
       Speechwave.Reactions.create_reaction(session, emoji, slide)
     end
@@ -80,7 +86,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     assert has_element?(view, "#audience-count", "1")
   end
 
-  test "hides top slide and top reaction without reactions", %{conn: conn, session: session} do
+  test "hides top slide and top emoji without reactions", %{conn: conn, session: session} do
     {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
     refute has_element?(view, "#top-slide")
     refute has_element?(view, "#top-emoji")
