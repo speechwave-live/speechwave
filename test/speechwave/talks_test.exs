@@ -149,7 +149,7 @@ defmodule Speechwave.TalksTest do
       full_end = DateTime.add(now, 15 * 60, :second)
 
       # Short session (5 min) — should not count
-      Speechwave.Repo.insert!(%Speechwave.Talks.TalkSession{
+      Speechwave.Repo.insert!(%Speechwave.Talks.Session{
         talk_id: talk.id,
         label: "Short",
         started_at: now,
@@ -157,7 +157,7 @@ defmodule Speechwave.TalksTest do
       })
 
       # Full session (15 min) — should count
-      Speechwave.Repo.insert!(%Speechwave.Talks.TalkSession{
+      Speechwave.Repo.insert!(%Speechwave.Talks.Session{
         talk_id: talk.id,
         label: "Full",
         started_at: now,
@@ -165,7 +165,7 @@ defmodule Speechwave.TalksTest do
       })
 
       # Active session (no ended_at) — should not count
-      Speechwave.Repo.insert!(%Speechwave.Talks.TalkSession{
+      Speechwave.Repo.insert!(%Speechwave.Talks.Session{
         talk_id: talk.id,
         label: "Active",
         started_at: now,
@@ -183,7 +183,7 @@ defmodule Speechwave.TalksTest do
       now = DateTime.utc_now() |> DateTime.truncate(:second)
       full_end = DateTime.add(now, 15 * 60, :second)
 
-      Speechwave.Repo.insert!(%Speechwave.Talks.TalkSession{
+      Speechwave.Repo.insert!(%Speechwave.Talks.Session{
         talk_id: talk.id,
         label: "Full",
         started_at: now,
@@ -237,7 +237,7 @@ defmodule Speechwave.TalksTest do
       known = ~U[2026-01-02 03:04:05Z]
 
       Speechwave.Repo.update_all(
-        from(s in Speechwave.Talks.TalkSession, where: s.id == ^session.id),
+        from(s in Speechwave.Talks.Session, where: s.id == ^session.id),
         set: [participant_limit_hit_at: known]
       )
 

@@ -2,7 +2,7 @@ defmodule Speechwave.Reactions do
   @moduledoc """
   The Reactions context — records and aggregates audience emoji reactions.
 
-  Reactions are attached to a `TalkSession` and optionally to a slide number
+  Reactions are attached to a `Session` and optionally to a slide number
   (defaults to 0 when slide tracking is not in use). The main write path is
   `create_reaction/3`, called from the audience LiveView on each tap.
 
@@ -18,7 +18,7 @@ defmodule Speechwave.Reactions do
   alias Speechwave.Reactions.Timeline
   alias Speechwave.Repo
   alias Speechwave.Talks
-  alias Speechwave.Talks.TalkSession
+  alias Speechwave.Talks.Session
 
   # Seconds between a timestamp column and `start_unix`, computed in SQL.
   # SQLite stores :utc_datetime as text, so strftime('%s', ...) converts it
@@ -36,7 +36,7 @@ defmodule Speechwave.Reactions do
 
   # `audience_id` is set on the struct rather than cast, since it is
   # assigned by the server and never taken from user input.
-  def create_reaction(%TalkSession{} = session, emoji, slide_number \\ 0, audience_id \\ nil) do
+  def create_reaction(%Session{} = session, emoji, slide_number \\ 0, audience_id \\ nil) do
     %Reaction{talk_session_id: session.id, audience_id: audience_id}
     |> Reaction.changeset(%{emoji: emoji, slide_number: slide_number})
     |> Repo.insert()
@@ -183,7 +183,7 @@ defmodule Speechwave.Reactions do
   Only integers are returned, so the map encodes with `Jason`, and no
   audience data is included.
   """
-  def timeline(%TalkSession{} = session) do
+  def timeline(%Session{} = session) do
     start = DateTime.to_unix(session.started_at)
     base = from(r in Reaction, where: r.talk_session_id == ^session.id)
 
@@ -234,9 +234,9 @@ defmodule Speechwave.Reactions do
   end
 
   # The axis runs to the last reaction, but never past the session's end.
-  defp axis_seconds(%TalkSession{ended_at: nil}, last_offset), do: last_offset
+  defp axis_seconds(%Session{ended_at: nil}, last_offset), do: last_offset
 
-  defp axis_seconds(%TalkSession{ended_at: ended_at, started_at: started_at}, last_offset) do
+  defp axis_seconds(%Session{ended_at: ended_at, started_at: started_at}, last_offset) do
     min(last_offset, max(DateTime.diff(ended_at, started_at, :second), 0))
   end
 

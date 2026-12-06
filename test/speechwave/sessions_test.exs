@@ -5,7 +5,7 @@ defmodule Speechwave.SessionsTest do
   import Speechwave.TalksFixtures
 
   alias Speechwave.Talks
-  alias Speechwave.Talks.TalkSession
+  alias Speechwave.Talks.Session
 
   setup do
     user = user_fixture()
@@ -13,10 +13,10 @@ defmodule Speechwave.SessionsTest do
     %{talk: talk}
   end
 
-  describe "TalkSession.changeset/2" do
+  describe "Session.changeset/2" do
     test "valid with label and started_at" do
       cs =
-        TalkSession.changeset(%TalkSession{}, %{
+        Session.changeset(%Session{}, %{
           label: "Session 1",
           started_at: ~U[2026-01-01 10:00:00Z]
         })
@@ -25,12 +25,12 @@ defmodule Speechwave.SessionsTest do
     end
 
     test "requires label" do
-      cs = TalkSession.changeset(%TalkSession{}, %{started_at: ~U[2026-01-01 10:00:00Z]})
+      cs = Session.changeset(%Session{}, %{started_at: ~U[2026-01-01 10:00:00Z]})
       assert "can't be blank" in errors_on(cs).label
     end
 
     test "requires started_at" do
-      cs = TalkSession.changeset(%TalkSession{}, %{label: "Session 1"})
+      cs = Session.changeset(%Session{}, %{label: "Session 1"})
       assert "can't be blank" in errors_on(cs).started_at
     end
   end

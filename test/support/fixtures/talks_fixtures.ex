@@ -24,7 +24,7 @@ defmodule Speechwave.TalksFixtures do
   def session_fixture(talk, attrs \\ %{}) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    Speechwave.Repo.insert!(%Speechwave.Talks.TalkSession{
+    Speechwave.Repo.insert!(%Speechwave.Talks.Session{
       talk_id: talk.id,
       label: Map.get(attrs, :label, "Session 1"),
       started_at: Map.get(attrs, :started_at, now),
@@ -101,7 +101,7 @@ defmodule Speechwave.TalksFixtures do
 
   def backdate_session(session, inserted_at) do
     Speechwave.Repo.update_all(
-      from(s in Speechwave.Talks.TalkSession, where: s.id == ^session.id),
+      from(s in Speechwave.Talks.Session, where: s.id == ^session.id),
       set: [inserted_at: inserted_at]
     )
 

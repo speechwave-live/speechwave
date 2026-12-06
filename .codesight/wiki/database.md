@@ -58,18 +58,9 @@ fk: audience_id, talk_session_id
 - `slide_number`: integer
 - `audience_id`: string _(fk)_
 - `talk_session_id`: integer _(fk)_
-- _relations_: talk_session: belongs_to(Speechwave.Talks.TalkSession)
+- _relations_: talk_session: belongs_to(Speechwave.Talks.Session)
 
-### Talk
-
-fk: user_id
-
-- `title`: string
-- `slug`: string
-- `user_id`: integer _(fk)_
-- _relations_: user: belongs_to(Speechwave.Accounts.User), talk_sessions: has_many(Speechwave.Talks.TalkSession)
-
-### TalkSession
+### Session
 
 fk: talk_id
 
@@ -79,6 +70,15 @@ fk: talk_id
 - `participant_limit_hit_at`: timestamp
 - `talk_id`: integer _(fk)_
 - _relations_: talk: belongs_to(Speechwave.Talks.Talk), reactions: has_many(Speechwave.Reactions.Reaction)
+
+### Talk
+
+fk: user_id
+
+- `title`: string
+- `slug`: string
+- `user_id`: integer _(fk)_
+- _relations_: user: belongs_to(Speechwave.Accounts.User), talk_sessions: has_many(Speechwave.Talks.Session)
 
 ## Schema Source Files
 

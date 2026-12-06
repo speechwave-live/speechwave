@@ -10,7 +10,7 @@ defmodule Speechwave.AccountsDeleteTest do
   alias Speechwave.Accounts.{User, UserConsent, UserIdentity, UserToken}
   alias Speechwave.DeletionLog
   alias Speechwave.Reactions.Reaction
-  alias Speechwave.Talks.{Talk, TalkSession}
+  alias Speechwave.Talks.{Session, Talk}
 
   setup do
     File.rm(DeletionLog.path())
@@ -36,7 +36,7 @@ defmodule Speechwave.AccountsDeleteTest do
       talks: Repo.aggregate(from(t in Talk, where: t.user_id == ^user_id), :count),
       sessions:
         Repo.aggregate(
-          from(s in TalkSession,
+          from(s in Session,
             join: t in Talk,
             on: s.talk_id == t.id,
             where: t.user_id == ^user_id
@@ -46,7 +46,7 @@ defmodule Speechwave.AccountsDeleteTest do
       reactions:
         Repo.aggregate(
           from(r in Reaction,
-            join: s in TalkSession,
+            join: s in Session,
             on: r.talk_session_id == s.id,
             join: t in Talk,
             on: s.talk_id == t.id,

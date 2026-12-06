@@ -7,7 +7,7 @@ defmodule Speechwave.Reactions.Reaction do
     field :slide_number, :integer, default: 0
     field :audience_id, :string
 
-    belongs_to :talk_session, Speechwave.Talks.TalkSession
+    belongs_to :talk_session, Speechwave.Talks.Session
 
     timestamps(type: :utc_datetime)
   end

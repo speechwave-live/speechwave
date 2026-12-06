@@ -94,7 +94,7 @@ defmodule Speechwave.DataExport do
   end
 
   defp list_talks(user) do
-    sessions = from(s in Speechwave.Talks.TalkSession, order_by: [asc: s.started_at, asc: s.id])
+    sessions = from(s in Speechwave.Talks.Session, order_by: [asc: s.started_at, asc: s.id])
 
     from(t in Talk,
       where: t.user_id == ^user.id,

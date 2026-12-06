@@ -5,7 +5,7 @@
 
 > 13 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 6 middleware | 7 events | 75% test coverage
 > **Token savings:** this file is ~2,600 tokens. Without it, AI exploration would cost ~23,500 tokens. **Saves ~20,900 tokens per conversation.**
-> **Last scanned:** 2026-12-06 15:17 — re-run after significant changes
+> **Last scanned:** 2026-12-06 15:35 — re-run after significant changes
 
 ---
 
@@ -76,21 +76,21 @@
 - slide_number: integer
 - audience_id: string (fk)
 - talk_session_id: integer (fk)
-- _relations_: talk_session: belongs_to(Speechwave.Talks.TalkSession)
+- _relations_: talk_session: belongs_to(Speechwave.Talks.Session)
 
-### Talk
-- title: string
-- slug: string
-- user_id: integer (fk)
-- _relations_: user: belongs_to(Speechwave.Accounts.User), talk_sessions: has_many(Speechwave.Talks.TalkSession)
-
-### TalkSession
+### Session
 - label: string
 - started_at: timestamp
 - ended_at: timestamp
 - participant_limit_hit_at: timestamp
 - talk_id: integer (fk)
 - _relations_: talk: belongs_to(Speechwave.Talks.Talk), reactions: has_many(Speechwave.Reactions.Reaction)
+
+### Talk
+- title: string
+- slug: string
+- user_id: integer (fk)
+- _relations_: user: belongs_to(Speechwave.Accounts.User), talk_sessions: has_many(Speechwave.Talks.Session)
 
 ---
 
@@ -158,7 +158,7 @@
 - `lib/speechwave/talks/talk.ex` — imported by **4** files
 - `lib/speechwave/talks/.ex` — imported by **3** files
 - `lib/speechwave/reactions/reaction.ex` — imported by **3** files
-- `lib/speechwave/talks/talk_session.ex` — imported by **3** files
+- `lib/speechwave/talks/session.ex` — imported by **3** files
 
 ## Import Map (who imports what)
 
@@ -210,8 +210,8 @@
 - UserIdentity
 - UserToken
 - Reaction
+- Session
 - Talk
-- TalkSession
 
 ---
 

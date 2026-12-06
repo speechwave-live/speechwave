@@ -1,6 +1,6 @@
 defmodule Speechwave.Talks.SessionReaper do
   @moduledoc false
-  # Periodically closes TalkSessions that were never explicitly stopped
+  # Periodically closes Sessions that were never explicitly stopped
   # (extension crash, laptop closed, network drop) so a session never stays
   # "active" forever. This is the backstop for Talks.start_session/1's
   # always-fresh behavior: it catches sessions on talks nobody ever

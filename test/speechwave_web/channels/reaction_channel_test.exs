@@ -209,7 +209,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
       limit = Plans.limit(:full_sessions_per_month, :free)
 
       for i <- 1..limit do
-        Speechwave.Repo.insert!(%Speechwave.Talks.TalkSession{
+        Speechwave.Repo.insert!(%Speechwave.Talks.Session{
           talk_id: talk.id,
           label: "Seed #{i}",
           started_at: now,

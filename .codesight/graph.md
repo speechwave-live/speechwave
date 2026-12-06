@@ -21,7 +21,7 @@
 - `lib/speechwave/talks/talk.ex` — imported by **4** files
 - `lib/speechwave/talks/.ex` — imported by **3** files
 - `lib/speechwave/reactions/reaction.ex` — imported by **3** files
-- `lib/speechwave/talks/talk_session.ex` — imported by **3** files
+- `lib/speechwave/talks/session.ex` — imported by **3** files
 
 ## Import Map (who imports what)
 

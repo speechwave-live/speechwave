@@ -7,7 +7,7 @@ defmodule Speechwave.Talks do
   (which wraps the authenticated user) so queries are always filtered to the
   right owner and never accidentally leak another user's data.
 
-  A **TalkSession** represents one live run of a talk — the window during which
+  A **Session** represents one live run of a talk — the window during which
   the audience can send reactions. A session is started with `start_session/1`
   and closed with `stop_session/1`. Analytics queries in `Speechwave.Reactions`
   operate on a session's ID.
@@ -16,8 +16,8 @@ defmodule Speechwave.Talks do
 
   alias Speechwave.Accounts.Scope
   alias Speechwave.Repo
+  alias Speechwave.Talks.Session
   alias Speechwave.Talks.Talk
-  alias Speechwave.Talks.TalkSession
 
   # ---------------------------------------------------------------------------
   # Talks — scope-aware (requires authenticated user)
@@ -59,10 +59,10 @@ defmodule Speechwave.Talks do
   participant limit. Only the first call writes: the `is_nil` guard in the
   query means later calls match no rows and the original time is kept.
   """
-  def record_participant_limit_hit(%TalkSession{id: id}) do
+  def record_participant_limit_hit(%Session{id: id}) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    from(s in TalkSession, where: s.id == ^id and is_nil(s.participant_limit_hit_at))
+    from(s in Session, where: s.id == ^id and is_nil(s.participant_limit_hit_at))
     |> Repo.update_all(set: [participant_limit_hit_at: now])
 
     :ok
@@ -79,29 +79,29 @@ defmodule Speechwave.Talks do
     end
   end
 
-  def stop_session(%TalkSession{ended_at: ended_at} = session) when not is_nil(ended_at) do
+  def stop_session(%Session{ended_at: ended_at} = session) when not is_nil(ended_at) do
     {:ok, session}
   end
 
-  def stop_session(%TalkSession{} = session) do
+  def stop_session(%Session{} = session) do
     session
-    |> TalkSession.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+    |> Session.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
     |> Repo.update()
   end
 
   def get_active_session(talk_id) do
     Repo.one(
-      from s in TalkSession,
+      from s in Session,
         where: s.talk_id == ^talk_id and is_nil(s.ended_at),
         limit: 1
     )
   end
 
-  def get_session(id), do: Repo.get(TalkSession, id)
-  def get_session!(id), do: Repo.get!(TalkSession, id)
+  def get_session(id), do: Repo.get(Session, id)
+  def get_session!(id), do: Repo.get!(Session, id)
 
   def list_sessions(talk_id) do
-    from(s in TalkSession,
+    from(s in Session,
       where: s.talk_id == ^talk_id,
       left_join: r in assoc(s, :reactions),
       group_by: s.id,
@@ -111,13 +111,13 @@ defmodule Speechwave.Talks do
     |> Repo.all()
   end
 
-  def rename_session(%TalkSession{} = session, label) when is_binary(label) do
+  def rename_session(%Session{} = session, label) when is_binary(label) do
     session
-    |> TalkSession.changeset(%{label: label})
+    |> Session.changeset(%{label: label})
     |> Repo.update()
   end
 
-  def delete_session(%TalkSession{} = session), do: Repo.delete(session)
+  def delete_session(%Session{} = session), do: Repo.delete(session)
 
   @doc """
   Closes any session left open past `:session_timeout_hours` (config,
@@ -130,13 +130,13 @@ defmodule Speechwave.Talks do
     timeout_hours = Application.get_env(:speechwave, :session_timeout_hours, 4)
     cutoff = DateTime.add(DateTime.utc_now(), -timeout_hours * 3600, :second)
 
-    from(s in TalkSession, where: is_nil(s.ended_at) and s.started_at < ^cutoff)
+    from(s in Session, where: is_nil(s.ended_at) and s.started_at < ^cutoff)
     |> Repo.all()
     |> Enum.each(fn session ->
       expired_at = DateTime.add(session.started_at, timeout_hours * 3600, :second)
 
       session
-      |> TalkSession.changeset(%{ended_at: expired_at})
+      |> Session.changeset(%{ended_at: expired_at})
       |> Repo.update()
     end)
 
@@ -155,7 +155,7 @@ defmodule Speechwave.Talks do
       |> DateTime.new!(~T[00:00:00])
 
     Repo.aggregate(
-      from(s in TalkSession,
+      from(s in Session,
         join: t in Talk,
         on: t.id == s.talk_id and t.user_id == ^user.id,
         where: s.started_at >= ^beginning_of_month,
@@ -179,14 +179,14 @@ defmodule Speechwave.Talks do
   end
 
   defp count_sessions(talk_id) do
-    Repo.aggregate(from(s in TalkSession, where: s.talk_id == ^talk_id), :count)
+    Repo.aggregate(from(s in Session, where: s.talk_id == ^talk_id), :count)
   end
 
   defp insert_session(talk) do
     n = count_sessions(talk.id)
 
-    %TalkSession{talk_id: talk.id}
-    |> TalkSession.changeset(%{
+    %Session{talk_id: talk.id}
+    |> Session.changeset(%{
       label: "Session #{n + 1}",
       started_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })

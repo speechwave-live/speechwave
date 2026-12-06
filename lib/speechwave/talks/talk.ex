@@ -6,7 +6,7 @@ defmodule Speechwave.Talks.Talk do
     field :title, :string
     field :slug, :string
 
-    has_many :talk_sessions, Speechwave.Talks.TalkSession
+    has_many :talk_sessions, Speechwave.Talks.Session
     belongs_to :user, Speechwave.Accounts.User
 
     timestamps(type: :utc_datetime)

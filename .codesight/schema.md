@@ -41,18 +41,18 @@
 - slide_number: integer
 - audience_id: string (fk)
 - talk_session_id: integer (fk)
-- _relations_: talk_session: belongs_to(Speechwave.Talks.TalkSession)
+- _relations_: talk_session: belongs_to(Speechwave.Talks.Session)
 
-### Talk
-- title: string
-- slug: string
-- user_id: integer (fk)
-- _relations_: user: belongs_to(Speechwave.Accounts.User), talk_sessions: has_many(Speechwave.Talks.TalkSession)
-
-### TalkSession
+### Session
 - label: string
 - started_at: timestamp
 - ended_at: timestamp
 - participant_limit_hit_at: timestamp
 - talk_id: integer (fk)
 - _relations_: talk: belongs_to(Speechwave.Talks.Talk), reactions: has_many(Speechwave.Reactions.Reaction)
+
+### Talk
+- title: string
+- slug: string
+- user_id: integer (fk)
+- _relations_: user: belongs_to(Speechwave.Accounts.User), talk_sessions: has_many(Speechwave.Talks.Session)

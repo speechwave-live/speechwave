@@ -1,7 +1,8 @@
-defmodule Speechwave.Talks.TalkSession do
+defmodule Speechwave.Talks.Session do
   use Ecto.Schema
   import Ecto.Changeset
 
+  # Table keeps its historical name; renaming it needs a production migration.
   schema "talk_sessions" do
     field :label, :string
     field :started_at, :utc_datetime
@@ -9,7 +10,7 @@ defmodule Speechwave.Talks.TalkSession do
     field :participant_limit_hit_at, :utc_datetime
 
     belongs_to :talk, Speechwave.Talks.Talk
-    has_many :reactions, Speechwave.Reactions.Reaction
+    has_many :reactions, Speechwave.Reactions.Reaction, foreign_key: :talk_session_id
 
     timestamps(type: :utc_datetime)
   end

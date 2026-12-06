@@ -14,7 +14,7 @@ defmodule Speechwave.Admin.ConsentExport do
   alias Speechwave.Accounts.{User, UserConsent}
   alias Speechwave.Admin.CSV
   alias Speechwave.Repo
-  alias Speechwave.Talks.{Talk, TalkSession}
+  alias Speechwave.Talks.{Session, Talk}
 
   @columns [
     :email,
@@ -44,7 +44,7 @@ defmodule Speechwave.Admin.ConsentExport do
         select: %{user_id: t.user_id, talk_count: count(t.id)}
 
     session_stats =
-      from s in TalkSession,
+      from s in Session,
         join: t in Talk,
         on: t.id == s.talk_id,
         group_by: t.user_id,

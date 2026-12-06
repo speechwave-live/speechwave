@@ -265,7 +265,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
       ended_at = DateTime.add(session.started_at, 45 * 60, :second)
 
       Speechwave.Repo.update_all(
-        from(s in Speechwave.Talks.TalkSession, where: s.id == ^session.id),
+        from(s in Speechwave.Talks.Session, where: s.id == ^session.id),
         set: [ended_at: ended_at]
       )
 
@@ -302,7 +302,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
       hit_at = DateTime.add(session.started_at, minutes * 60, :second)
 
       Speechwave.Repo.update_all(
-        from(s in Speechwave.Talks.TalkSession, where: s.id == ^session.id),
+        from(s in Speechwave.Talks.Session, where: s.id == ^session.id),
         set: [participant_limit_hit_at: hit_at]
       )
 

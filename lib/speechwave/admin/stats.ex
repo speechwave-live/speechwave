@@ -39,7 +39,7 @@ defmodule Speechwave.Admin.Stats do
   alias Speechwave.Accounts.{User, UserConsent}
   alias Speechwave.DeletionLog
   alias Speechwave.Repo
-  alias Speechwave.Talks.{Talk, TalkSession}
+  alias Speechwave.Talks.{Session, Talk}
 
   @history_days 30
   @onboarding_threshold_days 3
@@ -214,14 +214,13 @@ defmodule Speechwave.Admin.Stats do
     days = last_n_days(now, @history_days)
 
     talks_current = Repo.aggregate(Talk, :count)
-    sessions_current = Repo.aggregate(TalkSession, :count)
+    sessions_current = Repo.aggregate(Session, :count)
 
     talks_with_sessions_current =
       Repo.aggregate(
         from(t in Talk,
           as: :talk,
-          where:
-            exists(from(s in TalkSession, where: s.talk_id == parent_as(:talk).id, select: 1))
+          where: exists(from(s in Session, where: s.talk_id == parent_as(:talk).id, select: 1))
         ),
         :count
       )
@@ -230,11 +229,11 @@ defmodule Speechwave.Admin.Stats do
       Repo.all(from(t in Talk, where: t.inserted_at >= ^cutoff, select: t.inserted_at))
 
     recent_sessions =
-      Repo.all(from(s in TalkSession, where: s.inserted_at >= ^cutoff, select: s.inserted_at))
+      Repo.all(from(s in Session, where: s.inserted_at >= ^cutoff, select: s.inserted_at))
 
     recent_first_sessions =
       Repo.all(
-        from s in TalkSession,
+        from s in Session,
           group_by: s.talk_id,
           having: min(s.inserted_at) >= ^cutoff,
           select: min(s.inserted_at)

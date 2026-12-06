@@ -21,5 +21,5 @@
 - UserIdentity
 - UserToken
 - Reaction
+- Session
 - Talk
-- TalkSession
