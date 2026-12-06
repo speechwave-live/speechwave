@@ -25,7 +25,7 @@ The old rodney scripts for these flows have been replaced:
 | Session analytics, compare, rename, delete   | `test/e2e/session_analytics_test.exs`  |
 | Attendee reactions across two devices        | `test/e2e/reaction_flow_test.exs`      |
 | Sign-in link email cooldown                  | `test/e2e/sign_in_link_cooldown_test.exs`      |
-| First-login welcome banner                   | `test/e2e/welcome_banner_test.exs`     |
+| Welcome banner                               | `test/e2e/welcome_banner_test.exs`     |
 
 The history and reasoning behind the move are in
 [the migration plan](specs/2026-10-18-browser-test-migration-design.md). Add new
