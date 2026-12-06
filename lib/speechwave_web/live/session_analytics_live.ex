@@ -103,9 +103,9 @@ defmodule SpeechwaveWeb.SessionAnalyticsLive do
     "#{minutes}:#{secs}"
   end
 
-  # Slide with the most reactions as `{slide_number, count}`. Slide 0 holds
-  # reactions sent without slide tracking ("General"), so it is not a real slide
-  # and is left out. Ties go to the lowest slide number.
+  # Slide with the most reactions as `{slide_number, count}`. General reactions
+  # are stored as slide 0 (sent without slide tracking), so they are not a real
+  # slide and are left out. Ties go to the lowest slide number.
   defp top_slide(by_slide) do
     by_slide
     |> Enum.reject(fn {slide, _} -> slide == 0 end)

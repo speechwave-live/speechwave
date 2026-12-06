@@ -108,7 +108,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     refute has_element?(view, "#slide-row-2")
   end
 
-  test "labels slide 0 as General", %{conn: conn, session: session} do
+  test "labels General reactions as General", %{conn: conn, session: session} do
     Speechwave.Reactions.create_reaction(session, "❤️", 0)
     {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
     assert has_element?(view, "#slide-row-0", "General")

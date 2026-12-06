@@ -149,7 +149,7 @@ defmodule Speechwave.Reactions do
 
   @doc """
   Distinct audience members who reacted on each slide, as `%{slide_number => count}`.
-  Slide 0 is the general bucket. Slides where no reaction carries an audience
+  General reactions are stored as slide 0. Slides where no reaction carries an audience
   ID are absent from the map.
   """
   def slide_audience_counts(session_id) do
@@ -214,7 +214,7 @@ defmodule Speechwave.Reactions do
 
     counts = Timeline.dense_counts(pairs, div(axis_seconds, bucket))
 
-    # Query 3: first reaction on each real slide (slide 0 is "no slide").
+    # Query 3: first reaction on each real slide (General reactions, stored as slide 0, have no slide).
     slide_starts =
       from(r in base,
         where: r.slide_number > 0,
