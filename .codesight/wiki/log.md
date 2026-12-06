@@ -2,8 +2,6 @@
 
 History of `npx codesight --wiki` runs. Capped at 20 entries.
 
-## [2026-11-19 23:50:27] scan | 16 routes, 7 models, 0 components → 7 articles
-
 ## [2026-11-19 23:51:11] scan | 16 routes, 7 models, 0 components → 7 articles
 
 ## [2026-11-19 23:53:17] scan | 16 routes, 7 models, 0 components → 7 articles
@@ -41,3 +39,5 @@ History of `npx codesight --wiki` runs. Capped at 20 entries.
 ## [2026-12-06 03:36:47] scan | 16 routes, 7 models, 0 components → 7 articles
 
 ## [2026-12-06 05:13:07] scan | 16 routes, 7 models, 0 components → 7 articles
+
+## [2026-12-06 05:19:18] scan | 16 routes, 7 models, 0 components → 7 articles
