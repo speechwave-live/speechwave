@@ -32,7 +32,7 @@ custom images are more design effort than this item calls for).
   - Tagline: "Real-time audience reactions for speakers"
   - Emoji cluster (❤️🔥👏😂🤯 at varying size/opacity) confined to the
     bottom-right corner, matching the in-product reaction overlay convention
-    (`.demo-emoji-overlay` in `assets/css/app.css`) rather than symmetric
+    (`.demo-reaction-overlay` in `assets/css/app.css`) rather than symmetric
     side columns
 - Capture: `rodney` screenshot of the `#hero` element (`screenshot-el`),
   which is already exactly 1200×630 — no cropping needed.
