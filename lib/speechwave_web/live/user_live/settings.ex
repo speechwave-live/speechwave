@@ -117,11 +117,11 @@ defmodule SpeechwaveWeb.UserLive.Settings do
 
       <div class="divider" />
 
-      <%!-- Extension overlay settings --%>
+      <%!-- Extension settings --%>
       <div class="space-y-2">
         <h3 class="font-semibold text-base-content">Extension settings</h3>
         <p class="text-sm text-base-content/70">
-          Controls the emoji-reaction overlay in the Speechwave browser extension.
+          Controls the Reaction overlay in the Speechwave browser extension.
           Applies the next time you connect during a talk.
         </p>
         <.form
@@ -501,7 +501,7 @@ defmodule SpeechwaveWeb.UserLive.Settings do
 
     case Accounts.update_extension_settings(user, params) do
       {:ok, _updated} ->
-        {:noreply, put_flash(socket, :info, "Overlay settings saved.")}
+        {:noreply, put_flash(socket, :info, "Extension settings saved.")}
 
       {:error, changeset} ->
         {:noreply, assign(socket, :extension_settings_form, to_form(changeset))}

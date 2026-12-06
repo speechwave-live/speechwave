@@ -1,10 +1,10 @@
 defmodule Speechwave.ExtensionTuning do
   @moduledoc """
-  Tuning constants for the Chrome extension's emoji-overlay rendering,
+  Tuning constants for the Chrome extension's Reaction overlay rendering,
   delivered to the extension via the reactions channel join reply instead
   of being hardcoded in the extension itself. Change these values and
   redeploy (or, locally, let the code reloader pick up the change) to
-  adjust overlay/animation behavior without a new extension version.
+  adjust Reaction overlay/animation behavior without a new extension version.
 
   Deliberately a plain module, not a database-backed config with an admin
   UI — see docs/specs/2026-07-27-overlay-size-and-remote-config-design.md

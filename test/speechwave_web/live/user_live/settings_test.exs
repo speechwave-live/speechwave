@@ -250,6 +250,17 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       assert updated.fireworks_enabled == false
     end
 
+    test "saving shows the Extension settings saved flash", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      html =
+        lv
+        |> form("#extension_settings_form", %{"user" => %{"fireworks_enabled" => "false"}})
+        |> render_submit()
+
+      assert html =~ "Extension settings saved."
+    end
+
     test "renders the customize overlay size checkbox", %{conn: conn} do
       {:ok, _lv, html} = live(conn, ~p"/users/settings")
       assert html =~ "Customize overlay size"

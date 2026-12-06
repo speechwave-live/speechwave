@@ -49,9 +49,9 @@ liveSocket.connect()
 // >> liveSocket.disableLatencySim()
 window.liveSocket = liveSocket
 
-// Home page demo animation — no-op on pages without #demo-emoji-overlay
+// Home page demo animation — no-op on pages without #demo-reaction-overlay
 document.addEventListener("DOMContentLoaded", () => {
-  const overlay = document.getElementById("demo-emoji-overlay")
+  const overlay = document.getElementById("demo-reaction-overlay")
   if (!overlay) return
 
   const emojis = ["❤️", "😂", "👏", "🤯", "🎉", "😮"]
