@@ -119,7 +119,7 @@ defmodule SpeechwaveWeb.UserLive.Settings do
 
       <%!-- Extension overlay settings --%>
       <div class="space-y-2">
-        <h3 class="font-semibold text-base-content">Presentation overlay</h3>
+        <h3 class="font-semibold text-base-content">Extension settings</h3>
         <p class="text-sm text-base-content/70">
           Controls the emoji-reaction overlay in the Speechwave browser extension.
           Applies the next time you connect during a talk.

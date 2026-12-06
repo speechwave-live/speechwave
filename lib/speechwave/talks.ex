@@ -2,7 +2,7 @@ defmodule Speechwave.Talks do
   @moduledoc """
   The Talks context — the primary API for managing talks and live sessions.
 
-  A **Talk** is a presentation created by a speaker. Each Talk has a unique
+  A **Talk** is a named event created by a speaker. Each Talk has a unique
   slug used in the audience-facing URL. Most operations accept a `Scope`
   (which wraps the authenticated user) so queries are always filtered to the
   right owner and never accidentally leak another user's data.
