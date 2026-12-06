@@ -84,7 +84,7 @@ defmodule SpeechwaveWeb.TalkLive do
         socket.assigns.client_id
       )
 
-      # Audience pages get this emoji in the next batch. The extension still
+      # Participant pages get this emoji in the next batch. The extension still
       # gets every tap on its own, on the `reactions:` topic.
       Speechwave.ReactionBatcher.add(socket.assigns.talk.slug, emoji)
 
@@ -98,7 +98,7 @@ defmodule SpeechwaveWeb.TalkLive do
     {:noreply, socket}
   end
 
-  # Taps reach audience pages in batches from `Speechwave.ReactionBatcher`, one
+  # Taps reach Participant pages in batches from `Speechwave.ReactionBatcher`, one
   # message per tick, not one per reaction.
   def handle_info(
         %Phoenix.Socket.Broadcast{event: "reactions_batch", payload: %{emojis: emojis}},
@@ -153,7 +153,7 @@ defmodule SpeechwaveWeb.TalkLive do
 
   defp subscribe(talk) do
     # Not `reactions:<slug>`: that topic carries one message per tap and is for
-    # the speaker's extension. Audience pages get the batched stream instead.
+    # the speaker's extension. Participant pages get the batched stream instead.
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "audience:#{talk.slug}")
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "slides:#{talk.slug}")
   end

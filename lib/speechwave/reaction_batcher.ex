@@ -1,8 +1,8 @@
 defmodule Speechwave.ReactionBatcher do
   @moduledoc """
-  Collects audience taps and pushes them to audience pages in batches.
+  Collects Participant taps and pushes them to Participant pages in batches.
 
-  Without batching, every accepted tap was broadcast to every audience page,
+  Without batching, every accepted tap was broadcast to every Participant page,
   so the work per second grew with `people x taps per second`. Here the tap
   handler only hands the emoji to this process (`add/3`). A timer then fires
   every `tick_ms` milliseconds (250 by default) and the batcher broadcasts
@@ -20,7 +20,7 @@ defmodule Speechwave.ReactionBatcher do
   restarts it empty and at most one tick of floating emoji is lost. The
   taps themselves are stored by `Speechwave.Reactions.record_reaction/4`.
 
-  Audience pages listen on the PubSub topic `audience:<slug>`. The extension
+  Participant pages listen on the PubSub topic `audience:<slug>`. The extension
   listens on `reactions:<slug>` and is not served by this module.
 
   ## Options

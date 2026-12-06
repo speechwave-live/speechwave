@@ -49,7 +49,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave/qr_code.ex`                                                             | Wraps `eqrcode` to produce a base64 PNG data URI               |
 | `lib/speechwave_web/live/dashboard_live.ex`                                             | Speaker dashboard: create talks, QR codes, sessions panel      |
 | `lib/speechwave_web/live/session_analytics_live.ex`                                     | Per-session analytics: slide breakdown + comparison mode       |
-| `lib/speechwave_web/live/talk_live.ex`                                                  | Attendee page: emoji buttons, stamps reactions with slide      |
+| `lib/speechwave_web/live/talk_live.ex`                                                  | Participant page: emoji buttons, stamps reactions with slide   |
 | `lib/speechwave_web/live/user_live/login.ex`                                            | Magic link + OAuth login/signup page                           |
 | `lib/speechwave_web/live/user_live/settings.ex`                                         | User settings: connected OAuth accounts                        |
 | `lib/speechwave_web/channels/reaction_channel.ex`                                       | Channel: reactions, session start/stop, slide_changed          |
@@ -62,7 +62,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 
 ## Stack
 
-- Elixir + Phoenix, with Phoenix LiveView for the dashboard, attendee page, and analytics views
+- Elixir + Phoenix, with Phoenix LiveView for the dashboard, Participant page, and analytics views
 - Phoenix PubSub for broadcasting reactions in real time, and Phoenix Channels for the Chrome extension's live connection (session control, slide tracking)
 - SQLite (file-based, via `ecto_sqlite3`), no separate database server needed
 - Node.js, for asset building (handled by Mix)
@@ -217,7 +217,7 @@ The Chrome extension lives in a separate repo ([speechwave-live/chrome-extension
 4. Enter a title (slug auto-generates from title), click **Create Talk**
 5. A QR code appears. Note the slug (e.g. `my-talk`)
 6. Open `http://localhost:4000/t/my-talk` in another tab
-7. Tap an emoji. It should float up on the attendee page
+7. Tap an emoji. It should float up on the Participant page
 8. (Optional) Load the Chrome extension pointed at `my-talk` and open a Google Slides presentation. Connect the extension, then start the slideshow (click **Slideshow** or press F5, which keeps it on the same tab and goes fullscreen). Open the extension popup. It shows the current slide number ("Slide 3") updating in real time, confirming the adapter is reading the DOM correctly. The slide number only appears once the slideshow is running; it shows "Slide —" in the editor view
 9. (Optional) In the extension popup, click **Start Session**, and reactions are now persisted with slide numbers
 10. After tapping some emojis, go to `http://localhost:4000/dashboard`, select the talk, and click **Analytics** next to the session to see the per-slide breakdown
