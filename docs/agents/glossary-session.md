@@ -13,8 +13,8 @@ I'm populating GLOSSARY.md for this brown-field repo, one cluster of terms per
 session. I clear context between clusters, so GLOSSARY.md is the only memory
 that carries over.
 
-**This session's cluster:** Data lifecycle
-**Terms to start from:** consent, data export, account deletion, deletion log, backups
+**This session's cluster:** Chrome extension
+**Terms to start from:** overlay size, service worker, remote config, extension tuning (this is a separate repo, so only capture terms that cross the server boundary)
 
 Before you ask me anything:
 
@@ -63,7 +63,7 @@ Don't commit unless I ask. When I do ask, use a conventional commit such as
 - [x] Accounts and auth: User, scope, identity, tokens, magic link, confirmation, suspicious user reaper, throttling
 - [x] Plans and pricing: plans, free tier, pricing, limits
 - [x] Data lifecycle: consent, data export, account deletion, deletion log, backups
-- [ ] Chrome extension: overlay size, service worker, remote config, extension tuning (this is a separate repo, so only capture terms that cross the server boundary)
+- [x] Chrome extension: overlay size, service worker, remote config, extension tuning (this is a separate repo, so only capture terms that cross the server boundary)
 
 ---
 
@@ -88,9 +88,4 @@ ticket (#4) is not a child of server #1.
 
 Parked by earlier clusters, for the cluster named:
 
-- Plans and pricing: the plan on a User.
-- Chrome extension: overlay size and fireworks settings on a User.
-- Unassigned: `welcomed_at` and the first-login welcome banner.
-- Unassigned: the pricing page lists "Data export" as a Pro perk, but every User
-  has it. A product fix, not a glossary one, with no ticket yet.
 - Deliberately not in the glossary: Scope (a Phoenix convention, see CLAUDE.md).

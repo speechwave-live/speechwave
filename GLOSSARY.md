@@ -148,6 +148,10 @@ _Avoid_: Token, access token, extension key
 A User who runs Speechwave itself rather than giving Talks. An Admin can open Admin stats, and their account can't be deleted from Settings, so the site always keeps one. The same person can also be a Speaker.
 _Avoid_: Operator, super admin, administrator
 
+**Welcome banner**:
+A one-time message under the header that greets a new User and points them to the Getting Started guide. It stays until they dismiss it, then never returns.
+_Avoid_: Welcome message, First-login banner, Onboarding banner, Welcome flash
+
 ### Plans and pricing
 
 **Plan**:
