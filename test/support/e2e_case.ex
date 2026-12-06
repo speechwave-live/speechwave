@@ -120,7 +120,7 @@ defmodule SpeechwaveWeb.E2ECase do
 
   @doc """
   Opens another browser session (its own cookies and page) for tests that need
-  two people at once, for example two attendees on the same talk. Takes the
+  two people at once, for example two Participants on the same talk. Takes the
   test context: `test "...", %{conn: first} = context do`. The first session is
   still the `conn` from the context.
 

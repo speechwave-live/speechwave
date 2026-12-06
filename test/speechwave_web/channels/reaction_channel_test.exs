@@ -235,7 +235,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
       assert_receive %Phoenix.Socket.Broadcast{event: "slide_changed", payload: %{slide: 5}}, 500
     end
 
-    test "broadcasts slide 0 so attendees reset to the general pool when presenting stops", %{
+    test "broadcasts slide 0 so Participants reset to the general pool when presenting stops", %{
       joined: joined
     } do
       ref = push(joined, "slide_changed", %{"slide" => 0})

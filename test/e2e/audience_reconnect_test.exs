@@ -1,6 +1,6 @@
 defmodule SpeechwaveWeb.E2E.AudienceReconnectTest do
   @moduledoc """
-  On a free-plan talk the audience page only joins the reaction stream once
+  On a free-plan talk the Participant page only joins the reaction stream once
   the browser has sent its audience id. LiveView does not call a hook's
   `mounted()` again after a reconnect, so this checks that a reconnected page
   still claims its place and can react. Run with `mix test.browser`.
@@ -11,7 +11,7 @@ defmodule SpeechwaveWeb.E2E.AudienceReconnectTest do
 
   @heart ~s([phx-value-emoji="❤️"])
 
-  test "a free-plan audience page can still react after the socket reconnects",
+  test "a free-plan Participant page can still react after the socket reconnects",
        %{conn: conn} do
     %{talk: talk, session: session} = talk_with_active_session_fixture(user_fixture())
 

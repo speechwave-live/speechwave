@@ -1,7 +1,7 @@
 defmodule SpeechwaveWeb.E2E.ReactionFlowTest do
   @moduledoc """
-  Real-browser port of scripts/manual_tests/reaction_flow.sh: two attendees on
-  the same talk page, a reaction broadcast from one to the other, the
+  Real-browser port of scripts/manual_tests/reaction_flow.sh: two Participants on
+  the same Participant page, a reaction broadcast from one to the other, the
   client-side cooldown, and the reactions landing in the session's analytics.
   Run with `mix test.browser`.
   """
@@ -12,7 +12,7 @@ defmodule SpeechwaveWeb.E2E.ReactionFlowTest do
   @heart ~s([phx-value-emoji="❤️"])
   @laugh ~s([phx-value-emoji="😂"])
 
-  test "a reaction floats up for every attendee, cools down, and is recorded",
+  test "a reaction floats up for every Participant, cools down, and is recorded",
        %{conn: device_a} = context do
     owner = user_fixture()
     %{talk: talk, session: session} = talk_with_active_session_fixture(owner)

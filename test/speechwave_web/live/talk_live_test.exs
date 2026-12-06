@@ -35,7 +35,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     view
   end
 
-  test "renders the talk page with emoji buttons", %{conn: conn, talk: talk} do
+  test "renders the Participant page with emoji buttons", %{conn: conn, talk: talk} do
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
     assert has_element?(view, "#emoji-buttons")
     assert render(view) =~ "❤️"
@@ -178,7 +178,10 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     assert has_element?(view, "#emoji-buttons")
   end
 
-  test "a tap reaches another audience page as a batch after a flush", %{conn: conn, talk: talk} do
+  test "a tap reaches another Participant page as a batch after a flush", %{
+    conn: conn,
+    talk: talk
+  } do
     {:ok, tapper, _html} = live(conn, "/t/#{talk.slug}")
     send_audience_id(tapper)
     {:ok, watcher, _html} = live(build_conn(), "/t/#{talk.slug}")
