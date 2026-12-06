@@ -200,7 +200,7 @@ that file when fixed.
 2. **Release the cooldown when the download fails after the claim.** Today a
    failed or cancelled download leaves the user waiting 5 minutes with no file.
 3. **Give `Accounts.list_user_identities/1` an explicit `order_by`**, so the
-   export lists `sign_in_providers` in a stable order.
+   export lists `identities` in a stable order.
 
 Related but not in this release: `busy_timeout` on the deletion log read
 connection (left in techdebt.md).

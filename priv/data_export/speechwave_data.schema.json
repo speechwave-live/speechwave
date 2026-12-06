@@ -119,7 +119,7 @@
           "linked_at": {
             "type": "string",
             "format": "date-time",
-            "description": "When the provider was linked to the account."
+            "description": "When the identity was linked to the account."
           }
         }
       }
