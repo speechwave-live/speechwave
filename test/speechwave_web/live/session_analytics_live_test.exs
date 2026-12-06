@@ -224,7 +224,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
       seed_timeline(session)
       {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
 
-      assert aria_label(view) == "Reactions over time: 5 reactions, busiest at 0:20"
+      assert aria_label(view) == "Reaction timeline: 5 reactions, busiest at 0:20"
     end
 
     test "has no timeline for an empty session", %{conn: conn, session: session} do

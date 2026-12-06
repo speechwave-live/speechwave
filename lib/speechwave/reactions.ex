@@ -164,7 +164,7 @@ defmodule Speechwave.Reactions do
   end
 
   @doc """
-  Reactions over time for one session, for the timeline chart, or `nil`
+  The reaction timeline for one session, or `nil`
   when the session has no reactions.
 
   Returns `%{bucket_seconds:, counts:, peak:, slide_starts:}`:

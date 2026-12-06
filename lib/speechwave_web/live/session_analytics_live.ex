@@ -87,13 +87,13 @@ defmodule SpeechwaveWeb.SessionAnalyticsLive do
 
   defp resolve_compare_session(_, _talk), do: nil
 
-  # Screen-reader summary of the timeline chart, for example
-  # "Reactions over time: 14 reactions, busiest at 3:20". The busiest time is
+  # Screen-reader summary of the reaction timeline, for example
+  # "Reaction timeline: 14 reactions, busiest at 3:20". The busiest time is
   # the start of the peak bucket, counted from the session start.
   defp timeline_label(%{counts: counts, peak: peak, bucket_seconds: bucket_seconds}) do
     total = Enum.sum(counts)
     noun = if total == 1, do: "reaction", else: "reactions"
-    "Reactions over time: #{total} #{noun}, busiest at #{clock(peak.index * bucket_seconds)}"
+    "Reaction timeline: #{total} #{noun}, busiest at #{clock(peak.index * bucket_seconds)}"
   end
 
   # Seconds as m:ss, matching the chart's x-axis labels (75 -> "1:15").
