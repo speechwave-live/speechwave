@@ -75,10 +75,10 @@
             <p class="text-xs text-[#888888] mt-1">A "full session" is longer than 10 minutes.</p>
           </div>
 
-          <%!-- Participant cap --%>
+          <%!-- Participant limit --%>
           <div>
             <div class="flex justify-between items-baseline mb-1.5">
-              <span class="text-sm text-[#3a3a3c]">Max people connected at once per talk</span>
+              <span class="text-sm text-[#3a3a3c]">Participant limit per Talk</span>
               <span id="participant-limit" class="text-sm font-semibold text-[#0a0a0a]">
                 <%= if @participant_limit == :unlimited do %>
                   Unlimited

@@ -286,7 +286,7 @@ defmodule SpeechwaveWeb.DashboardLiveTest do
       assert has_element?(view, "#sessions-used", "1")
     end
 
-    test "shows participant cap", %{conn: conn} do
+    test "shows participant limit", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/dashboard")
       assert has_element?(view, "#participant-limit")
     end

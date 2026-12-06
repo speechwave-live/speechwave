@@ -369,7 +369,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     # processes that the test stops when it finishes. With the test grace
     # period of 0, their places are freed right after.
     defp fill_places(talk, n) do
-      limit = Plans.limit(:max_participants, :free)
+      limit = Plans.limit(:participant_limit, :free)
 
       pids =
         for _ <- 1..n//1 do
@@ -382,7 +382,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       pids
     end
 
-    defp free_limit, do: Plans.limit(:max_participants, :free)
+    defp free_limit, do: Plans.limit(:participant_limit, :free)
 
     test "the next visitor after a full talk is turned away", %{conn: conn, talk: talk} do
       fill_places(talk, free_limit())

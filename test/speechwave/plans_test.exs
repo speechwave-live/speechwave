@@ -4,8 +4,8 @@ defmodule Speechwave.PlansTest do
   alias Speechwave.Plans
 
   describe "limit/2 — free plan" do
-    test "max_participants is 15" do
-      assert Plans.limit(:max_participants, :free) == 15
+    test "participant_limit is 15" do
+      assert Plans.limit(:participant_limit, :free) == 15
     end
 
     test "full_sessions_per_month is 50" do
@@ -14,8 +14,8 @@ defmodule Speechwave.PlansTest do
   end
 
   describe "limit/2 — pro plan" do
-    test "max_participants is unlimited" do
-      assert Plans.limit(:max_participants, :pro) == :unlimited
+    test "participant_limit is unlimited" do
+      assert Plans.limit(:participant_limit, :pro) == :unlimited
     end
 
     test "full_sessions_per_month is unlimited" do
@@ -24,8 +24,8 @@ defmodule Speechwave.PlansTest do
   end
 
   describe "limit/2 — org plan" do
-    test "inherits pro max_participants" do
-      assert Plans.limit(:max_participants, :org) == Plans.limit(:max_participants, :pro)
+    test "inherits pro participant_limit" do
+      assert Plans.limit(:participant_limit, :org) == Plans.limit(:participant_limit, :pro)
     end
 
     test "inherits pro full_sessions_per_month" do
@@ -36,23 +36,23 @@ defmodule Speechwave.PlansTest do
 
   describe "check/3" do
     test "returns :ok when count is below the free limit" do
-      assert Plans.check(:max_participants, :free, 14) == :ok
+      assert Plans.check(:participant_limit, :free, 14) == :ok
     end
 
     test "returns {:error, :limit_reached} when count equals the free limit" do
-      assert Plans.check(:max_participants, :free, 15) == {:error, :limit_reached}
+      assert Plans.check(:participant_limit, :free, 15) == {:error, :limit_reached}
     end
 
     test "returns {:error, :limit_reached} when count exceeds the free limit" do
-      assert Plans.check(:max_participants, :free, 16) == {:error, :limit_reached}
+      assert Plans.check(:participant_limit, :free, 16) == {:error, :limit_reached}
     end
 
     test "returns :ok for pro plan regardless of count" do
-      assert Plans.check(:max_participants, :pro, 1_000_000) == :ok
+      assert Plans.check(:participant_limit, :pro, 1_000_000) == :ok
     end
 
     test "returns :ok for org plan regardless of count" do
-      assert Plans.check(:max_participants, :org, 1_000_000) == :ok
+      assert Plans.check(:participant_limit, :org, 1_000_000) == :ok
     end
 
     test "returns :ok for full_sessions_per_month when under free limit" do

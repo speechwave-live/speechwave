@@ -36,7 +36,7 @@ defmodule SpeechwaveWeb.TalkLive do
   end
 
   defp mount_talk(talk, socket) do
-    limit = Plans.limit(:max_participants, talk.user.plan)
+    limit = Plans.limit(:participant_limit, talk.user.plan)
     place = if limit == :unlimited, do: :held, else: :pending
 
     if place == :held and connected?(socket), do: subscribe(talk)

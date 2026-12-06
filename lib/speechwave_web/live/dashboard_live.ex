@@ -22,7 +22,7 @@ defmodule SpeechwaveWeb.DashboardLive do
        rename_form: nil,
        full_session_count: Talks.count_full_sessions_this_month(scope),
        session_limit: Plans.limit(:full_sessions_per_month, user.plan),
-       participant_limit: Plans.limit(:max_participants, user.plan),
+       participant_limit: Plans.limit(:participant_limit, user.plan),
        qr_cache: %{}
      )}
   end
