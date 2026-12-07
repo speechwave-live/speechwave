@@ -233,7 +233,7 @@ Credo strict static analysis (`mix credo --strict --all`).
 ## Documentation
 
 - [`docs/administration.md`](docs/administration.md): running migrations, sending a user a fresh sign-in link, manual database backups, and downloading a backup for analysis
-- [`docs/decisions.md`](docs/decisions.md): architectural decision record
+- [`docs/adr/`](docs/adr/): numbered architectural decision records
 - [`docs/manual_tests.md`](docs/manual_tests.md): what still needs a production server or a person (the browser tests are listed there too)
 - [`docs/roadmap.md`](docs/roadmap.md): deferred work not yet in scope
 - [`docs/fly_db_migrate.md`](docs/fly_db_migrate.md): historical notes on the Fly.io app rename and database migration from the project's Postgres era

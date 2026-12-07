@@ -150,7 +150,7 @@ git commit -m "feat: delete unconfirmed users older than the retention cutoff"
 - Create: `lib/speechwave/accounts/suspicious_user_reaper.ex`
 - Create: `test/speechwave/accounts/suspicious_user_reaper_test.exs`
 - Modify: `lib/speechwave/application.ex` (add after `Speechwave.Talks.SessionReaper`)
-- Modify: `docs/decisions.md` (append an entry)
+- Modify: `docs/adr/` (append an entry)
 
 **Interfaces:**
 - Consumes: `Accounts.delete_suspicious_users/0` from Task 2.
@@ -178,7 +178,7 @@ Copy the structure of `lib/speechwave/talks/session_reaper.ex`, except `init/1` 
 
 In `lib/speechwave/application.ex`, add `Speechwave.Accounts.SuspiciousUserReaper` to `children` directly after `Speechwave.Talks.SessionReaper`. Pass the child `Application.get_env(:speechwave, :suspicious_user_reaper, [])` as options, and in `config/test.exs` set a 24 hour `:initial_delay` for the supervised instance: it has no sandbox allowance, so a sweep a minute after boot would crash with an ownership error or delete another test's data.
 
-- [ ] **Step 5: Add the `docs/decisions.md` entry**
+- [ ] **Step 5: Add the `docs/adr/` entry**
 
 Heading `## 2026-10-22 — Suspicious users are deleted automatically at 15 days, and the deletion log records why`, in the style of the neighbouring entries (context, decision, alternatives, trade-offs, `Spec:` line). Content from the spec: unconfirmed accounts hold no data so there is no warning, undo or dry-run; 15 days leaves a real window to confirm after the 3-day onboarding boundary; the log's `source` column lets one file track all deletions and leaves `:inactive` reserved; the first sweep runs a minute after boot because machines auto-suspend; a user who requested a fresh magic link on day 14 can be deleted before clicking it, accepted because they can sign up again; the check and the delete are not atomic, so a user who confirms in that instant could be erased, also accepted; the stats chart's retroactive shrinkage is a known trade-off with the stacked-bar fix as a follow-up. Per the project's memory notes, keep prose free of dash-separated phrases.
 
@@ -190,6 +190,6 @@ Expected: all tests pass; precommit reports no issues (fix any it raises).
 - [ ] **Step 7: Commit**
 
 ```bash
-git add lib/speechwave/accounts/suspicious_user_reaper.ex lib/speechwave/application.ex test/speechwave/accounts docs/decisions.md
+git add lib/speechwave/accounts/suspicious_user_reaper.ex lib/speechwave/application.ex test/speechwave/accounts docs/adr/
 git commit -m "feat: sweep suspicious users daily with SuspiciousUserReaper"
 ```

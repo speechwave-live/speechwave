@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the volatile, token/identity-derived "confirmed" signal in `Speechwave.Admin.Stats` with a dedicated `users.confirmed_at` timestamp that is set once at first login and never cleared, eliminating the logout-driven count drop documented in `docs/decisions.md`.
+**Goal:** Replace the volatile, token/identity-derived "confirmed" signal in `Speechwave.Admin.Stats` with a dedicated `users.confirmed_at` timestamp that is set once at first login and never cleared, eliminating the logout-driven count drop documented in `docs/adr/`.
 
 **Architecture:** A new migration adds a nullable `confirmed_at :utc_datetime` column to `users` and backfills existing rows from their earliest session-token/identity timestamp. `Accounts.generate_user_session_token/1` — the single function every real login path funnels through — sets it once, guarded against races. `Speechwave.Admin.Stats` swaps its `EXISTS`-based queries and two-phase reconciliation for direct `confirmed_at` filters. See `docs/specs/2026-07-06-confirmed-at-column-design.md` for full rationale.
 
@@ -196,7 +196,7 @@ git commit -m "feat: set confirmed_at once on a user's first session token"
 **Files:**
 - Modify: `lib/speechwave/admin/stats.ex`
 - Modify: `test/speechwave/admin/stats_test.exs`
-- Modify: `docs/decisions.md`
+- Modify: `docs/adr/`
 
 **Interfaces:**
 - Consumes: `session_token_fixture/2` (Task 2) now setting `confirmed_at` to the same value it backdates the token to.
@@ -304,7 +304,7 @@ Remove the moduledoc paragraph about "confirmed" being the one non-monotonic exc
 Run: `mix test test/speechwave/admin/stats_test.exs`
 Expected: PASS — same outcomes, computed from `confirmed_at` instead of token/identity existence.
 
-- [ ] **Step 5: Update `docs/decisions.md`**
+- [ ] **Step 5: Update `docs/adr/`**
 
 Replace the bullet starting `**"Confirmed" is not strictly monotonic.**` (lines 56-66) with:
 
@@ -324,7 +324,7 @@ Expected: PASS.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add lib/speechwave/admin/stats.ex test/speechwave/admin/stats_test.exs docs/decisions.md
+git add lib/speechwave/admin/stats.ex test/speechwave/admin/stats_test.exs docs/adr/
 git commit -m "refactor: derive confirmed users from confirmed_at, not token/identity existence"
 ```
 

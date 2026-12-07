@@ -114,7 +114,7 @@ Run `mix precommit` when done.
 
 ## Docs
 
-- Add an entry to `docs/decisions.md`: the Suspicious Users line still shrinks
+- Add an entry to `docs/adr/`: the Suspicious Users line still shrinks
   retroactively because it reads the current `users` table, and the strip
   under it is the explanation; a stacked chart reconstructing past suspicious
   users including deleted ones was rejected because the log holds no signup

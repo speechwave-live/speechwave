@@ -23,13 +23,13 @@ defmodule Speechwave.Admin.Stats do
   table size. The underlying SQL query is not similarly bounded: no index
   exists yet on the `inserted_at`/`source`/`context` columns these queries
   filter on, so each metric's query is a full scan of its base table.
-  Cheap at today's table sizes — see docs/decisions.md before this matters
+  Cheap at today's table sizes — see docs/adr/0002-stats-dashboard-reconstructed-history.md before this matters
   at scale.
 
   Most state transitions tracked here (signup, talk/session creation,
   consent grant/revoke) are monotonic or single-event within the window,
   which is what makes the subtraction-from-current-total reconstruction
-  valid. Accepted reporting limitations are recorded in docs/decisions.md.
+  valid. Accepted reporting limitations are recorded in docs/adr/0002-stats-dashboard-reconstructed-history.md.
   """
 
   import Ecto.Query

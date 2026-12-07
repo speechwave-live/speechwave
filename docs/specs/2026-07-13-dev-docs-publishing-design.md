@@ -31,7 +31,7 @@ codebase explainer and the Elixir-for-Ruby-developers course, so that:
 **Out of scope:**
 - `learn/elixir/learning-records/`, `NOTES.md`, `MISSION.md` — personal,
   first-person teaching-journal content, not meant for a public audience.
-- `docs/decisions.md`, `docs/roadmap.md`, `docs/manual_tests.md`,
+- `docs/adr/`, `docs/roadmap.md`, `docs/manual_tests.md`,
   `docs/specs/`, `docs/plans/` — internal engineering working documents.
 - Any redesign/reskinning of the course's standalone HTML pages to visually
   match the just-the-docs theme (see "Approach" below) — this applies only

@@ -153,7 +153,7 @@ Run `mix precommit` when done.
 ## Docs
 
 - Update the `DeletionLog` moduledoc as described above.
-- Add an entry to `docs/decisions.md`: suspicious users are deleted at 15
+- Add an entry to `docs/adr/`: suspicious users are deleted at 15
   days with no warning, because unconfirmed accounts hold no data; the
   deletion log records the source of every deletion.
 

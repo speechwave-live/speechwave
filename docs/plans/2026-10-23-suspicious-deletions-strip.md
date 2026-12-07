@@ -21,7 +21,7 @@
 - Label text is exactly `"Deleted by the reaper, per day. N in the last 30 days."` with `N` the sum of the same 30 zero-filled days the bars show.
 - Strip container DOM id is `stat-suspicious-deletions`, inside `#stat-suspicious`.
 - Tests that touch the deletion log are non-async (the default for `DataCase`/`ConnCase` here, so do not add `async: true`) and `File.rm(DeletionLog.path())` in a `setup`.
-- Prose in `docs/decisions.md` has no dash-separated phrases. Run `mix precommit` before the last task is done.
+- Prose in `docs/adr/` has no dash-separated phrases. Run `mix precommit` before the last task is done.
 
 ## Review Focus
 
@@ -123,7 +123,7 @@ git commit -m "feat: render a compact bar chart for daily counts"
 - Modify: `lib/speechwave_web/components/admin_components.ex` (`admin_stat_card/1`)
 - Modify: `lib/speechwave_web/live/admin/stats_live.ex` (`mount/3`)
 - Modify: `lib/speechwave_web/live/admin/stats_live.html.heex`
-- Modify: `docs/decisions.md` (append an entry)
+- Modify: `docs/adr/` (append an entry)
 - Test: `test/speechwave_web/live/admin/stats_live_test.exs`
 
 **Interfaces:**
@@ -150,7 +150,7 @@ Expected: FAIL (the first test finds no `#stat-suspicious-deletions`).
   - `StatsLive.mount/3`: after building `chart_svg` for each stat, when the stat map has a `:deletions` key whose entries sum above 0, also put `strip_svg: Chart.render_bar_svg(stat.deletions)` and `strip_label: "Deleted by the reaper, per day. #{total} in the last 30 days."`. Use `Map.get/2` so stats without `:deletions` are untouched.
   - `stats_live.html.heex`: pass `strip_svg={Map.get(stat, :strip_svg)}` and `strip_label={Map.get(stat, :strip_label)}`.
 
-- [ ] **Step 4: Add the `docs/decisions.md` entry**
+- [ ] **Step 4: Add the `docs/adr/` entry**
 
 Heading `## 2026-10-23 — Suspicious Users shows a deletions strip, not a reconstructed history`, in the style of neighbouring entries. Content from the spec: the Suspicious Users line still shrinks retroactively because it reads the current `users` table, and the strip under it is the explanation; a stacked chart rebuilding past suspicious users including deleted ones was rejected because the log holds no signup time and adding one would put more about a person in a file designed to hold only a timestamp and a reason; Total Users and Unconfirmed also shrink on deletion and are left as they are. Spec line: `Spec: docs/specs/2026-10-23-suspicious-deletions-strip-design.md`.
 
@@ -166,6 +166,6 @@ Start the dev server per the project's usual recipe (see the `run` skill and `re
 - [ ] **Step 7: Commit**
 
 ```bash
-git add lib/speechwave_web test/speechwave_web docs/decisions.md
+git add lib/speechwave_web test/speechwave_web docs/adr/
 git commit -m "feat: show a deletions strip on the Suspicious Users card"
 ```

@@ -7,7 +7,7 @@ defmodule SpeechwaveWeb.PageControllerTest do
   end
 
   test "pages are pinned to the light theme", %{conn: conn} do
-    # The app is light-only (docs/decisions.md, 2026-10-15). Without this pin
+    # The app is light-only (docs/adr/0005-light-only-app.md). Without this pin
     # the stock form components would follow the OS dark setting.
     document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
 

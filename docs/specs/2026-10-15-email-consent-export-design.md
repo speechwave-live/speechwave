@@ -117,5 +117,5 @@ Marked as the author's calls, not decisions Tracy made:
 
 When this ships, update `docs/roadmap.md`: remove the two items it
 completes, and edit the IEx fallback note under "Super admin email export
-UI" accordingly. Add a `docs/decisions.md` entry only if the build exposes a
+UI" accordingly. Add a `docs/adr/` entry only if the build exposes a
 reporting limitation worth recording.

@@ -223,20 +223,20 @@ git commit -m "feat: add danger zone with account deletion dialog to settings"
 ### Task 6: Documentation in this repo
 
 **Files:**
-- Modify: `lib/speechwave_web/controllers/page_html/privacy.html.heex`, `docs/administration.md`, `docs/decisions.md`, `docs/roadmap.md`; check `lib/speechwave_web/controllers/page_html/terms.html.heex`
+- Modify: `lib/speechwave_web/controllers/page_html/privacy.html.heex`, `docs/administration.md`, `docs/adr/`, `docs/roadmap.md`; check `lib/speechwave_web/controllers/page_html/terms.html.heex`
 
 - [ ] **Step 1: Privacy policy.** Rewrite section 6 and update section 3 exactly as the spec's "Documentation changes" lists, including the wording that an anonymous account identifier is kept to prevent deleted accounts from being restored from backup within the 30 day window, and that afterwards only the deletion date remains. Bump "Last updated" to 2026-10-15. Check `terms.html.heex` for contradictions. Run any existing page tests.
 
 - [ ] **Step 2: `docs/administration.md`.** Add: the restore procedure (normal restore leaves `deletions.db`; run `Speechwave.Accounts.reapply_recorded_deletions()` in the production IEx before traffic; if `deletions.db` is missing, restore it from `backup/deletions.db` first); the local-copy rule (delete downloaded production copies when done, never keep one more than 30 days); the internal retention facts (Fly snapshots daily and kept 5 days, Tigris copy overwritten hourly, soft delete off, no lifecycle rules, versioning not seen, re-check if storage setup changes); the `DELETIONS_DATABASE_PATH` default.
 
-- [ ] **Step 3: `docs/decisions.md`.** Add a 2026-10-15 entry covering: a separate `deletions.db` with ids scrubbed to NULL after 30 days instead of an email hash or an in-database log; no grace period; 30 day public promise vs 5 day reality; admins cannot self-delete; past stats counts drop retroactively when users are deleted; ids are treated as non-personal data (Tracy's call) and the full deletion timestamp is kept.
+- [ ] **Step 3: `docs/adr/`.** Add a 2026-10-15 entry covering: a separate `deletions.db` with ids scrubbed to NULL after 30 days instead of an email hash or an in-database log; no grace period; 30 day public promise vs 5 day reality; admins cannot self-delete; past stats counts drop retroactively when users are deleted; ids are treated as non-personal data (Tracy's call) and the full deletion timestamp is kept.
 
 - [ ] **Step 4: `docs/roadmap.md`.** Remove the "Account deletion and consent revocation features for GDPR compliance" item; keep "GDPR: download my data".
 
 - [ ] **Step 5: Run** `mix test` — expect green. **Commit**
 
 ```bash
-git add lib/speechwave_web/controllers/page_html docs/administration.md docs/decisions.md docs/roadmap.md
+git add lib/speechwave_web/controllers/page_html docs/administration.md docs/adr/ docs/roadmap.md
 git commit -m "docs: document account deletion, restore procedure and retention"
 ```
 

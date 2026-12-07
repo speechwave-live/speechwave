@@ -19,7 +19,7 @@ Done.
 #### Super-admin stats dashboard follow-ups
 
 Deferred from the 2026-07-06 stats dashboard work (see
-`docs/decisions.md` for the reporting limitations these are separate from):
+`docs/adr/0002-stats-dashboard-reconstructed-history.md` for the reporting limitations these are separate from):
 
 - **Add DB indexes** on `users(inserted_at)`, `talks(inserted_at)`,
   `talk_sessions(inserted_at)`, and `user_consents(consent_type, source)`.

@@ -9,7 +9,7 @@
 `Accounts.register_or_get_user_by_email/1` (which inserts a `users` row on
 first sight of any email) and sends a real "sign-in link" email, with no rate
 limiting. This was a known, documented trade-off — see the 2026-05-05 entry
-in `docs/decisions.md` ("Rate limiting on magic link sends is deferred...").
+in `docs/adr/` ("Rate limiting on magic link sends is deferred...").
 
 **Goal:** Make the magic-link form resistant to casual scripted abuse along
 two axes:

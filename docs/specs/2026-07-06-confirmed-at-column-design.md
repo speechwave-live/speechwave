@@ -2,7 +2,7 @@
 
 ## Problem
 
-`docs/decisions.md` ("Super-admin stats dashboard") documents that the
+`docs/adr/` ("Super-admin stats dashboard") documents that the
 "confirmed" metric in `Speechwave.Admin.Stats` is not strictly monotonic: a
 magic-link-only user (no linked OAuth identity) who explicitly logs out has
 their only session token deleted (`Accounts.delete_user_session_token/1`),
@@ -49,7 +49,7 @@ reconciliation logic it necessitated.
 
 New migration adds `users.confirmed_at :utc_datetime`, nullable, no default.
 No index — consistent with every other column these dashboard queries filter
-on (see docs/decisions.md's "every metric's SQL query is a full base-table
+on (see docs/adr/'s "every metric's SQL query is a full base-table
 scan" note); cheap at current table sizes, revisit alongside that existing
 follow-up if it ever isn't.
 
@@ -137,7 +137,7 @@ shape.
 - Remove the moduledoc paragraph at stats.ex:21-27 calling out "confirmed"
   as the one non-monotonic exception.
 - Replace the "Confirmed is not strictly monotonic" bullet in
-  `docs/decisions.md` with a short dated note that it was fixed by adding
+  `docs/adr/` with a short dated note that it was fixed by adding
   `users.confirmed_at`.
 
 ### Test impact

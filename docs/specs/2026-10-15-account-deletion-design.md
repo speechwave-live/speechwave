@@ -94,7 +94,7 @@ So deleted data leaves all backups in about 5 days. Public pages (the privacy
 policy and the docs site) promise **30 days**, not 5, deliberately: the policy
 should state what Tracy is willing to be held to, with room to change
 retention later. The real numbers (5 days, overwrite behavior) belong only in
-internal docs (`docs/administration.md`, `docs/decisions.md`).
+internal docs (`docs/administration.md`, `docs/adr/`).
 
 **Local copies break the promise.** `docs/administration.md` tells the
 operator to download the production database for analysis, and those copies
@@ -150,14 +150,14 @@ re-applying happens immediately after the restore, before traffic.
   session lookup already treats a missing token as logged out).
 - **Statistics:** the admin stats history is reconstructed from current rows,
   so deleting users lowers past counts retroactively. Record this as an
-  accepted limitation in `docs/decisions.md` next to the existing reporting
+  accepted limitation in `docs/adr/` next to the existing reporting
   limitations.
 
 ## Styling (decided with the mockups)
 
 The Danger zone card uses the tinted style: pale red fill, a 5px red left
 accent bar, red heading with a warning mark, short description, and a solid red
-"Delete my account…" button. Per `docs/decisions.md` (2026-10-15) the app is
+"Delete my account…" button. Per `docs/adr/` (2026-10-15) the app is
 light-only. The dialog states what is removed, that it cannot be undone, that
 deleted data leaves backups within 30 days, then the typed-email field with
 Cancel and the red Delete button (disabled until the text matches). There is
@@ -211,7 +211,7 @@ In this repo:
   retention facts (Fly 5 days, Tigris overwrite, soft delete off, no lifecycle
   rules, versioning not seen) with a note to re-check them if the storage setup
   changes.
-- `docs/decisions.md`: a 2026-10-15 entry for this decision (separate
+- `docs/adr/`: a 2026-10-15 entry for this decision (separate
   `deletions.db` instead of an email hash or an in-database log, no grace
   period, 30-day public promise vs 5-day reality, admins cannot self-delete,
   stats history effect).
