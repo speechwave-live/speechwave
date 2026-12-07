@@ -19,6 +19,15 @@ defmodule SpeechwaveWeb.UserSessionControllerTest do
       assert get_session(conn, :user_token)
     end
 
+    test "still accepts the legacy /users/magic_link path", %{conn: conn, user: user} do
+      {token, _} = generate_user_sign_in_link_token(user)
+
+      conn = get(conn, "/users/magic_link/#{token}")
+
+      assert redirected_to(conn) == ~p"/"
+      assert get_session(conn, :user_token)
+    end
+
     test "redirects to login on invalid token", %{conn: conn} do
       conn = get(conn, ~p"/users/sign-in-link/invalid-token")
 

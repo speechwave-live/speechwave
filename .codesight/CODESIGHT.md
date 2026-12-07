@@ -3,9 +3,9 @@
 > **Stack:** phoenix | ecto | unknown | elixir
 > **Monorepo:** assets, speechwave-load-test
 
-> 13 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 7 events | 75% test coverage
-> **Token savings:** this file is ~2,500 tokens. Without it, AI exploration would cost ~22,200 tokens. **Saves ~19,700 tokens per conversation.**
-> **Last scanned:** 2026-12-07 01:05 — re-run after significant changes
+> 14 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 7 events | 71% test coverage
+> **Token savings:** this file is ~2,500 tokens. Without it, AI exploration would cost ~22,800 tokens. **Saves ~20,200 tokens per conversation.**
+> **Last scanned:** 2026-12-07 01:09 — re-run after significant changes
 
 ---
 
@@ -19,6 +19,7 @@
 - `POST` `/users/settings/export` [auth] ✓
 - `GET` `/consent-export` [auth]
 - `GET` `/users/sign-in-link/:token` params(token) [auth]
+- `GET` `/users/magic_link/:token` params(token) [auth]
 - `DELETE` `/users/log-out` [auth] ✓
 - `GET` `/:provider` params(provider) [auth]
 - `GET` `/:provider/callback` params(provider) [auth]
@@ -182,7 +183,7 @@
 
 # Test Coverage
 
-> **75%** of routes and models are covered by tests
+> **71%** of routes and models are covered by tests
 > 62 test files found
 
 ## Covered Routes

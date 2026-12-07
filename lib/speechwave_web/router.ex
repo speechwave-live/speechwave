@@ -93,6 +93,10 @@ defmodule SpeechwaveWeb.Router do
     end
 
     get "/users/sign-in-link/:token", UserSessionController, :sign_in_link
+
+    # Temporary alias so sign-in emails sent before the rename still work.
+    # Remove after the next release (links expire after 15 minutes).
+    get "/users/magic_link/:token", UserSessionController, :sign_in_link
     delete "/users/log-out", UserSessionController, :delete
   end
 
