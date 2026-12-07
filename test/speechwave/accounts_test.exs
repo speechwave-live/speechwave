@@ -631,88 +631,90 @@ defmodule Speechwave.AccountsTest do
   end
 
   describe "update_extension_settings/2" do
-    test "updates overlay_size_percent and fireworks_enabled" do
+    test "updates reaction_overlay_size_percent and fireworks_enabled" do
       user = user_fixture()
 
       assert {:ok, updated} =
                Accounts.update_extension_settings(user, %{
-                 "overlay_size_percent" => 40,
+                 "reaction_overlay_size_percent" => 40,
                  "fireworks_enabled" => false
                })
 
-      assert updated.overlay_size_percent == 40
+      assert updated.reaction_overlay_size_percent == 40
       assert updated.fireworks_enabled == false
     end
 
-    test "allows overlay_size_percent to be nil" do
+    test "allows reaction_overlay_size_percent to be nil" do
       user = user_fixture()
 
       assert {:ok, updated} =
-               Accounts.update_extension_settings(user, %{"overlay_size_percent" => nil})
+               Accounts.update_extension_settings(user, %{"reaction_overlay_size_percent" => nil})
 
-      assert updated.overlay_size_percent == nil
+      assert updated.reaction_overlay_size_percent == nil
     end
 
-    test "rejects overlay_size_percent below the tuning minimum" do
+    test "rejects reaction_overlay_size_percent below the tuning minimum" do
       user = user_fixture()
       min = ExtensionTuning.current().min_overlay_size_percent
 
       assert {:error, changeset} =
-               Accounts.update_extension_settings(user, %{"overlay_size_percent" => min - 1})
+               Accounts.update_extension_settings(user, %{
+                 "reaction_overlay_size_percent" => min - 1
+               })
 
-      assert "must be greater than or equal to #{min}" in errors_on(changeset).overlay_size_percent
+      assert "must be greater than or equal to #{min}" in errors_on(changeset).reaction_overlay_size_percent
     end
 
-    test "rejects overlay_size_percent above 100" do
+    test "rejects reaction_overlay_size_percent above 100" do
       user = user_fixture()
 
       assert {:error, changeset} =
-               Accounts.update_extension_settings(user, %{"overlay_size_percent" => 101})
+               Accounts.update_extension_settings(user, %{"reaction_overlay_size_percent" => 101})
 
-      assert "must be less than or equal to 100" in errors_on(changeset).overlay_size_percent
+      assert "must be less than or equal to 100" in errors_on(changeset).reaction_overlay_size_percent
     end
 
-    test "new users default to fireworks_enabled: true and overlay_size_percent: nil" do
+    test "new users default to fireworks_enabled: true and reaction_overlay_size_percent: nil" do
       user = user_fixture()
       assert user.fireworks_enabled == true
-      assert user.overlay_size_percent == nil
+      assert user.reaction_overlay_size_percent == nil
     end
 
-    test "customize_overlay_size defaults to true, preserving overlay_size_percent when omitted" do
+    test "customize_reaction_overlay_size defaults to true, preserving reaction_overlay_size_percent when omitted" do
       user = user_fixture()
 
       assert {:ok, updated} =
                Accounts.update_extension_settings(user, %{
-                 "overlay_size_percent" => 40,
+                 "reaction_overlay_size_percent" => 40,
                  "fireworks_enabled" => false
                })
 
-      assert updated.overlay_size_percent == 40
+      assert updated.reaction_overlay_size_percent == 40
       assert updated.fireworks_enabled == false
     end
 
-    test "customize_overlay_size: false forces overlay_size_percent to nil regardless of the submitted slider value" do
+    test "customize_reaction_overlay_size: false forces reaction_overlay_size_percent to nil regardless of the submitted slider value" do
       user = user_fixture()
 
       assert {:ok, updated} =
                Accounts.update_extension_settings(user, %{
-                 "overlay_size_percent" => 40,
-                 "customize_overlay_size" => "false"
+                 "reaction_overlay_size_percent" => 40,
+                 "customize_reaction_overlay_size" => "false"
                })
 
-      assert updated.overlay_size_percent == nil
+      assert updated.reaction_overlay_size_percent == nil
     end
 
-    test "customize_overlay_size: true persists the submitted slider value as before" do
+    test "customize_reaction_overlay_size: true persists the submitted slider value as before" do
       user = user_fixture()
 
       assert {:ok, updated} =
                Accounts.update_extension_settings(user, %{
-                 "overlay_size_percent" => 40,
-                 "customize_overlay_size" => "true"
+                 "reaction_overlay_size_percent" => 40,
+                 "customize_reaction_overlay_size" => "true"
                })
 
-      assert updated.overlay_size_percent == 40
+      assert updated.reaction_overlay_size_percent == 40
     end
   end
 end

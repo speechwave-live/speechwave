@@ -13,7 +13,7 @@ defmodule Speechwave.DataExportTest do
       user = user_fixture()
       export = DataExport.build(Scope.for_user(user))
 
-      assert export.format_version == 2
+      assert export.format_version == 3
       assert %DateTime{} = export.exported_at
       assert export.account.email == user.email
       assert export.account.plan == "free"

@@ -127,7 +127,7 @@ A good test here asserts what a client observes on the channel (join result, rep
 
 ## Out of Scope
 
-- Internal renames from server #10 that don't cross the wire: the `users.overlay_size_percent` column, the `customize_overlay_size` virtual field, and the Data export key. They get their own server ticket, which blocks nothing. The column rename needs a migration that is safe during a rolling deploy, and the Data export key belongs to a versioned export format, so it needs its own `format_version` decision.
+- Internal renames from server #10 that don't cross the wire: the `users.overlay_size_percent` column, the `customize_overlay_size` virtual field, and the Data export key. They get their own server ticket, which blocks nothing. The column rename needs a migration that is safe during a rolling deploy, and the Data export key belongs to a versioned export format, so it needs its own `format_version` decision. Decision (issue #42): bump `format_version` from 2 to 3 for the renamed key. The column rename is done as expand then contract: the new column is added and backfilled, and the old column is dropped in a later release.
 - The non-wire parts of extension #5 (the overlay element id, internal function names, README wording).
 - Any version-aware behaviour. Versions never change what Speechwave does.
 - Applying API versions to other channels or HTTP endpoints. No such client exists today.

@@ -90,7 +90,8 @@ defmodule SpeechwaveWeb.ReactionChannel do
 
     %{
       settings: %{
-        overlay_size_percent: user.overlay_size_percent || tuning.default_overlay_size_percent,
+        overlay_size_percent:
+          user.reaction_overlay_size_percent || tuning.default_overlay_size_percent,
         fireworks_enabled: user.fireworks_enabled
       },
       tuning: tuning

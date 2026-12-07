@@ -15,7 +15,7 @@
   "properties": {
     "format_version": {
       "type": "integer",
-      "const": 2,
+      "const": 3,
       "description": "Version of this file layout."
     },
     "exported_at": {
@@ -33,7 +33,7 @@
         "is_admin",
         "confirmed_at",
         "welcomed_at",
-        "overlay_size_percent",
+        "reaction_overlay_size_percent",
         "fireworks_enabled",
         "inserted_at",
         "updated_at"
@@ -72,7 +72,7 @@
           "format": "date-time",
           "description": "When the welcome banner was first shown. Null if it was not."
         },
-        "overlay_size_percent": {
+        "reaction_overlay_size_percent": {
           "type": [
             "integer",
             "null"

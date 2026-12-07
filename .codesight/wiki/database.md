@@ -13,9 +13,9 @@
 - `is_admin`: boolean
 - `confirmed_at`: timestamp
 - `welcomed_at`: timestamp
-- `overlay_size_percent`: integer
+- `reaction_overlay_size_percent`: integer
 - `fireworks_enabled`: boolean
-- `customize_overlay_size`: boolean
+- `customize_reaction_overlay_size`: boolean
 - _relations_: identities: has_many(Speechwave.Accounts.UserIdentity)
 
 ### UserConsent

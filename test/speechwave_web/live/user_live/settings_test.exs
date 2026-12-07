@@ -227,26 +227,28 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
       # The slider is only visually/interactively disabled for a user who has
-      # never customized it; the underlying overlay_size_percent submitted
-      # while unchecked is discarded by maybe_clear_overlay_size_percent/1
+      # never customized it; the underlying reaction_overlay_size_percent submitted
+      # while unchecked is discarded by maybe_clear_reaction_overlay_size_percent/1
       # regardless. Check "customize" first so the submitted percent is
       # actually the one that gets persisted.
       lv
-      |> form("#extension_settings_form", %{"user" => %{"customize_overlay_size" => "true"}})
+      |> form("#extension_settings_form", %{
+        "user" => %{"customize_reaction_overlay_size" => "true"}
+      })
       |> render_change()
 
       lv
       |> form("#extension_settings_form", %{
         "user" => %{
-          "overlay_size_percent" => "45",
+          "reaction_overlay_size_percent" => "45",
           "fireworks_enabled" => "false",
-          "customize_overlay_size" => "true"
+          "customize_reaction_overlay_size" => "true"
         }
       })
       |> render_submit()
 
       updated = Speechwave.Repo.get!(Speechwave.Accounts.User, user.id)
-      assert updated.overlay_size_percent == 45
+      assert updated.reaction_overlay_size_percent == 45
       assert updated.fireworks_enabled == false
     end
 
@@ -268,33 +270,35 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
 
     test "first-time visitor (never customized) sees the checkbox unchecked", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
-      refute has_element?(lv, "#user_customize_overlay_size[checked]")
+      refute has_element?(lv, "#user_customize_reaction_overlay_size[checked]")
     end
 
-    test "submitting with the toggle unchecked clears overlay_size_percent even if the slider moved",
+    test "submitting with the toggle unchecked clears reaction_overlay_size_percent even if the slider moved",
          %{conn: conn, user: user} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
       # Enable the slider first so the test helper can locate and move it,
       # then submit with the toggle switched back off. The handler must
-      # still clear overlay_size_percent even though the slider's own
+      # still clear reaction_overlay_size_percent even though the slider's own
       # submitted value is 45.
       lv
-      |> form("#extension_settings_form", %{"user" => %{"customize_overlay_size" => "true"}})
+      |> form("#extension_settings_form", %{
+        "user" => %{"customize_reaction_overlay_size" => "true"}
+      })
       |> render_change()
 
       lv
       |> form("#extension_settings_form", %{
         "user" => %{
-          "overlay_size_percent" => "45",
+          "reaction_overlay_size_percent" => "45",
           "fireworks_enabled" => "true",
-          "customize_overlay_size" => "false"
+          "customize_reaction_overlay_size" => "false"
         }
       })
       |> render_submit()
 
       updated = Speechwave.Repo.get!(Speechwave.Accounts.User, user.id)
-      assert updated.overlay_size_percent == nil
+      assert updated.reaction_overlay_size_percent == nil
     end
 
     test "renders the range input's styling classes and debounce attribute", %{conn: conn} do
@@ -323,7 +327,9 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
 
       html =
         lv
-        |> form("#extension_settings_form", %{"user" => %{"customize_overlay_size" => "true"}})
+        |> form("#extension_settings_form", %{
+          "user" => %{"customize_reaction_overlay_size" => "true"}
+        })
         |> render_change()
 
       refute html =~ "opacity-50 pointer-events-none"
@@ -339,7 +345,9 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
 
       html =
         lv
-        |> form("#extension_settings_form", %{"user" => %{"customize_overlay_size" => "true"}})
+        |> form("#extension_settings_form", %{
+          "user" => %{"customize_reaction_overlay_size" => "true"}
+        })
         |> render_change()
 
       assert html =~ "Overlay size (#{default}%)"
@@ -351,16 +359,18 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
       lv
-      |> form("#extension_settings_form", %{"user" => %{"customize_overlay_size" => "true"}})
+      |> form("#extension_settings_form", %{
+        "user" => %{"customize_reaction_overlay_size" => "true"}
+      })
       |> render_change()
 
       result =
         lv
         |> form("#extension_settings_form", %{
           "user" => %{
-            "overlay_size_percent" => to_string(min - 1),
+            "reaction_overlay_size_percent" => to_string(min - 1),
             "fireworks_enabled" => "true",
-            "customize_overlay_size" => "true"
+            "customize_reaction_overlay_size" => "true"
           }
         })
         |> render_change()

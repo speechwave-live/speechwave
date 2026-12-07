@@ -20,7 +20,7 @@ defmodule Speechwave.DataExport do
   alias Speechwave.Repo
   alias Speechwave.Talks.Talk
 
-  @format_version 2
+  @format_version 3
 
   @schema_path Path.join(
                  :code.priv_dir(:speechwave) |> to_string(),
@@ -72,7 +72,7 @@ defmodule Speechwave.DataExport do
       is_admin: user.is_admin,
       confirmed_at: user.confirmed_at,
       welcomed_at: user.welcomed_at,
-      overlay_size_percent: user.overlay_size_percent,
+      reaction_overlay_size_percent: user.reaction_overlay_size_percent,
       fireworks_enabled: user.fireworks_enabled,
       inserted_at: user.inserted_at,
       updated_at: user.updated_at
