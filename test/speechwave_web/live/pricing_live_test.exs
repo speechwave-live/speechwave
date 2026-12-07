@@ -22,6 +22,13 @@ defmodule SpeechwaveWeb.PricingLiveTest do
       assert has_element?(view, "#notify-enterprise-btn")
     end
 
+    test "lists Data export as a Free feature, not a Pro perk", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/pricing")
+
+      assert has_element?(view, "#free-features li", "Data export")
+      refute has_element?(view, "#pro-features li", "Data export")
+    end
+
     test "sets page title and SEO/OG meta tags", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/pricing")
 

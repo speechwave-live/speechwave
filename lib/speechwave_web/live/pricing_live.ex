@@ -44,10 +44,11 @@ defmodule SpeechwaveWeb.PricingLive do
               >
                 Get started free
               </a>
-              <ul class="space-y-3">
+              <ul id="free-features" class="space-y-3">
                 <%= for feature <- [
                   "Live emoji reactions",
                   "Session analytics",
+                  "Data export",
                   "Fireworks",
                   "Single user",
                   "Up to #{@free_participant_limit} people connected at once per talk",
@@ -92,12 +93,11 @@ defmodule SpeechwaveWeb.PricingLive do
               >
                 Notify me
               </button>
-              <ul class="space-y-3">
+              <ul id="pro-features" class="space-y-3">
                 <%= for feature <- [
                   "Everything in Free",
                   "Unlimited participants",
                   "Unlimited sessions",
-                  "Data export",
                   "Customize emoji set",
                   "PowerPoint plugin",
                   "Keynote plugin"
