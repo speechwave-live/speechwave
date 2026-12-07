@@ -234,13 +234,17 @@ _Avoid_: Throttle, Export rate limit, Download limit
 The add-on a Speaker installs in Chrome. It connects to a Talk with their API key and draws the Reaction overlay over their Google Slides.
 _Avoid_: Browser extension, Speechwave extension, Extension (unqualified)
 
+**API version**:
+The revision of the contract between a client and Speechwave that the client declares when it connects. A client that declares none is on the first version. It changes only what is said on the wire, never what Speechwave does.
+_Avoid_: Extension version (that is the Chrome Web Store release), protocol version, wire version
+
 **Extension settings**:
-A User's saved choices about how the Chrome extension looks: the Overlay size and whether Fireworks play. They apply the next time the extension connects.
+A User's saved choices about how the Chrome extension looks: the Reaction overlay size and whether Fireworks play. They apply the next time the extension connects.
 _Avoid_: Overlay settings, Presentation overlay, Extension options, Preferences
 
-**Overlay size**:
+**Reaction overlay size**:
 How much of the slide the Reaction overlay covers, as a percentage. A User who hasn't chosen one gets Speechwave's default.
-_Avoid_: Overlay scale, Overlay percent, Slide coverage, Reaction overlay size
+_Avoid_: Overlay size (unqualified, since the Poll results overlay will have its own), Overlay scale, Overlay percent, Slide coverage
 
 **Extension tuning**:
 Speechwave-wide values that control how the Reaction overlay animates, the same for every User and not changeable by them. Speechwave can change them without a new release of the Chrome extension. Extension settings are the per-User counterpart.
