@@ -26,6 +26,7 @@ defmodule SpeechwaveWeb.PricingLiveTest do
       {:ok, view, _html} = live(conn, ~p"/pricing")
 
       assert has_element?(view, "#free-features li", "Data export")
+      assert has_element?(view, "#pro-features")
       refute has_element?(view, "#pro-features li", "Data export")
     end
 
