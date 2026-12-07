@@ -19,53 +19,62 @@ defmodule SpeechwaveWeb.ReactionChannel do
   alias Speechwave.Talks
   alias SpeechwaveWeb.Presence
 
-  @max_extension_connections 3
-
   require Logger
 
+  @max_extension_connections 3
+
   def join("reactions:" <> slug, %{"api_key" => api_key} = params, socket) do
-    with {:version, {:ok, api_version}} <- {:version, Speechwave.ApiVersion.fetch(params)},
-         {:talk, %Talks.Talk{} = talk} <- {:talk, Talks.get_talk_by_slug(slug)},
-         {:user, %Accounts.User{} = user} <- {:user, Accounts.get_user_by_api_key(api_key)},
-         {:owner, true} <- {:owner, talk.user_id == user.id},
-         {:capacity, true} <- {:capacity, under_connection_limit?(user)} do
-      Phoenix.PubSub.subscribe(
-        Speechwave.PubSub,
-        SpeechwaveWeb.UserAuth.extension_disconnect_topic(user.id)
-      )
+    case Speechwave.ApiVersion.fetch(params) do
+      {:ok, api_version} ->
+        case authorize_join(slug, api_key) do
+          {:ok, talk, user} ->
+            Phoenix.PubSub.subscribe(
+              Speechwave.PubSub,
+              SpeechwaveWeb.UserAuth.extension_disconnect_topic(user.id)
+            )
 
-      :telemetry.execute([:speechwave, :api_version, :join], %{count: 1}, %{
-        api_version: api_version
-      })
+            :telemetry.execute([:speechwave, :api_version, :join], %{count: 1}, %{
+              api_version: api_version
+            })
 
-      send(self(), :after_join)
+            send(self(), :after_join)
 
-      {:ok, join_payload(user), assign(socket, talk: talk, user: user, api_version: api_version)}
-    else
-      {:version, {:error, :unsupported}} ->
-        Logger.warning(
-          "Reaction channel join rejected: unsupported_api_version " <>
-            "(declared #{inspect(Map.get(params, "api_version"))})"
-        )
+            {:ok, join_payload(user),
+             assign(socket, talk: talk, user: user, api_version: api_version)}
 
-        {:error, %{reason: "unsupported_api_version"}}
+          {:error, reason} ->
+            reject_join(reason, api_version)
+        end
 
-      {:talk, nil} ->
-        {:error, %{reason: "not_found"}}
-
-      {:user, nil} ->
-        {:error, %{reason: "unauthorized"}}
-
-      {:owner, false} ->
-        {:error, %{reason: "unauthorized"}}
-
-      {:capacity, false} ->
-        {:error, %{reason: "capacity_reached"}}
+      {:error, {:unsupported, declared}} ->
+        reject_join("unsupported_api_version", declared)
     end
   end
 
   def join("reactions:" <> _slug, _params, _socket) do
     {:error, %{reason: "unauthorized"}}
+  end
+
+  defp authorize_join(slug, api_key) do
+    with {:talk, %Talks.Talk{} = talk} <- {:talk, Talks.get_talk_by_slug(slug)},
+         {:user, %Accounts.User{} = user} <- {:user, Accounts.get_user_by_api_key(api_key)},
+         {:owner, true} <- {:owner, talk.user_id == user.id},
+         {:capacity, true} <- {:capacity, under_connection_limit?(user)} do
+      {:ok, talk, user}
+    else
+      {:talk, nil} -> {:error, "not_found"}
+      {:user, nil} -> {:error, "unauthorized"}
+      {:owner, false} -> {:error, "unauthorized"}
+      {:capacity, false} -> {:error, "capacity_reached"}
+    end
+  end
+
+  # Every rejected join logs the API version the client declared. The value is
+  # client-controlled, so it is inspected and truncated before logging.
+  defp reject_join(reason, declared_version) do
+    declared = declared_version |> inspect() |> String.slice(0, 50)
+    Logger.warning("Reaction channel join rejected: #{reason} (api_version #{declared})")
+    {:error, %{reason: reason}}
   end
 
   # Counts this user's live extension connections. This check and the later

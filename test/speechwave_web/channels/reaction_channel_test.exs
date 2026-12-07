@@ -1,6 +1,8 @@
 defmodule SpeechwaveWeb.ReactionChannelTest do
   use SpeechwaveWeb.ChannelCase
 
+  @moduletag :capture_log
+
   import Speechwave.AccountsFixtures
   import Speechwave.TalksFixtures
 
@@ -133,6 +135,36 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
       assert_receive {[:speechwave, :api_version, :join], ^ref, %{count: 1}, %{api_version: 1}}
     end
 
+    test "the declared version is stored in the socket assigns", %{
+      socket: socket,
+      talk: talk,
+      user: user
+    } do
+      assert {:ok, _, joined} = join_with_params(socket, talk, user, %{"api_version" => 1})
+      assert joined.assigns.api_version == 1
+
+      {:ok, socket2} = connect(SpeechwaveWeb.UserSocket, %{})
+      assert {:ok, _, joined2} = channel_join(socket2, talk.slug, user.api_key)
+      assert joined2.assigns.api_version == 1
+    end
+
+    test "a join rejected for another reason logs the declared version", %{
+      socket: socket,
+      user: user
+    } do
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:error, %{reason: "not_found"}} =
+                   subscribe_and_join(socket, "reactions:nope", %{
+                     "api_key" => user.api_key,
+                     "api_version" => 1
+                   })
+        end)
+
+      assert log =~ "not_found"
+      assert log =~ "api_version 1"
+    end
+
     test "a rejected join logs the declared version", %{socket: socket, talk: talk, user: user} do
       log =
         ExUnit.CaptureLog.capture_log(fn ->
@@ -140,7 +172,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
         end)
 
       assert log =~ "unsupported_api_version"
-      assert log =~ "7"
+      assert log =~ "api_version 7"
     end
   end
 

@@ -12,7 +12,7 @@ defmodule Speechwave.ApiVersionTest do
     assert ApiVersion.fetch(%{"api_version" => 1}) == {:ok, 1}
 
     for bad <- [0, 2, -1, "1", 1.0, nil] do
-      assert ApiVersion.fetch(%{"api_version" => bad}) == {:error, :unsupported}
+      assert ApiVersion.fetch(%{"api_version" => bad}) == {:error, {:unsupported, bad}}
     end
   end
 end

@@ -22,13 +22,14 @@ defmodule Speechwave.ApiVersion do
   Reads the declared version from join params.
 
   Returns `{:ok, version}` when absent (the default) or supported, and
-  `{:error, :unsupported}` for anything else, including non-integers.
+  `{:error, {:unsupported, declared}}` for anything else, including
+  non-integers.
   """
   def fetch(params) when is_map(params) do
     case Map.fetch(params, "api_version") do
       :error -> {:ok, @default}
       {:ok, version} when version in @supported -> {:ok, version}
-      {:ok, _other} -> {:error, :unsupported}
+      {:ok, other} -> {:error, {:unsupported, other}}
     end
   end
 end
