@@ -113,7 +113,7 @@ Version 2 is the union of the two renames. An extension can't declare version 2 
 
 ### Architecture decision record
 
-- The decision "API versions cover the wire format only, are an integer in the join params, default to version 1, and unknown versions are refused" is an ADR: it's hard to reverse, surprising without context, and the result of a trade-off against the earlier "extension first, accept both names" approach.
+- The decision "API versions cover the wire format only, are an integer in the join params, default to version 1, and unknown versions are refused" is an ADR: it's hard to reverse, surprising without context, and the result of a trade-off against the earlier "extension first, accept both names" approach. It is recorded as [ADR-0011](../adr/0011-api-versions-cover-the-wire-format-only.md).
 - This repo records decisions in a single decisions log. The domain docs convention is one file per decision in an ADR directory. So the log is migrated first, one numbered file per entry in chronological order, and the new ADR is written as the next number after it.
 
 ## Testing Decisions
