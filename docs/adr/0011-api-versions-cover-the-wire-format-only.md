@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07
 
-**Decision:** The Chrome extension declares its **API version** as an integer,
+**Decision:** The Chrome extension declares its **API version** as a positive integer,
 `api_version`, in the channel join params. A join with no `api_version` is
 version 1, which is the contract that every installed extension already speaks.
 A version covers only what is said on the wire: event names, refusal reason
@@ -27,7 +27,7 @@ not support, older or newer, is refused with the reason
   than an explicit refusal, so an unknown version is refused and not guessed.
 
 **Alternatives considered:**
-- Extension first, accepting both names. The extension ships a release that
+- Chrome extension first, accepting both names. The extension ships a release that
   understands the old and new name, and the server renames only after the old
   extension has aged out. Rejected: it has to be repeated for every wire
   change, the server cannot rename anything until old installs disappear, and
@@ -42,7 +42,7 @@ not support, older or newer, is refused with the reason
 - Retiring a version has a cost that cannot be avoided. A version 1 extension
   has no message for `unsupported_api_version` and shows its generic error.
   This is the price of deprecating without an extension update, so a version
-  is retired only once its joins have been at or near zero for 30 days.
+  is retired once its joins have been at or near zero for 30 days.
 - Every supported version is code to keep correct. The translation lives in
   `Speechwave.ApiVersion`, with a test that every canonical refusal reason has
   a version 1 translation, so a rename cannot silently leave old clients
