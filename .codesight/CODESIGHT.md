@@ -5,7 +5,7 @@
 
 > 14 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 7 events | 71% test coverage
 > **Token savings:** this file is ~2,500 tokens. Without it, AI exploration would cost ~22,800 tokens. **Saves ~20,200 tokens per conversation.**
-> **Last scanned:** 2026-12-07 04:28 — re-run after significant changes
+> **Last scanned:** 2026-12-07 19:34 — re-run after significant changes
 
 ---
 
@@ -139,7 +139,7 @@
 - `lib/speechwave/talks_fixtures.ex` — imported by **16** files
 - `lib/speechwave/repo.ex` — imported by **15** files
 - `lib/speechwave/data_case.ex` — imported by **14** files
-- `lib/ex_unit/case.ex` — imported by **13** files
+- `lib/ex_unit/case.ex` — imported by **14** files
 - `lib/speechwave/accounts/scope.ex` — imported by **12** files
 - `lib/speechwave/.ex` — imported by **10** files
 - `lib/speechwave_web/e2_e_case.ex` — imported by **10** files
@@ -162,7 +162,7 @@
 - `lib/speechwave/talks_fixtures.ex` ← `test/e2e/participant_reconnect_test.exs`, `test/e2e/reaction_flow_test.exs`, `test/e2e/session_analytics_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/admin/consent_export_test.exs` +11 more
 - `lib/speechwave/repo.ex` ← `lib/speechwave/accounts.ex`, `lib/speechwave/admin/consent_export.ex`, `lib/speechwave/admin/stats.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave/reactions.ex` +10 more
 - `lib/speechwave/data_case.ex` ← `test/speechwave/accounts/suspicious_user_reaper_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/accounts_test.exs`, `test/speechwave/admin/consent_export_test.exs`, `test/speechwave/admin/stats_test.exs` +9 more
-- `lib/ex_unit/case.ex` ← `test/speechwave/admin/chart_test.exs`, `test/speechwave/admin/csv_test.exs`, `test/speechwave/data_export_cooldown_test.exs`, `test/speechwave/db_backup_test.exs`, `test/speechwave/deletion_log_test.exs` +8 more
+- `lib/ex_unit/case.ex` ← `test/speechwave/admin/chart_test.exs`, `test/speechwave/admin/csv_test.exs`, `test/speechwave/api_version_test.exs`, `test/speechwave/data_export_cooldown_test.exs`, `test/speechwave/db_backup_test.exs` +9 more
 - `lib/speechwave/accounts/scope.ex` ← `lib/speechwave/data_export.ex`, `lib/speechwave/talks.ex`, `lib/speechwave_web/user_auth.ex`, `scripts/manual_tests/seed_screenshots.exs`, `test/speechwave/data_export_test.exs` +7 more
 - `lib/speechwave/.ex` ← `lib/speechwave_web/live/pricing_live.ex`, `lib/speechwave_web/live/session_analytics_live.ex`, `lib/speechwave_web/live/talk_live.ex`, `priv/repo/reset_password.exs`, `priv/repo/seeds.exs` +5 more
 - `lib/speechwave_web/e2_e_case.ex` ← `test/e2e/account_settings_test.exs`, `test/e2e/dashboard_test.exs`, `test/e2e/email_consent_test.exs`, `test/e2e/participant_reconnect_test.exs`, `test/e2e/reaction_flow_test.exs` +5 more
@@ -184,7 +184,7 @@
 # Test Coverage
 
 > **71%** of routes and models are covered by tests
-> 62 test files found
+> 63 test files found
 
 ## Covered Routes
 

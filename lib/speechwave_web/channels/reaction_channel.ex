@@ -21,8 +21,11 @@ defmodule SpeechwaveWeb.ReactionChannel do
 
   @max_extension_connections 3
 
-  def join("reactions:" <> slug, %{"api_key" => api_key}, socket) do
-    with {:talk, %Talks.Talk{} = talk} <- {:talk, Talks.get_talk_by_slug(slug)},
+  require Logger
+
+  def join("reactions:" <> slug, %{"api_key" => api_key} = params, socket) do
+    with {:version, {:ok, api_version}} <- {:version, Speechwave.ApiVersion.fetch(params)},
+         {:talk, %Talks.Talk{} = talk} <- {:talk, Talks.get_talk_by_slug(slug)},
          {:user, %Accounts.User{} = user} <- {:user, Accounts.get_user_by_api_key(api_key)},
          {:owner, true} <- {:owner, talk.user_id == user.id},
          {:capacity, true} <- {:capacity, under_connection_limit?(user)} do
@@ -31,13 +34,33 @@ defmodule SpeechwaveWeb.ReactionChannel do
         SpeechwaveWeb.UserAuth.extension_disconnect_topic(user.id)
       )
 
+      :telemetry.execute([:speechwave, :api_version, :join], %{count: 1}, %{
+        api_version: api_version
+      })
+
       send(self(), :after_join)
-      {:ok, join_payload(user), assign(socket, talk: talk, user: user)}
+
+      {:ok, join_payload(user), assign(socket, talk: talk, user: user, api_version: api_version)}
     else
-      {:talk, nil} -> {:error, %{reason: "not_found"}}
-      {:user, nil} -> {:error, %{reason: "unauthorized"}}
-      {:owner, false} -> {:error, %{reason: "unauthorized"}}
-      {:capacity, false} -> {:error, %{reason: "capacity_reached"}}
+      {:version, {:error, :unsupported}} ->
+        Logger.warning(
+          "Reaction channel join rejected: unsupported_api_version " <>
+            "(declared #{inspect(Map.get(params, "api_version"))})"
+        )
+
+        {:error, %{reason: "unsupported_api_version"}}
+
+      {:talk, nil} ->
+        {:error, %{reason: "not_found"}}
+
+      {:user, nil} ->
+        {:error, %{reason: "unauthorized"}}
+
+      {:owner, false} ->
+        {:error, %{reason: "unauthorized"}}
+
+      {:capacity, false} ->
+        {:error, %{reason: "capacity_reached"}}
     end
   end
 

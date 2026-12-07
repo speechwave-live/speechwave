@@ -68,6 +68,82 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
              channel_join(socket, talk.slug, other_user.api_key)
   end
 
+  describe "API version" do
+    @describetag :capture_log
+
+    defp join_with_params(socket, talk, user, extra) do
+      subscribe_and_join(
+        socket,
+        "reactions:#{talk.slug}",
+        Map.merge(%{"api_key" => user.api_key}, extra)
+      )
+    end
+
+    test "declaring version 1 joins like a client that declares nothing", %{
+      socket: socket,
+      talk: talk,
+      user: user
+    } do
+      assert {:ok, default_payload, _} = channel_join(socket, talk.slug, user.api_key)
+
+      {:ok, socket2} = connect(SpeechwaveWeb.UserSocket, %{})
+
+      assert {:ok, v1_payload, _} =
+               join_with_params(socket2, talk, user, %{"api_version" => 1})
+
+      assert v1_payload == default_payload
+    end
+
+    for {label, version} <- [
+          {"2", 2},
+          {"0", 0},
+          {"a string", "1"},
+          {"a float", 1.0},
+          {"null", nil}
+        ] do
+      test "refuses unsupported version #{label}", %{socket: socket, talk: talk, user: user} do
+        assert {:error, %{reason: "unsupported_api_version"}} =
+                 join_with_params(socket, talk, user, %{"api_version" => unquote(version)})
+      end
+    end
+
+    test "a successful join emits telemetry with the declared version", %{
+      socket: socket,
+      talk: talk,
+      user: user
+    } do
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [[:speechwave, :api_version, :join]])
+
+      assert {:ok, _, _} = join_with_params(socket, talk, user, %{"api_version" => 1})
+
+      assert_receive {[:speechwave, :api_version, :join], ^ref, %{count: 1}, %{api_version: 1}}
+    end
+
+    test "an implicit version 1 join emits telemetry with version 1", %{
+      socket: socket,
+      talk: talk,
+      user: user
+    } do
+      ref =
+        :telemetry_test.attach_event_handlers(self(), [[:speechwave, :api_version, :join]])
+
+      assert {:ok, _, _} = channel_join(socket, talk.slug, user.api_key)
+
+      assert_receive {[:speechwave, :api_version, :join], ^ref, %{count: 1}, %{api_version: 1}}
+    end
+
+    test "a rejected join logs the declared version", %{socket: socket, talk: talk, user: user} do
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:error, _} = join_with_params(socket, talk, user, %{"api_version" => 7})
+        end)
+
+      assert log =~ "unsupported_api_version"
+      assert log =~ "7"
+    end
+  end
+
   describe "extension connection guardrail" do
     # Joins a channel on a fresh talk owned by `user`, then waits for the
     # channel's :after_join handler to finish. Presence.track runs inside that
