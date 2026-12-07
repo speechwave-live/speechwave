@@ -92,7 +92,7 @@ defmodule SpeechwaveWeb.Router do
       live "/pricing", PricingLive
     end
 
-    get "/users/magic_link/:token", UserSessionController, :magic_link
+    get "/users/sign-in-link/:token", UserSessionController, :sign_in_link
     delete "/users/log-out", UserSessionController, :delete
   end
 

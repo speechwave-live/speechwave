@@ -21,7 +21,7 @@ defmodule SpeechwaveWeb.E2E.SignInLinkCooldownTest do
     |> visit("/users/log-in")
     |> fill_in("Email address", with: email)
     |> click_button("Send sign-in link")
-    |> assert_has("#magic-link-sent")
+    |> assert_has("#sign-in-link-sent")
   end
 
   test "a second request for the same email sends no second message", %{conn: conn} do

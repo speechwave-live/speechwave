@@ -45,7 +45,7 @@ defmodule Speechwave.AccountsFixtures do
     token
   end
 
-  def generate_user_magic_link_token(user) do
+  def generate_user_sign_in_link_token(user) do
     {encoded_token, user_token} = Accounts.UserToken.build_email_token(user, "login")
     Speechwave.Repo.insert!(user_token)
     {encoded_token, user_token.token}

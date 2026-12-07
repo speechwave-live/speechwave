@@ -12,70 +12,70 @@ defmodule SpeechwaveWeb.UserLive.LoginTest do
       refute has_element?(view, "#marketing-consent-checkbox[checked]")
     end
 
-    test "submitting with consent checked shows magic link sent confirmation", %{conn: conn} do
+    test "submitting with consent checked shows sign-in link sent confirmation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/log-in")
 
       view
-      |> form("#magic-link-form", %{
+      |> form("#sign-in-link-form", %{
         "user" => %{"email" => "test@example.com", "marketing_consent" => "true"}
       })
       |> render_submit()
 
-      assert has_element?(view, "#magic-link-sent")
+      assert has_element?(view, "#sign-in-link-sent")
     end
 
     test "submitting without consent checked also shows confirmation", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/log-in")
 
       view
-      |> form("#magic-link-form", %{
+      |> form("#sign-in-link-form", %{
         "user" => %{"email" => "test@example.com", "marketing_consent" => "false"}
       })
       |> render_submit()
 
-      assert has_element?(view, "#magic-link-sent")
+      assert has_element?(view, "#sign-in-link-sent")
     end
   end
 
   describe "login page" do
-    test "renders the magic link form", %{conn: conn} do
+    test "renders the sign-in link form", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/log-in")
-      assert has_element?(view, "#magic-link-form")
+      assert has_element?(view, "#sign-in-link-form")
     end
 
     test "shows confirmation after email submit", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/log-in")
 
       view
-      |> form("#magic-link-form", %{"user" => %{"email" => "test@example.com"}})
+      |> form("#sign-in-link-form", %{"user" => %{"email" => "test@example.com"}})
       |> render_submit()
 
-      assert has_element?(view, "#magic-link-sent")
+      assert has_element?(view, "#sign-in-link-sent")
     end
 
-    test "sends a magic link for existing user", %{conn: conn} do
+    test "sends a sign-in link for existing user", %{conn: conn} do
       user = user_fixture()
 
       {:ok, view, _html} = live(conn, ~p"/users/log-in")
 
       view
-      |> form("#magic-link-form", %{"user" => %{"email" => user.email}})
+      |> form("#sign-in-link-form", %{"user" => %{"email" => user.email}})
       |> render_submit()
 
-      assert has_element?(view, "#magic-link-sent")
+      assert has_element?(view, "#sign-in-link-sent")
 
       assert Speechwave.Repo.get_by!(Speechwave.Accounts.UserToken, user_id: user.id).context ==
                "login"
     end
 
-    test "creates a new user and sends magic link for unknown email", %{conn: conn} do
+    test "creates a new user and sends sign-in link for unknown email", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/log-in")
 
       view
-      |> form("#magic-link-form", %{"user" => %{"email" => "brandnew@example.com"}})
+      |> form("#sign-in-link-form", %{"user" => %{"email" => "brandnew@example.com"}})
       |> render_submit()
 
-      assert has_element?(view, "#magic-link-sent")
+      assert has_element?(view, "#sign-in-link-sent")
       user = Speechwave.Accounts.get_user_by_email("brandnew@example.com")
       assert user
 

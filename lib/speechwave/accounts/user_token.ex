@@ -6,9 +6,9 @@ defmodule Speechwave.Accounts.UserToken do
   @hash_algorithm :sha256
   @rand_size 32
 
-  # It is very important to keep the magic link token expiry short,
+  # It is very important to keep the sign-in link token expiry short,
   # since someone with access to the email may take over the account.
-  @magic_link_validity_in_minutes 15
+  @sign_in_link_validity_in_minutes 15
   @change_email_validity_in_days 7
   @session_validity_in_days 14
 
@@ -102,9 +102,9 @@ defmodule Speechwave.Accounts.UserToken do
 
   The given token is valid if it matches its hashed counterpart in the
   database. This function also checks whether the token has expired. The context
-  of a magic link token is always "login".
+  of a sign-in link token is always "login".
   """
-  def verify_magic_link_token_query(token) do
+  def verify_sign_in_link_token_query(token) do
     case Base.url_decode64(token, padding: false) do
       {:ok, decoded_token} ->
         hashed_token = :crypto.hash(@hash_algorithm, decoded_token)
@@ -112,7 +112,7 @@ defmodule Speechwave.Accounts.UserToken do
         query =
           from token in by_token_and_context_query(hashed_token, "login"),
             join: user in assoc(token, :user),
-            where: token.inserted_at > ago(^@magic_link_validity_in_minutes, "minute"),
+            where: token.inserted_at > ago(^@sign_in_link_validity_in_minutes, "minute"),
             where: token.sent_to == user.email,
             select: {user, token}
 

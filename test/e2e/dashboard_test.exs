@@ -9,7 +9,7 @@ defmodule SpeechwaveWeb.E2E.DashboardTest do
     title = "Browser spike talk"
 
     conn
-    |> log_in_with_magic_link(unique_user_email())
+    |> log_in_with_sign_in_link(unique_user_email())
     |> assert_has("#sessions-used", text: "0", exact: true)
     |> assert_has("#session-limit", text: "50", exact: true)
     |> assert_has("#participant-limit", text: "15", exact: true)

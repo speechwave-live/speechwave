@@ -17,7 +17,7 @@ defmodule Speechwave.Accounts.UserNotifier do
     end
   end
 
-  @doc "Deliver a magic link sign-in email."
+  @doc "Deliver a sign-in link sign-in email."
   def deliver_login_instructions(user, url) do
     deliver(user.email, "Sign in to Speechwave", """
 

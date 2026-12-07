@@ -19,7 +19,7 @@ defmodule SpeechwaveWeb.E2ECase do
     * `async: false`, always. The Swoosh test process is global app env and the
       Ecto sandbox runs in shared mode, so two E2E modules must never overlap
     * `Speechwave.AccountsFixtures` imported
-    * email delivery routed to the test process (see `log_in_with_magic_link/2`)
+    * email delivery routed to the test process (see `log_in_with_sign_in_link/2`)
 
   In these tests `conn` is a Playwright session, not a `Plug.Conn`.
   """
@@ -42,9 +42,9 @@ defmodule SpeechwaveWeb.E2ECase do
 
       import SpeechwaveWeb.E2ECase,
         only: [
-          log_in_with_magic_link: 2,
+          log_in_with_sign_in_link: 2,
           log_in_as: 2,
-          receive_magic_link: 0,
+          receive_sign_in_link: 0,
           new_browser_session: 1
         ]
 
@@ -97,18 +97,18 @@ defmodule SpeechwaveWeb.E2ECase do
   of the message that Swoosh delivers to the test, and follows it. Ends on
   `/dashboard`. Use `log_in_as/2` instead when login is not what's under test.
   """
-  def log_in_with_magic_link(session, email) do
+  def log_in_with_sign_in_link(session, email) do
     session =
       session
       |> PhoenixTest.visit("/users/log-in")
       |> PhoenixTest.fill_in("Email address", with: email)
       |> PhoenixTest.click_button("Send sign-in link")
-      |> PhoenixTest.assert_has("#magic-link-sent")
+      |> PhoenixTest.assert_has("#sign-in-link-sent")
 
-    magic_url = receive_magic_link()
+    sign_in_url = receive_sign_in_link()
 
     session
-    |> PhoenixTest.visit(magic_url)
+    |> PhoenixTest.visit(sign_in_url)
     |> PhoenixTest.visit("/dashboard")
     |> PhoenixTest.assert_has("#talk-form")
   end
@@ -174,17 +174,17 @@ defmodule SpeechwaveWeb.E2ECase do
   end
 
   @doc """
-  Waits for the sign-in email and returns the magic link in it, query string
+  Waits for the sign-in email and returns the sign-in link in it, query string
   included, so tests can check what the link carries before following it.
   """
-  def receive_magic_link do
+  def receive_sign_in_link do
     assert_receive {:email, %{text_body: body}}, 5000
 
-    [magic_url] =
-      Regex.run(~r{https?://\S+/users/magic_link/\S+}, body) ||
-        flunk("no magic link in the sign-in email:\n#{body}")
+    [sign_in_url] =
+      Regex.run(~r{https?://\S+/users/sign-in-link/\S+}, body) ||
+        flunk("no sign-in link in the sign-in email:\n#{body}")
 
-    magic_url
+    sign_in_url
   end
 
   @doc """

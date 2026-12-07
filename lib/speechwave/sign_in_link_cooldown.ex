@@ -1,7 +1,7 @@
 defmodule Speechwave.SignInLinkCooldown do
   @moduledoc """
   Limits Sign-in link requests by email and by client IP, to slow
-  casual scripted abuse of `UserLive.Login`'s `submit_magic` event (the Sign-in link form).
+  casual scripted abuse of `UserLive.Login`'s `submit_sign_in_link` event (the Sign-in link form).
 
   Two `:public` ETS tables, owned by this GenServer and recreated empty on
   restart (fail open, matching `Speechwave.ReactionCooldown`):

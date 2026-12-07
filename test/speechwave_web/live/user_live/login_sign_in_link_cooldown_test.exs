@@ -23,18 +23,20 @@ defmodule SpeechwaveWeb.UserLive.LoginSignInLinkCooldownTest do
 
   # Test conns never carry forwarded-IP headers, so `client_ip` is always
   # `nil` here, exercising only the `is_nil(ip)` branch of
-  # `maybe_send_magic_link/2` (the email-cooldown path). The IP-cooldown
+  # `maybe_send_sign_in_link/2` (the email-cooldown path). The IP-cooldown
   # branches are covered directly by test/speechwave/sign_in_link_cooldown_test.exs.
-  test "applies the cooldown to a second magic-link submission for the same email", %{conn: conn} do
+  test "applies the cooldown to a second sign-in link submission for the same email", %{
+    conn: conn
+  } do
     email = "cooldown-test@example.com"
 
     {:ok, view, _html} = live(conn, ~p"/users/log-in")
-    view |> form("#magic-link-form", %{"user" => %{"email" => email}}) |> render_submit()
-    assert has_element?(view, "#magic-link-sent")
+    view |> form("#sign-in-link-form", %{"user" => %{"email" => email}}) |> render_submit()
+    assert has_element?(view, "#sign-in-link-sent")
 
     {:ok, view2, _html} = live(conn, ~p"/users/log-in")
-    view2 |> form("#magic-link-form", %{"user" => %{"email" => email}}) |> render_submit()
-    assert has_element?(view2, "#magic-link-sent")
+    view2 |> form("#sign-in-link-form", %{"user" => %{"email" => email}}) |> render_submit()
+    assert has_element?(view2, "#sign-in-link-sent")
 
     user = Accounts.get_user_by_email(email)
 

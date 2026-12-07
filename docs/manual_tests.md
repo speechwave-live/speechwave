@@ -59,7 +59,7 @@ on your `PATH`. Run `rodney --help` to confirm.
 
 What it does: submits the sign-in form 4 times in quick succession, each with a
 different generated email (so only the IP path is exercised), and asserts that
-`#magic-link-sent` appears each time. The page looks the same whether or not a
+`#sign-in-link-sent` appears each time. The page looks the same whether or not a
 request was blocked by the cooldown, so confirm in the logs:
 
 ```sh

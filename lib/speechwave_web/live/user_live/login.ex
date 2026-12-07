@@ -29,7 +29,7 @@ defmodule SpeechwaveWeb.UserLive.Login do
         </div>
 
         <%= if @link_sent do %>
-          <div id="magic-link-sent" class="text-center space-y-2">
+          <div id="sign-in-link-sent" class="text-center space-y-2">
             <p class="font-medium">Check your inbox</p>
             <p class="text-sm text-base-content/70">
               We sent a sign-in link to <strong>{@submitted_email}</strong>.
@@ -42,8 +42,8 @@ defmodule SpeechwaveWeb.UserLive.Login do
         <% else %>
           <.form
             for={@form}
-            id="magic-link-form"
-            phx-submit="submit_magic"
+            id="sign-in-link-form"
+            phx-submit="submit_sign_in_link"
             phx-change="form_changed"
           >
             <.input
@@ -203,14 +203,14 @@ defmodule SpeechwaveWeb.UserLive.Login do
   end
 
   @impl true
-  def handle_event("submit_magic", %{"user" => params}, socket) do
+  def handle_event("submit_sign_in_link", %{"user" => params}, socket) do
     email = params["email"] |> String.trim() |> String.downcase()
     updates = Map.get(params, "marketing_consent") == "true"
 
     url_fun =
       if updates,
-        do: &(url(~p"/users/magic_link/#{&1}") <> "?updates=true"),
-        else: &url(~p"/users/magic_link/#{&1}")
+        do: &(url(~p"/users/sign-in-link/#{&1}") <> "?updates=true"),
+        else: &url(~p"/users/sign-in-link/#{&1}")
 
     if sign_in_link_cooldown_enabled?() do
       maybe_send_sign_in_link(socket.assigns.client_ip, email, url_fun)

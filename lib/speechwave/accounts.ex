@@ -357,7 +357,7 @@ defmodule Speechwave.Accounts do
 
   @doc """
   Returns an existing user by email, or registers a new one.
-  Used by the magic link flow so that submitting an email always succeeds.
+  Used by the sign-in link flow so that submitting an email always succeeds.
   """
   def register_or_get_user_by_email(email) when is_binary(email) do
     case get_user_by_email(email) do
@@ -545,10 +545,10 @@ defmodule Speechwave.Accounts do
   end
 
   @doc """
-  Logs the user in by magic link token. The token is single-use and deleted on success.
+  Logs the user in by sign-in link token. The token is single-use and deleted on success.
   """
-  def login_user_by_magic_link(token) do
-    case UserToken.verify_magic_link_token_query(token) do
+  def login_user_by_sign_in_link(token) do
+    case UserToken.verify_sign_in_link_token_query(token) do
       {:ok, query} ->
         case Repo.one(query) do
           {user, token_record} ->
@@ -582,13 +582,13 @@ defmodule Speechwave.Accounts do
   end
 
   @doc """
-  Delivers the magic link login instructions to the given user.
+  Delivers the sign-in link login instructions to the given user.
   """
-  def deliver_login_instructions(%User{} = user, magic_link_url_fun)
-      when is_function(magic_link_url_fun, 1) do
+  def deliver_login_instructions(%User{} = user, sign_in_link_url_fun)
+      when is_function(sign_in_link_url_fun, 1) do
     {encoded_token, user_token} = UserToken.build_email_token(user, "login")
     Repo.insert!(user_token)
-    UserNotifier.deliver_login_instructions(user, magic_link_url_fun.(encoded_token))
+    UserNotifier.deliver_login_instructions(user, sign_in_link_url_fun.(encoded_token))
   end
 
   @doc """

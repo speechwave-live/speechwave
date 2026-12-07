@@ -17,10 +17,10 @@ To check which migrations have and haven't run:
 mix ecto.migrations
 ```
 
-## How to send a user a fresh login link
+## How to send a user a fresh sign-in link
 
-Speechwave auth is passwordless (magic link or OAuth) — there is no password
-to reset. If a user is stuck (e.g. their magic-link email never arrived),
+Speechwave auth is passwordless (sign-in link or OAuth) — there is no password
+to reset. If a user is stuck (e.g. their sign-in link email never arrived),
 connect to the running production node via a remote IEx console:
 
 ```sh
@@ -31,13 +31,13 @@ Then in IEx:
 
 ```elixir
 user = Speechwave.Accounts.get_user_by_email("user@example.com")
-url_fun = fn token -> "https://speechwave.live/users/magic_link/#{token}" end
+url_fun = fn token -> "https://speechwave.live/users/sign-in-link/#{token}" end
 Speechwave.Accounts.deliver_login_instructions(user, url_fun)
 ```
 
 This calls the same `deliver_login_instructions/2` the app itself uses on
 every login attempt — it sends the user a real email with a fresh one-time
-login link. `url_fun` is built manually here (rather than using the `~p`
+sign-in link. `url_fun` is built manually here (rather than using the `~p`
 verified-routes sigil) since there's no router/endpoint context available in
 a bare remote console. There's no session or password to invalidate in this
 model — a successful send just gives the user a new way in.

@@ -42,7 +42,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave/talks/talk_session.ex`                                                  | TalkSession schema (label, started_at, ended_at)               |
 | `lib/speechwave/reactions.ex`                                                           | Context: create reactions, per-slide totals query              |
 | `lib/speechwave/reactions/reaction.ex`                                                  | Reaction schema (emoji, slide_number, talk_session_id)         |
-| `lib/speechwave/accounts.ex`                                                            | Context: users, magic link tokens, OAuth identity upsert       |
+| `lib/speechwave/accounts.ex`                                                            | Context: users, sign-in link tokens, OAuth identity upsert       |
 | `lib/speechwave/accounts/user.ex`                                                       | User schema (email, api_key, plan, is_admin, etc.)             |
 | `lib/speechwave/accounts/user_identity.ex`                                              | OAuth identity link (provider + uid to user)                   |
 | `lib/speechwave/reaction_cooldown.ex`                                                   | ETS-backed GenServer: Reaction cooldown, 1 per connection per 3s |
@@ -50,10 +50,10 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave_web/live/dashboard_live.ex`                                             | Speaker dashboard: create talks, QR codes, sessions panel      |
 | `lib/speechwave_web/live/session_analytics_live.ex`                                     | Per-session analytics: slide breakdown + comparison mode       |
 | `lib/speechwave_web/live/talk_live.ex`                                                  | Participant page: emoji buttons, stamps reactions with slide   |
-| `lib/speechwave_web/live/user_live/login.ex`                                            | Magic link + OAuth login/signup page                           |
+| `lib/speechwave_web/live/user_live/login.ex`                                            | Sign-in link + OAuth login/signup page                           |
 | `lib/speechwave_web/live/user_live/settings.ex`                                         | User settings: connected OAuth accounts                        |
 | `lib/speechwave_web/channels/reaction_channel.ex`                                       | Channel: reactions, session start/stop, slide_changed          |
-| `lib/speechwave_web/controllers/user_session_controller.ex`                             | Magic link verification, OAuth initiation + callback           |
+| `lib/speechwave_web/controllers/user_session_controller.ex`                             | Sign-in link verification, OAuth initiation + callback           |
 | `lib/speechwave_web/controllers/dev_login_controller.ex`                                | Dev-only login bypass (never compiled in prod)                 |
 | `lib/speechwave_web/plugs/admin_auth.ex`                                                | HTTP Basic Auth plug for admin routes                          |
 | `assets/js/hooks/emoji_buttons.js`                                                      | Client-side 5s cooldown UI                                     |
@@ -86,7 +86,7 @@ mix setup       # installs deps, creates & migrates DB, builds assets
 mix phx.server  # starts the server at http://localhost:4000
 ```
 
-Log in at `http://localhost:4000/users/log-in` via magic link (email sent to `/dev/mailbox`) or use the dev backdoor at `http://localhost:4000/dev/login` to authenticate instantly without email. The main dashboard is at `http://localhost:4000/dashboard`.
+Log in at `http://localhost:4000/users/log-in` via sign-in link (email sent to `/dev/mailbox`) or use the dev backdoor at `http://localhost:4000/dev/login` to authenticate instantly without email. The main dashboard is at `http://localhost:4000/dashboard`.
 
 ### Deploying
 
@@ -232,7 +232,7 @@ Credo strict static analysis (`mix credo --strict --all`).
 
 ## Documentation
 
-- [`docs/administration.md`](docs/administration.md): running migrations, sending a user a fresh login link, manual database backups, and downloading a backup for analysis
+- [`docs/administration.md`](docs/administration.md): running migrations, sending a user a fresh sign-in link, manual database backups, and downloading a backup for analysis
 - [`docs/decisions.md`](docs/decisions.md): architectural decision record
 - [`docs/manual_tests.md`](docs/manual_tests.md): what still needs a production server or a person (the browser tests are listed there too)
 - [`docs/roadmap.md`](docs/roadmap.md): deferred work not yet in scope

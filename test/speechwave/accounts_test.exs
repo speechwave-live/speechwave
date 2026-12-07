@@ -230,27 +230,27 @@ defmodule Speechwave.AccountsTest do
     end
   end
 
-  describe "login_user_by_magic_link/1" do
+  describe "login_user_by_sign_in_link/1" do
     test "logs in user with valid token" do
       user = user_fixture()
-      {encoded_token, _} = generate_user_magic_link_token(user)
-      assert {:ok, {logged_in_user, []}} = Accounts.login_user_by_magic_link(encoded_token)
+      {encoded_token, _} = generate_user_sign_in_link_token(user)
+      assert {:ok, {logged_in_user, []}} = Accounts.login_user_by_sign_in_link(encoded_token)
       assert logged_in_user.id == user.id
     end
 
     test "token is single use" do
       user = user_fixture()
-      {encoded_token, _} = generate_user_magic_link_token(user)
-      assert {:ok, _} = Accounts.login_user_by_magic_link(encoded_token)
-      assert {:error, :not_found} = Accounts.login_user_by_magic_link(encoded_token)
+      {encoded_token, _} = generate_user_sign_in_link_token(user)
+      assert {:ok, _} = Accounts.login_user_by_sign_in_link(encoded_token)
+      assert {:error, :not_found} = Accounts.login_user_by_sign_in_link(encoded_token)
     end
 
     test "returns error for invalid token" do
-      assert {:error, :not_found} = Accounts.login_user_by_magic_link("invalid")
+      assert {:error, :not_found} = Accounts.login_user_by_sign_in_link("invalid")
     end
 
     test "returns error for malformed base64 token" do
-      assert {:error, :not_found} = Accounts.login_user_by_magic_link("not!!valid!!base64")
+      assert {:error, :not_found} = Accounts.login_user_by_sign_in_link("not!!valid!!base64")
     end
   end
 

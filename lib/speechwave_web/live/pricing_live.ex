@@ -267,7 +267,7 @@ defmodule SpeechwaveWeb.PricingLive do
     email = email |> String.trim() |> String.downcase()
 
     url_fun =
-      &(url(~p"/users/magic_link/#{&1}") <>
+      &(url(~p"/users/sign-in-link/#{&1}") <>
           "?" <> URI.encode_query(%{"updates" => "true", "notify" => plan}))
 
     case Accounts.register_or_get_user_by_email(email) do

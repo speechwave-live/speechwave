@@ -16,7 +16,7 @@ The Router.ex subsystem handles **9 routes** and touches: auth.
   `lib/speechwave_web/router.ex`
 - `GET` `/consent-export` [auth]
   `lib/speechwave_web/router.ex`
-- `GET` `/users/magic_link/:token` params(token) [auth]
+- `GET` `/users/sign-in-link/:token` params(token) [auth]
   `lib/speechwave_web/router.ex`
 - `DELETE` `/users/log-out` [auth]
   `lib/speechwave_web/router.ex`

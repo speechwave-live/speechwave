@@ -7,7 +7,7 @@
 - `DELETE` `/users/account` [auth] ✓
 - `POST` `/users/settings/export` [auth] ✓
 - `GET` `/consent-export` [auth]
-- `GET` `/users/magic_link/:token` params(token) [auth]
+- `GET` `/users/sign-in-link/:token` params(token) [auth]
 - `DELETE` `/users/log-out` [auth] ✓
 - `GET` `/:provider` params(provider) [auth]
 - `GET` `/:provider/callback` params(provider) [auth]

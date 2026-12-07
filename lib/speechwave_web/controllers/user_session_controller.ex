@@ -4,14 +4,14 @@ defmodule SpeechwaveWeb.UserSessionController do
   alias Speechwave.Accounts
   alias SpeechwaveWeb.UserAuth
 
-  @doc "Handles the magic link click — verifies token and creates a session directly."
-  def magic_link(conn, %{"token" => token} = params) do
+  @doc "Handles the sign-in link click — verifies token and creates a session directly."
+  def sign_in_link(conn, %{"token" => token} = params) do
     updates = params["updates"] == "true"
     notify = if params["notify"] in ~w[pro enterprise], do: params["notify"], else: nil
 
-    case Accounts.login_user_by_magic_link(token) do
+    case Accounts.login_user_by_sign_in_link(token) do
       {:ok, {user, _tokens}} ->
-        maybe_grant_magic_link_consent(user, updates, notify)
+        maybe_grant_sign_in_link_consent(user, updates, notify)
 
         conn =
           if notify && updates do
@@ -168,12 +168,12 @@ defmodule SpeechwaveWeb.UserSessionController do
     end
   end
 
-  defp maybe_grant_magic_link_consent(user, true, notify) do
+  defp maybe_grant_sign_in_link_consent(user, true, notify) do
     source = if notify, do: "pricing_#{notify}", else: "login"
     Accounts.grant_consent(user, "marketing_email", source: source)
   end
 
-  defp maybe_grant_magic_link_consent(_user, false, _notify), do: :ok
+  defp maybe_grant_sign_in_link_consent(_user, false, _notify), do: :ok
 
   # Returns nil for unknown providers to redirect gracefully rather than raising.
   defp assent_config(provider, _conn) when provider not in @known_providers, do: nil

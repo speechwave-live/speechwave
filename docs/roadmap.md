@@ -50,7 +50,7 @@ Then add test support helpers: `with_deletion_log_path/2` or
 into three test files) and an `sqlite_query(path, sql)` helper for the raw
 Exqlite open/prepare/fetch/close boilerplate that appears three times.
 
-#### SSH/eval magic link helper for production test scripts
+#### SSH/eval sign-in link helper for production test scripts
 
 See the Manual/Live-Environment Testing section below.
 
@@ -75,7 +75,7 @@ Follow-on manual-test coverage identified while designing
 `docs/specs/2026-06-13-dashboard-session-analytics-manual-tests-design.md`
 (those sections have since become browser tests, see `docs/manual_tests.md`).
 
-### SSH/eval magic-link-token helper for production runs
+### SSH/eval sign-in-link-token helper for production runs
 
 **Status:** no rodney script that logs in remains. The authenticated flows are
 now browser tests in `test/e2e`, which run against a local test server, and the
@@ -84,7 +84,7 @@ today. It is kept as a record of the idea in case a production-run check that
 needs a signed-in user comes back.
 
 The remaining rodney scripts in `scripts/manual_tests` are dev-only
-because their shared `complete_magic_link_login` helper depends on
+because their shared `complete_sign_in_link_login` helper depends on
 `/dev/mailbox`, which doesn't exist in production. Their own logic has no
 environment-specific branching. Only the login/email-delivery step is genuinely
 production-sensitive.
@@ -100,7 +100,7 @@ dashboard/session-analytics spec).
 The same mechanism can generate a **login token** instead of relying on email:
 call `Accounts.deliver_login_instructions/2` (or build a token directly via
 `UserToken.build_email_token/2`) and print the resulting
-`/users/magic_link/:token` URL. A sibling of `complete_magic_link_login` would
+`/users/sign-in-link/:token` URL. A sibling of `complete_sign_in_link_login` would
 SSH-generate this URL via `flyctl ssh exec` and have rodney navigate straight
 to it on `https://speechwave.live` — no email delivery, no polling, no
 third-party mailbox service. This would unblock production runs of

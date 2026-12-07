@@ -21,13 +21,13 @@ defmodule SpeechwaveWeb.E2E.EmailConsentTest do
       |> sign_in_form(unique_user_email())
       |> click("#marketing-consent-checkbox")
       |> click_button("Send sign-in link")
-      |> assert_has("#magic-link-sent")
+      |> assert_has("#sign-in-link-sent")
 
-    magic_url = receive_magic_link()
-    assert magic_url =~ "updates=true"
+    sign_in_url = receive_sign_in_link()
+    assert sign_in_url =~ "updates=true"
 
     conn
-    |> visit(magic_url)
+    |> visit(sign_in_url)
     |> visit("/users/settings")
     |> assert_has("#email-prefs-section[data-consented=true]")
     |> click("#revoke-consent-btn")
@@ -40,13 +40,13 @@ defmodule SpeechwaveWeb.E2E.EmailConsentTest do
       conn
       |> sign_in_form(unique_user_email())
       |> click_button("Send sign-in link")
-      |> assert_has("#magic-link-sent")
+      |> assert_has("#sign-in-link-sent")
 
-    magic_url = receive_magic_link()
-    refute magic_url =~ "updates"
+    sign_in_url = receive_sign_in_link()
+    refute sign_in_url =~ "updates"
 
     conn
-    |> visit(magic_url)
+    |> visit(sign_in_url)
     |> visit("/users/settings")
     |> assert_has("#email-prefs-section[data-consented=false]")
     |> refute_has("#revoke-consent-btn")
@@ -62,12 +62,12 @@ defmodule SpeechwaveWeb.E2E.EmailConsentTest do
       |> click("#notify-form button[type=submit]")
       |> assert_has("#notify-sent-message")
 
-    magic_url = receive_magic_link()
-    assert magic_url =~ "updates=true"
-    assert magic_url =~ "notify=pro"
+    sign_in_url = receive_sign_in_link()
+    assert sign_in_url =~ "updates=true"
+    assert sign_in_url =~ "notify=pro"
 
     conn
-    |> visit(magic_url)
+    |> visit(sign_in_url)
     |> assert_has("#flash-info", text: "on the list")
     |> visit("/users/settings")
     |> assert_has("#email-prefs-section[data-consented=true]")

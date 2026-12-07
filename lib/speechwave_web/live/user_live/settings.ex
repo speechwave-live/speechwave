@@ -36,7 +36,7 @@ defmodule SpeechwaveWeb.UserLive.Settings do
       <div id="connected-accounts" class="space-y-4">
         <h3 class="font-semibold text-base-content">Connected accounts</h3>
         <p class="text-sm text-base-content/70">
-          Sign in faster using a linked account. Magic link is always available as a fallback.
+          Sign in faster using a linked account. Sign-in link is always available as a fallback.
         </p>
 
         <div class="space-y-2">

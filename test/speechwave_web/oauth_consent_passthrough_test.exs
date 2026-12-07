@@ -54,7 +54,7 @@ defmodule SpeechwaveWeb.OAuthConsentPassthroughTest do
         refute has_element?(view, ~s(#oauth-buttons a[href="/auth/#{provider}?updates=true"]))
       end
 
-      view |> form("#magic-link-form", user: %{marketing_consent: "true"}) |> render_change()
+      view |> form("#sign-in-link-form", user: %{marketing_consent: "true"}) |> render_change()
 
       for provider <- ~w[google microsoft github] do
         assert has_element?(view, ~s(#oauth-buttons a[href="/auth/#{provider}?updates=true"]))
@@ -65,8 +65,8 @@ defmodule SpeechwaveWeb.OAuthConsentPassthroughTest do
     test "go back to the plain URL when the box is unticked again", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/users/log-in")
 
-      view |> form("#magic-link-form", user: %{marketing_consent: "true"}) |> render_change()
-      view |> form("#magic-link-form", user: %{marketing_consent: "false"}) |> render_change()
+      view |> form("#sign-in-link-form", user: %{marketing_consent: "true"}) |> render_change()
+      view |> form("#sign-in-link-form", user: %{marketing_consent: "false"}) |> render_change()
 
       assert has_element?(view, ~s(#oauth-buttons a[href="/auth/google"]))
       refute has_element?(view, ~s(#oauth-buttons a[href="/auth/google?updates=true"]))
