@@ -88,6 +88,8 @@ defmodule SpeechwaveWeb.ReactionChannel do
   defp join_payload(user) do
     tuning = Speechwave.ExtensionTuning.current()
 
+    # The wire key stays `overlay_size_percent` for API version 1, even though
+    # the column is now `reaction_overlay_size_percent`. Do not rename it here.
     %{
       settings: %{
         overlay_size_percent:
