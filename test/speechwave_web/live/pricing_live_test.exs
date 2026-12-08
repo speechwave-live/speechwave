@@ -7,7 +7,7 @@ defmodule SpeechwaveWeb.PricingLiveTest do
   alias Speechwave.Accounts
 
   describe "pricing page" do
-    test "renders all three pricing tiers", %{conn: conn} do
+    test "renders all three pricing plans", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/pricing")
 
       assert html =~ "Free"

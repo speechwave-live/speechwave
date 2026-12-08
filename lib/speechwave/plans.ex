@@ -1,6 +1,6 @@
 defmodule Speechwave.Plans do
   @moduledoc """
-  Defines tier limits for each plan and provides enforcement checks.
+  Defines the limits for each plan and provides enforcement checks.
 
   Plans: :free, :pro, :org
   Features: :participant_limit, :full_sessions_per_month

@@ -146,7 +146,7 @@ defmodule Speechwave.Talks do
   @doc """
   Counts completed sessions longer than 10 minutes (600 seconds) in the current
   calendar month for the scoped user across all their talks.
-  Used to enforce the free tier `full_sessions_per_month` limit.
+  Used to enforce the free plan `full_sessions_per_month` limit.
   """
   def count_full_sessions_this_month(%Scope{user: user}) do
     beginning_of_month =
