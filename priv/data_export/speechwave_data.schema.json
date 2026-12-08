@@ -48,7 +48,7 @@
           "enum": [
             "free",
             "pro",
-            "org"
+            "enterprise"
           ],
           "description": "The plan the account is on."
         },
