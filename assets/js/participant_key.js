@@ -1,4 +1,4 @@
-// Anonymous, stable identifier for an audience member, used only so the
+// Anonymous, stable identifier for a participant, used only so the
 // analytics page can count how many distinct people reacted.
 //
 // It is a random version-4 UUID: 122 bits drawn from the browser's
@@ -25,7 +25,7 @@ function randomUuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
 
-export function audienceId(talkSlug) {
+export function participantKey(talkSlug) {
   const key = `speechwave:audience:${talkSlug}`
   try {
     const existing = localStorage.getItem(key)

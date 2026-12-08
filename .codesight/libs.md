@@ -1,3 +1,3 @@
 # Libraries
 
-- `assets/js/audience_id.js` — function audienceId: (talkSlug) => void
+- `assets/js/participant_key.js` — function participantKey: (talkSlug) => void

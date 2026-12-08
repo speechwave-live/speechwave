@@ -39,7 +39,7 @@
 ### Reaction
 - emoji: string
 - slide_number: integer
-- audience_id: string (fk)
+- participant_key: string
 - talk_session_id: integer (fk)
 - _relations_: talk_session: belongs_to(Speechwave.Talks.Session)
 

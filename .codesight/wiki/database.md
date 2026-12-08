@@ -52,11 +52,11 @@ fk: user_id
 
 ### Reaction
 
-fk: audience_id, talk_session_id
+fk: talk_session_id
 
 - `emoji`: string
 - `slide_number`: integer
-- `audience_id`: string _(fk)_
+- `participant_key`: string
 - `talk_session_id`: integer _(fk)_
 - _relations_: talk_session: belongs_to(Speechwave.Talks.Session)
 

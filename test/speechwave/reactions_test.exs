@@ -21,10 +21,10 @@ defmodule Speechwave.ReactionsTest do
       assert Reactions.count_reactions(session.id) == 1
     end
 
-    test "stores an audience id derived from the client id", %{session: session} do
+    test "stores an participant key derived from the client id", %{session: session} do
       client_id = Ecto.UUID.generate()
       assert :ok = Reactions.record_reaction(session.talk_id, "🔥", 0, client_id)
-      assert Reactions.count_audience(session.id) == 1
+      assert Reactions.count_reacting_participants(session.id) == 1
     end
 
     test "derives the audience key once and caches it, not on every tap", %{session: session} do
@@ -141,8 +141,8 @@ defmodule Speechwave.ReactionsTest do
     end
   end
 
-  describe "slide_audience_counts/1" do
-    test "counts distinct audience ids per slide", %{session: session} do
+  describe "slide_reacting_participant_counts/1" do
+    test "counts distinct participant key per slide", %{session: session} do
       Reactions.create_reaction(session, "❤️", 1, "a")
       Reactions.create_reaction(session, "😂", 1, "a")
       Reactions.create_reaction(session, "😂", 1, "b")
@@ -155,7 +155,7 @@ defmodule Speechwave.ReactionsTest do
 
       Reactions.create_reaction(other, "❤️", 1, "z")
 
-      assert Reactions.slide_audience_counts(session.id) == %{0 => 1, 1 => 2, 2 => 1}
+      assert Reactions.slide_reacting_participant_counts(session.id) == %{0 => 1, 1 => 2, 2 => 1}
     end
   end
 
@@ -250,13 +250,13 @@ defmodule Speechwave.ReactionsTest do
                Reactions.timeline(session)
     end
 
-    test "contains no audience data", %{timed: timed} do
-      timed_reaction_fixture(timed, 0, "❤️", 1, "audience-secret-aaa")
-      timed_reaction_fixture(timed, 9, "🔥", 2, "audience-secret-bbb")
+    test "contains no participant data", %{timed: timed} do
+      timed_reaction_fixture(timed, 0, "❤️", 1, "participant-secret-aaa")
+      timed_reaction_fixture(timed, 9, "🔥", 2, "participant-secret-bbb")
 
       json = Jason.encode!(Reactions.timeline(timed))
-      refute json =~ "audience-secret-aaa"
-      refute json =~ "audience-secret-bbb"
+      refute json =~ "participant-secret-aaa"
+      refute json =~ "participant-secret-bbb"
     end
   end
 end

@@ -17,14 +17,14 @@ If you give these files to an AI assistant, give it all three.
 - `account`: your email address, plan, settings and key dates. `is_admin` is true only for Speechwave administrator accounts.
 - `identities`: your Identities, one for each of Google, Microsoft or GitHub you signed in with, with the identifier each provider uses for you.
 - `consents`: your consent records, for example marketing email, with when you gave or withdrew consent and where you gave it.
-- `talks`: your talks. Each talk has its `sessions`, and each session has a summary of the `reactions` it received: the total, how many different audience members reacted, and counts by emoji and by slide.
+- `talks`: your talks. Each talk has its `sessions`, and each session has a summary of the `reactions` it received: the total, how many Participants reacted (`reacting_participants`), and counts by emoji and by slide.
 
 Dates are in UTC, written as ISO 8601 (for example `2026-10-23T12:00:00Z`).
 
 ## What is not included, and why
 
 - **Your API key and login tokens.** These are credentials. Anyone holding this file could use them to act as you, and a download is easy to forget about. Your API key is shown in Settings, where you can replace it.
-- **Individual reactions, their times and audience IDs.** Reactions come from your audience, so they are other people's data. Audience IDs are random browser identifiers that do not identify the audience member. You get the counts instead.
+- **Individual reactions, their times and participant keys.** Reactions come from your audience, so they are other people's data. Participant keys are random browser identifiers that do not identify the Participant. You get the counts instead.
 - **Copies in backups.** Speechwave keeps backups for a limited time, and this export does not cover them. Backup copies are removed on the schedule in the privacy policy.
 
 ## This is not a backup

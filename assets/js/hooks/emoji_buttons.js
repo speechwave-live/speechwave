@@ -1,15 +1,15 @@
-import {audienceId} from "../audience_id"
+import {participantKey} from "../participant_key"
 
 // Tell the server who this is. On a free-plan talk this is also what claims
 // the visitor's place, so the server sends no reactions until it arrives.
 //
 // The id is looked up once and kept on the hook. When localStorage is
-// blocked, audienceId() makes up a new random id on every call, so asking
+// blocked, participantKey() makes up a new random id on every call, so asking
 // again on a reconnect would claim a second place while the first is still
 // held for its grace period. On a full talk that person would be turned away.
-function sendAudienceId(hook) {
-  hook.audienceId ??= audienceId(hook.el.dataset.talkSlug)
-  hook.pushEvent("audience_id", {id: hook.audienceId})
+function sendParticipantKey(hook) {
+  hook.participantKey ??= participantKey(hook.el.dataset.talkSlug)
+  hook.pushEvent("participant_key", {id: hook.participantKey})
 }
 
 const EmojiButtons = {
@@ -18,11 +18,11 @@ const EmojiButtons = {
   // instead of mounted(). Send the id again so the new process recognises
   // the same person and picks up their place.
   reconnected() {
-    sendAudienceId(this)
+    sendParticipantKey(this)
   },
 
   mounted() {
-    sendAudienceId(this)
+    sendParticipantKey(this)
 
     this.el.addEventListener("click", (e) => {
       if (e.target.tagName !== "BUTTON") return;

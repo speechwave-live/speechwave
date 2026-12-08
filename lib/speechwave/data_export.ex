@@ -7,7 +7,7 @@ defmodule Speechwave.DataExport do
   Its shape is described by `priv/data_export/speechwave_data.schema.json`.
 
   Deliberately left out: the API key and login tokens (credentials), and
-  individual reactions with their times and audience IDs. Reactions describe
+  individual reactions with their times and participant keys. Reactions describe
   audience members, not the account holder, so they are summarised as counts.
   """
 
@@ -122,9 +122,9 @@ defmodule Speechwave.DataExport do
     }
   end
 
-  defp empty_reactions, do: %{total: 0, audience_size: nil, by_emoji: %{}, by_slide: []}
+  defp empty_reactions, do: %{total: 0, reacting_participants: nil, by_emoji: %{}, by_slide: []}
 
-  # One grouped query for counts and one for audience size across all of the
+  # One grouped query for counts and one for reacting participants across all of the
   # user's sessions, so the number of queries does not grow with the data.
   defp summarise_reactions(talks) do
     session_ids = for t <- talks, s <- t.talk_sessions, do: s.id
@@ -143,7 +143,7 @@ defmodule Speechwave.DataExport do
       from(r in Reaction,
         where: r.talk_session_id in ^session_ids,
         group_by: r.talk_session_id,
-        select: {r.talk_session_id, count(r.audience_id, :distinct)}
+        select: {r.talk_session_id, count(r.participant_key, :distinct)}
       )
       |> Repo.all()
       |> Map.new()
@@ -153,12 +153,12 @@ defmodule Speechwave.DataExport do
     end)
   end
 
-  defp session_reactions(rows, audience_count) do
+  defp session_reactions(rows, reacting_participants) do
     %{
       total: rows |> Enum.map(&elem(&1, 3)) |> Enum.sum(),
-      # Same convention as `Reactions.count_audience/1`: nil when no reaction
-      # carries an audience ID.
-      audience_size: if(audience_count == 0, do: nil, else: audience_count),
+      # Same convention as `Reactions.count_reacting_participants/1`: nil when no reaction
+      # carries a participant key.
+      reacting_participants: if(reacting_participants == 0, do: nil, else: reacting_participants),
       by_emoji:
         rows
         |> Enum.group_by(&elem(&1, 2), &elem(&1, 3))

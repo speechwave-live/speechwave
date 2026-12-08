@@ -58,7 +58,7 @@ defmodule Speechwave.DataExportTest do
       assert [%{title: "My Talk", sessions: [s]}] = export.talks
       assert s.label == "Morning"
       assert s.reactions.total == 3
-      assert s.reactions.audience_size == 2
+      assert s.reactions.reacting_participants == 2
       assert s.reactions.by_emoji == %{"🔥" => 2, "❤️" => 1}
 
       assert Enum.sort_by(s.reactions.by_slide, &{&1.slide_number, &1.emoji}) == [
@@ -80,7 +80,7 @@ defmodule Speechwave.DataExportTest do
       assert Enum.sort(by_sessions) == [0, 1]
 
       [%{reactions: r}] = Enum.flat_map(export.talks, & &1.sessions)
-      assert r == %{total: 0, audience_size: nil, by_emoji: %{}, by_slide: []}
+      assert r == %{total: 0, reacting_participants: nil, by_emoji: %{}, by_slide: []}
     end
 
     test "never includes another user's data" do
@@ -99,16 +99,16 @@ defmodule Speechwave.DataExportTest do
       assert DataExport.build(Scope.for_user(user)).consents == []
     end
 
-    test "leaves out the api key and audience ids" do
+    test "leaves out the api key and participant key" do
       user = user_fixture()
       talk = talk_fixture(user)
-      reaction_fixture(session_fixture(talk), "🔥", 1, "audience-secret-id")
+      reaction_fixture(session_fixture(talk), "🔥", 1, "participant-secret-id")
 
       json = user |> Scope.for_user() |> DataExport.build() |> Jason.encode!()
 
       assert is_binary(user.api_key)
       refute json =~ user.api_key
-      refute json =~ "audience-secret-id"
+      refute json =~ "participant-secret-id"
     end
   end
 

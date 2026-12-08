@@ -34,10 +34,10 @@ defmodule Speechwave.Reactions do
     end
   end
 
-  # `audience_id` is set on the struct rather than cast, since it is
+  # `participant_key` is set on the struct rather than cast, since it is
   # assigned by the server and never taken from user input.
-  def create_reaction(%Session{} = session, emoji, slide_number \\ 0, audience_id \\ nil) do
-    %Reaction{talk_session_id: session.id, audience_id: audience_id}
+  def create_reaction(%Session{} = session, emoji, slide_number \\ 0, participant_key \\ nil) do
+    %Reaction{talk_session_id: session.id, participant_key: participant_key}
     |> Reaction.changeset(%{emoji: emoji, slide_number: slide_number})
     |> Repo.insert()
   end
@@ -71,7 +71,7 @@ defmodule Speechwave.Reactions do
   reactions that may be missing from analytics, not an exact tally.
 
   The log line carries the exception's first line only, so no SQL, emoji or
-  audience or client ID.
+  participant key or client ID.
   """
   def record_reaction(talk_id, emoji, slide_number, client_id) do
     case Talks.get_active_session(talk_id) do
@@ -79,7 +79,7 @@ defmodule Speechwave.Reactions do
         :ok
 
       session ->
-        create_reaction(session, emoji, slide_number, audience_id(session, client_id))
+        create_reaction(session, emoji, slide_number, participant_key(session, client_id))
         :ok
     end
   rescue
@@ -103,20 +103,22 @@ defmodule Speechwave.Reactions do
 
   # What we store is a keyed hash of the session and the browser's UUID, never
   # the UUID itself. Reloads within a session hash to the same value, so the
-  # people count works, but the same browser in another session hashes to an
+  # reacting participants count works, but the same browser in another session hashes to an
   # unrelated value, so reactions cannot be linked across sessions. Reactions
-  # sent before the browser's UUID arrives have no audience id (nil) and are
-  # not counted as people.
+  # sent before the browser's UUID arrives have no participant key (nil) and are
+  # not counted as reacting participants.
   #
   # Deriving the key is deliberately slow (PBKDF2), and the secret and salt
   # never change, so `cache: Plug.Keys` (an ETS table Plug provides) lets every
   # tap after the first reuse it.
-  defp audience_id(_session, nil), do: nil
+  defp participant_key(_session, nil), do: nil
 
-  defp audience_id(session, client_id) do
+  defp participant_key(session, client_id) do
     key =
       KeyGenerator.generate(
         SpeechwaveWeb.Endpoint.config(:secret_key_base),
+        # The salt keeps its original name: changing it would rehash the keys
+        # of live sessions and double count their participants.
         "audience id",
         length: 32,
         cache: Plug.Keys
@@ -131,16 +133,16 @@ defmodule Speechwave.Reactions do
   end
 
   @doc """
-  Number of distinct audience members who reacted in the session, or `nil`
-  when no reaction carries an audience ID (sessions recorded before audience
+  Number of Reacting participants in the session (distinct participants who sent at least one reaction), or `nil`
+  when no reaction carries a participant key (sessions recorded before participant
   tracking existed).
   """
-  def count_audience(session_id) do
+  def count_reacting_participants(session_id) do
     count =
       Repo.one(
         from(r in Reaction,
           where: r.talk_session_id == ^session_id,
-          select: count(r.audience_id, :distinct)
+          select: count(r.participant_key, :distinct)
         )
       )
 
@@ -148,16 +150,16 @@ defmodule Speechwave.Reactions do
   end
 
   @doc """
-  Distinct audience members who reacted on each slide, as `%{slide_number => count}`.
-  General reactions are stored as slide 0. Slides where no reaction carries an audience
+  Reacting participants on each slide, as `%{slide_number => count}`.
+  General reactions are stored as slide 0. Slides where no reaction carries a participant
   ID are absent from the map.
   """
-  def slide_audience_counts(session_id) do
+  def slide_reacting_participant_counts(session_id) do
     from(r in Reaction,
       where: r.talk_session_id == ^session_id,
       group_by: r.slide_number,
-      having: count(r.audience_id, :distinct) > 0,
-      select: {r.slide_number, count(r.audience_id, :distinct)}
+      having: count(r.participant_key, :distinct) > 0,
+      select: {r.slide_number, count(r.participant_key, :distinct)}
     )
     |> Repo.all()
     |> Map.new()
@@ -181,7 +183,7 @@ defmodule Speechwave.Reactions do
       reaction, sorted by offset then slide.
 
   Only integers are returned, so the map encodes with `Jason`, and no
-  audience data is included.
+  participant data is included.
   """
   def timeline(%Session{} = session) do
     start = DateTime.to_unix(session.started_at)

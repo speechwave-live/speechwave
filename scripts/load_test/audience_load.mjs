@@ -46,7 +46,7 @@ function openWs(url, headers = {}) {
   });
 }
 
-// One audience member: fetch the page, join the LiveView, send audience_id.
+// One audience member: fetch the page, join the LiveView, send participant_key.
 async function audienceMember(index) {
   const res = await fetch(`${BASE}/t/${SLUG}`);
   const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
@@ -102,7 +102,7 @@ async function audienceMember(index) {
     ])
   );
   await joined;
-  send("event", { type: "hook", event: "audience_id", value: { id: randomUUID() } });
+  send("event", { type: "hook", event: "participant_key", value: { id: randomUUID() } });
   const heartbeat = setInterval(() => ws.send(JSON.stringify([null, String(++ref), "phoenix", "heartbeat", {}])), 30000);
 
   const react = (emoji) => {

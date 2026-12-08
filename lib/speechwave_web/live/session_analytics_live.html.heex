@@ -44,10 +44,12 @@
           <div id="total-reactions" class="text-3xl font-bold text-ink">{@total_reactions}</div>
         </div>
 
-        <%= if @audience_count do %>
+        <%= if @reacting_participants do %>
           <div class="px-4 py-3 rounded-lg bg-canvas border border-hairline shadow-[rgba(0,0,0,0.07)_0px_4px_20px]">
-            <div class="text-xs text-steel uppercase tracking-wide">People Reacting</div>
-            <div id="audience-count" class="text-3xl font-bold text-ink">{@audience_count}</div>
+            <div class="text-xs text-steel uppercase tracking-wide">Reacting participants</div>
+            <div id="reacting-participants" class="text-3xl font-bold text-ink">
+              {@reacting_participants}
+            </div>
           </div>
         <% end %>
 
@@ -138,9 +140,12 @@
           >
             <div class="text-sm font-semibold text-steel mb-3">
               {if slide_number == 0, do: "General", else: "Slide #{slide_number}"}
-              <%= if people = @slide_people[slide_number] do %>
-                <span id={"slide-people-#{slide_number}"} class="ml-2 font-normal text-muted">
-                  {if people == 1, do: "1 person", else: "#{people} people"}
+              <%= if count = @slide_reacting_participants[slide_number] do %>
+                <span
+                  id={"slide-reacting-participants-#{slide_number}"}
+                  class="ml-2 font-normal text-muted"
+                >
+                  {if count == 1, do: "1 participant", else: "#{count} participants"}
                 </span>
               <% end %>
             </div>

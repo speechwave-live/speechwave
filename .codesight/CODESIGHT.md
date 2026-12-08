@@ -5,7 +5,7 @@
 
 > 14 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 7 events | 71% test coverage
 > **Token savings:** this file is ~2,500 tokens. Without it, AI exploration would cost ~22,800 tokens. **Saves ~20,200 tokens per conversation.**
-> **Last scanned:** 2026-12-08 18:28 — re-run after significant changes
+> **Last scanned:** 2026-12-08 18:43 — re-run after significant changes
 
 ---
 
@@ -75,7 +75,7 @@
 ### Reaction
 - emoji: string
 - slide_number: integer
-- audience_id: string (fk)
+- participant_key: string
 - talk_session_id: integer (fk)
 - _relations_: talk_session: belongs_to(Speechwave.Talks.Session)
 
@@ -97,7 +97,7 @@
 
 # Libraries
 
-- `assets/js/audience_id.js` — function audienceId: (talkSlug) => void
+- `assets/js/participant_key.js` — function participantKey: (talkSlug) => void
 
 ---
 

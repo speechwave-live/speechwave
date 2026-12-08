@@ -63,7 +63,7 @@ defmodule SpeechwaveWeb.TalkLive do
   # a reconnect share one place. A missing or malformed id still claims, keyed
   # by a hash of `socket.id`, so the visitor holds exactly one place rather
   # than being stuck in `:pending`.
-  def handle_event("audience_id", params, socket) do
+  def handle_event("participant_key", params, socket) do
     socket =
       socket
       |> put_client_id(params)

@@ -32,9 +32,9 @@ defmodule Speechwave.TalksFixtures do
     })
   end
 
-  def reaction_fixture(session, emoji, slide_number \\ 0, audience_id \\ nil) do
+  def reaction_fixture(session, emoji, slide_number \\ 0, participant_key \\ nil) do
     {:ok, reaction} =
-      Speechwave.Reactions.create_reaction(session, emoji, slide_number, audience_id)
+      Speechwave.Reactions.create_reaction(session, emoji, slide_number, participant_key)
 
     reaction
   end
@@ -47,7 +47,7 @@ defmodule Speechwave.TalksFixtures do
         offset_seconds,
         emoji \\ "❤️",
         slide_number \\ 1,
-        audience_id \\ nil
+        participant_key \\ nil
       ) do
     at = DateTime.add(session.started_at, offset_seconds, :second)
 
@@ -55,7 +55,7 @@ defmodule Speechwave.TalksFixtures do
       talk_session_id: session.id,
       emoji: emoji,
       slide_number: slide_number,
-      audience_id: audience_id,
+      participant_key: participant_key,
       inserted_at: at,
       updated_at: at
     })

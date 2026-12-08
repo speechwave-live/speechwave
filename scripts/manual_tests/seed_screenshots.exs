@@ -74,7 +74,7 @@ for {{slide, start, count, people, emojis}, index} <- Enum.with_index(slides) do
       talk_session_id: session1.id,
       emoji: Enum.random(emojis),
       slide_number: slide,
-      audience_id: Enum.random(slide_audience),
+      participant_key: Enum.random(slide_audience),
       inserted_at: at,
       updated_at: at
     })

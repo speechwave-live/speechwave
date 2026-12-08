@@ -249,7 +249,7 @@
                   "additionalProperties": false,
                   "required": [
                     "total",
-                    "audience_size",
+                    "reacting_participants",
                     "by_emoji",
                     "by_slide"
                   ],
@@ -259,13 +259,13 @@
                       "minimum": 0,
                       "description": "Number of reactions in the session."
                     },
-                    "audience_size": {
+                    "reacting_participants": {
                       "type": [
                         "integer",
                         "null"
                       ],
                       "minimum": 0,
-                      "description": "Number of distinct audience members who reacted. Null if the session has no audience information."
+                      "description": "Number of Reacting participants: distinct participants who sent at least one reaction. Null if the session has no participant information."
                     },
                     "by_emoji": {
                       "type": "object",

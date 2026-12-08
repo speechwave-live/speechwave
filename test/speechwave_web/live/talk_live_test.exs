@@ -28,10 +28,10 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     {:ok, talk: talk}
   end
 
-  # Real browsers send their audience id as soon as the page mounts, and on a
+  # Real browsers send their participant key as soon as the page mounts, and on a
   # free-plan talk that is what claims a place. Tests that react do the same.
-  defp send_audience_id(view, id \\ Ecto.UUID.generate()) do
-    render_hook(view, "audience_id", %{"id" => id})
+  defp send_participant_key(view, id \\ Ecto.UUID.generate()) do
+    render_hook(view, "participant_key", %{"id" => id})
     view
   end
 
@@ -55,7 +55,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     talk: talk
   } do
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-    send_audience_id(view)
+    send_participant_key(view)
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
 
     render_click(view, "react", %{"emoji" => "❤️"})
@@ -63,7 +63,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     assert_receive %Phoenix.Socket.Broadcast{event: "new_reaction", payload: %{emoji: "❤️"}}, 500
   end
 
-  describe "audience id" do
+  describe "participant key" do
     setup %{conn: conn, talk: talk} do
       {:ok, session} = Speechwave.Talks.start_session(talk)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
@@ -71,13 +71,13 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     end
 
     defp stored_ids do
-      Speechwave.Repo.all(from r in Speechwave.Reactions.Reaction, select: r.audience_id)
+      Speechwave.Repo.all(from r in Speechwave.Reactions.Reaction, select: r.participant_key)
     end
 
     test "stores a hash, never the browser's id", %{view: view} do
       id = Ecto.UUID.generate()
 
-      render_hook(view, "audience_id", %{"id" => id})
+      render_hook(view, "participant_key", %{"id" => id})
       render_click(view, "react", %{"emoji" => "❤️"})
 
       assert [stored] = stored_ids()
@@ -91,12 +91,12 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       view: view
     } do
       id = Ecto.UUID.generate()
-      render_hook(view, "audience_id", %{"id" => id})
+      render_hook(view, "participant_key", %{"id" => id})
       render_click(view, "react", %{"emoji" => "❤️"})
 
       # A reload or reconnect is a new LiveView carrying the same browser id.
       {:ok, view2, _html} = live(conn, "/t/#{talk.slug}")
-      render_hook(view2, "audience_id", %{"id" => id})
+      render_hook(view2, "participant_key", %{"id" => id})
       render_click(view2, "react", %{"emoji" => "🔥"})
 
       assert [one] = Enum.uniq(stored_ids())
@@ -106,14 +106,14 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     test "the same browser hashes differently in another session",
          %{conn: conn, talk: talk, session: session, view: view} do
       id = Ecto.UUID.generate()
-      render_hook(view, "audience_id", %{"id" => id})
+      render_hook(view, "participant_key", %{"id" => id})
       render_click(view, "react", %{"emoji" => "❤️"})
 
       {:ok, _} = Speechwave.Talks.stop_session(session)
       {:ok, _} = Speechwave.Talks.start_session(talk)
 
       {:ok, view2, _html} = live(conn, "/t/#{talk.slug}")
-      render_hook(view2, "audience_id", %{"id" => id})
+      render_hook(view2, "participant_key", %{"id" => id})
       render_click(view2, "react", %{"emoji" => "❤️"})
 
       assert [_, _] = Enum.uniq(stored_ids())
@@ -121,7 +121,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
     # Only an unlimited plan lets a reaction through before the id arrives:
     # on a limited plan the id is what claims a place.
-    test "a reaction before the id arrives has no audience id", %{conn: conn, talk: talk} do
+    test "a reaction before the id arrives has no participant key", %{conn: conn, talk: talk} do
       user = Speechwave.Repo.preload(talk, :user).user
       {:ok, _} = Accounts.set_user_plan(user, :pro)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
@@ -132,10 +132,10 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
     test "malformed ids are ignored", %{view: view} do
       for bad <- [String.duplicate("x", 5000), "not-a-uuid", 5, nil] do
-        render_hook(view, "audience_id", %{"id" => bad})
+        render_hook(view, "participant_key", %{"id" => bad})
       end
 
-      render_hook(view, "audience_id", %{})
+      render_hook(view, "participant_key", %{})
       render_click(view, "react", %{"emoji" => "❤️"})
 
       assert [nil] = stored_ids()
@@ -146,11 +146,11 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       {:ok, view_b, _} = live(conn, "/t/#{talk.slug}")
       first = Ecto.UUID.generate()
 
-      render_hook(view_a, "audience_id", %{"id" => first})
-      render_hook(view_a, "audience_id", %{"id" => Ecto.UUID.generate()})
+      render_hook(view_a, "participant_key", %{"id" => first})
+      render_hook(view_a, "participant_key", %{"id" => Ecto.UUID.generate()})
       render_click(view_a, "react", %{"emoji" => "❤️"})
 
-      render_hook(view_b, "audience_id", %{"id" => first})
+      render_hook(view_b, "participant_key", %{"id" => first})
       render_click(view_b, "react", %{"emoji" => "❤️"})
 
       assert [_one] = Enum.uniq(stored_ids())
@@ -159,7 +159,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
   test "react event is silently dropped during the Reaction cooldown", %{conn: conn, talk: talk} do
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-    send_audience_id(view)
+    send_participant_key(view)
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
 
     render_click(view, "react", %{"emoji" => "❤️"})
@@ -171,7 +171,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
   test "receives a batch broadcast and page still renders correctly", %{conn: conn, talk: talk} do
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-    send_audience_id(view)
+    send_participant_key(view)
 
     SpeechwaveWeb.Endpoint.broadcast!("audience:#{talk.slug}", "reactions_batch", %{
       emojis: ["🔥", "❤️"]
@@ -186,9 +186,9 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     talk: talk
   } do
     {:ok, tapper, _html} = live(conn, "/t/#{talk.slug}")
-    send_audience_id(tapper)
+    send_participant_key(tapper)
     {:ok, watcher, _html} = live(build_conn(), "/t/#{talk.slug}")
-    send_audience_id(watcher)
+    send_participant_key(watcher)
 
     render_click(tapper, "react", %{"emoji" => "❤️"})
     :ok = Speechwave.ReactionBatcher.flush()
@@ -199,7 +199,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
   test "a tap with no active session is still batched", %{conn: conn, talk: talk} do
     assert Talks.get_active_session(talk.id) == nil
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-    send_audience_id(view)
+    send_participant_key(view)
 
     render_click(view, "react", %{"emoji" => "🔥"})
     :ok = Speechwave.ReactionBatcher.flush()
@@ -209,7 +209,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
 
   test "a page no longer receives per-reaction new_reaction pushes", %{conn: conn, talk: talk} do
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-    send_audience_id(view)
+    send_participant_key(view)
     SpeechwaveWeb.Endpoint.broadcast!("reactions:#{talk.slug}", "new_reaction", %{emoji: "🔥"})
     _ = :sys.get_state(view.pid)
 
@@ -254,7 +254,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
        %{conn: conn, talk: talk} do
     {:ok, _session} = Talks.start_session(talk)
     {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-    send_audience_id(view)
+    send_participant_key(view)
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
     ref = Process.monitor(view.pid)
     release = hold_connection()
@@ -275,7 +275,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     test "persists reaction to active session when one exists", %{conn: conn, talk: talk} do
       {:ok, session} = Speechwave.Talks.start_session(talk)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
 
       render_click(view, "react", %{"emoji" => "❤️"})
 
@@ -285,7 +285,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     test "does not persist reaction when no active session", %{conn: conn, talk: talk} do
       # No session started — reaction should broadcast fine but not persist
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
       Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
 
       render_click(view, "react", %{"emoji" => "❤️"})
@@ -299,7 +299,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     test "stamps reaction with current_slide when slide has been set", %{conn: conn, talk: talk} do
       {:ok, session} = Speechwave.Talks.start_session(talk)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
 
       # Simulate the extension broadcasting a slide change
       SpeechwaveWeb.Endpoint.broadcast!(
@@ -326,7 +326,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
          %{conn: conn, talk: talk} do
       {:ok, session} = Speechwave.Talks.start_session(talk)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
 
       # Presenting starts on slide 7
       SpeechwaveWeb.Endpoint.broadcast!("slides:#{talk.slug}", "slide_changed", %{slide: 7})
@@ -350,7 +350,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     test "stamps reaction with slide 0 when no slide has been set", %{conn: conn, talk: talk} do
       {:ok, session} = Speechwave.Talks.start_session(talk)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
 
       render_click(view, "react", %{"emoji" => "❤️"})
 
@@ -387,7 +387,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     test "the next visitor after a full talk is turned away", %{conn: conn, talk: talk} do
       fill_places(talk, free_limit())
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
 
       assert has_element?(view, "#talk-full")
       assert has_element?(view, "#try-again[href='/t/#{talk.slug}']")
@@ -402,7 +402,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
     test "a turned-away visitor does not receive the reaction stream", %{conn: conn, talk: talk} do
       fill_places(talk, free_limit())
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
 
       SpeechwaveWeb.Endpoint.broadcast!("audience:#{talk.slug}", "reactions_batch", %{
         emojis: ["🔥"]
@@ -413,20 +413,20 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       refute_push_event(view, "reactions_batch", _, 100)
     end
 
-    test "a second audience id does not change a turn-away", %{conn: conn, talk: talk} do
+    test "a second participant key does not change a turn-away", %{conn: conn, talk: talk} do
       fill_places(talk, free_limit())
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view, "not-a-uuid")
+      send_participant_key(view, "not-a-uuid")
       assert has_element?(view, "#talk-full")
 
-      send_audience_id(view)
+      send_participant_key(view)
       assert has_element?(view, "#talk-full")
     end
 
     test "an admitted visitor can react and receives the stream", %{conn: conn, talk: talk} do
       fill_places(talk, free_limit() - 1)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
 
       assert has_element?(view, "#emoji-buttons")
       refute has_element?(view, "#talk-full")
@@ -443,20 +443,20 @@ defmodule SpeechwaveWeb.TalkLiveTest do
          %{conn: conn, talk: talk} do
       id = Ecto.UUID.generate()
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view, id)
+      send_participant_key(view, id)
       fill_places(talk, free_limit() - 1)
 
       # A second tab or a reconnect from the same browser.
       {:ok, same, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(same, String.upcase(id))
+      send_participant_key(same, String.upcase(id))
       assert has_element?(same, "#emoji-buttons")
 
       {:ok, other, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(other)
+      send_participant_key(other)
       assert has_element?(other, "#talk-full")
     end
 
-    test "a visitor who never sends an audience id gets nothing", %{conn: conn, talk: talk} do
+    test "a visitor who never sends an participant key gets nothing", %{conn: conn, talk: talk} do
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
 
       Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
@@ -472,9 +472,9 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       assert ParticipantPlaces.count(talk.id) == 0
     end
 
-    test "an invalid audience id still claims one place", %{conn: conn, talk: talk} do
+    test "an invalid participant key still claims one place", %{conn: conn, talk: talk} do
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view, "not-a-uuid")
+      send_participant_key(view, "not-a-uuid")
 
       assert has_element?(view, "#emoji-buttons")
       assert ParticipantPlaces.count(talk.id) == 1
@@ -486,7 +486,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       fill_places(talk, free_limit())
 
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
       assert has_element?(view, "#talk-full")
 
       assert %DateTime{} = Talks.get_session(session.id).participant_limit_hit_at
@@ -498,7 +498,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       fill_places(talk, free_limit())
 
       {:ok, first, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(first)
+      send_participant_key(first)
       assert %DateTime{} = hit_at = Talks.get_session(session.id).participant_limit_hit_at
 
       # Ecto reports every query through telemetry, in the process that ran
@@ -518,7 +518,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       on_exit(fn -> :telemetry.detach(handler) end)
 
       {:ok, second, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(second)
+      send_participant_key(second)
       assert has_element?(second, "#talk-full")
 
       refute_received {:session_update, _}
@@ -529,14 +529,14 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       fill_places(talk, free_limit())
 
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view)
+      send_participant_key(view)
       assert has_element?(view, "#talk-full")
     end
 
     test "the place key is a hash, never the browser's id", %{conn: conn, talk: talk} do
       id = Ecto.UUID.generate()
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-      send_audience_id(view, String.upcase(id))
+      send_participant_key(view, String.upcase(id))
 
       expected = :crypto.hash(:sha256, id) |> Base.encode16(case: :lower)
       places = :sys.get_state(ParticipantPlaces).talks[talk.id]
@@ -553,7 +553,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       views =
         for _ <- 1..(free_limit() + 1) do
           {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
-          send_audience_id(view)
+          send_participant_key(view)
         end
 
       assert Enum.all?(views, &has_element?(&1, "#emoji-buttons"))

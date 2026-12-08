@@ -30,29 +30,32 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     assert has_element?(view, "#total-reactions", "2")
   end
 
-  test "shows distinct people reacting", %{conn: conn, session: session} do
+  test "shows distinct reacting participants", %{conn: conn, session: session} do
     Speechwave.Reactions.create_reaction(session, "❤️", 1, "a")
     Speechwave.Reactions.create_reaction(session, "😂", 1, "a")
     Speechwave.Reactions.create_reaction(session, "😂", 1, "b")
     {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
-    assert has_element?(view, "#audience-count", "2")
+    assert has_element?(view, "#reacting-participants", "2")
   end
 
-  test "shows people reacting on each slide card", %{conn: conn, session: session} do
+  test "shows reacting participants on each slide card", %{conn: conn, session: session} do
     Speechwave.Reactions.create_reaction(session, "❤️", 1, "a")
     Speechwave.Reactions.create_reaction(session, "😂", 1, "b")
     Speechwave.Reactions.create_reaction(session, "❤️", 2, "a")
     Speechwave.Reactions.create_reaction(session, "❤️", 3)
     {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
-    assert has_element?(view, "#slide-people-1", "2 people")
-    assert has_element?(view, "#slide-people-2", "1 person")
-    refute has_element?(view, "#slide-people-3")
+    assert has_element?(view, "#slide-reacting-participants-1", "2 participants")
+    assert has_element?(view, "#slide-reacting-participants-2", "1 participant")
+    refute has_element?(view, "#slide-reacting-participants-3")
   end
 
-  test "hides people reacting when reactions have no audience id", %{conn: conn, session: session} do
+  test "hides reacting participants when reactions have no participant key", %{
+    conn: conn,
+    session: session
+  } do
     Speechwave.Reactions.create_reaction(session, "❤️", 1)
     {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
-    refute has_element?(view, "#audience-count")
+    refute has_element?(view, "#reacting-participants")
   end
 
   test "labels the most-sent emoji as Top emoji", %{conn: conn, session: session} do
@@ -79,11 +82,14 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     assert has_element?(view, "#top-emoji", "❤️")
   end
 
-  test "people reacting ignores reactions without an audience id", %{conn: conn, session: session} do
+  test "reacting participants ignores reactions without an participant key", %{
+    conn: conn,
+    session: session
+  } do
     Speechwave.Reactions.create_reaction(session, "❤️", 1)
     Speechwave.Reactions.create_reaction(session, "❤️", 1, "a")
     {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
-    assert has_element?(view, "#audience-count", "1")
+    assert has_element?(view, "#reacting-participants", "1")
   end
 
   test "hides top slide and top emoji without reactions", %{conn: conn, session: session} do
@@ -240,14 +246,14 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
       assert has_element?(view, "#no-reactions", "No reactions recorded in this session.")
     end
 
-    test "data attribute never includes audience ids", %{conn: conn, session: session} do
+    test "data attribute never includes participant key", %{conn: conn, session: session} do
       seed_timeline(session)
       {:ok, view, _html} = live(conn, "/sessions/#{session.id}")
 
       json = view |> timeline_data() |> Jason.encode!()
       refute json =~ "aud-a"
       refute json =~ "aud-b"
-      refute json =~ "audience"
+      refute json =~ "participant_key"
     end
 
     test "only general reactions give a timeline with no slide starts", %{

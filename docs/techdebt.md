@@ -10,12 +10,12 @@ Found reviewing the participant limit (`docs/specs/2026-11-05-audience-participa
 
 - **Someone with the talk URL can keep a free talk full** without holding any
   connections open. A place is kept for 30 seconds after its last connection
-  ends, so about one new connection with a new audience ID every 2 seconds
+  ends, so about one new connection with a new participant key every 2 seconds
   (15 per 30 seconds) fills the talk. A per-IP cap on new claims would stop
   it. Left alone because the URL is only shared with the people in the room.
 - **TalkLive crashes log `client_id`.** `Phoenix.LiveView.Channel` formats the
   whole socket state on terminate, assigns included, so any TalkLive crash
-  already logs the browser's audience ID. This predates the participant limit
+  already logs the browser's participant key. This predates the participant limit
   and is not specific to it.
 - **`ParticipantPlaces.handle_call/3` has no catch-all clause.** An unknown call
   raises `FunctionClauseError`, and that error's text prints the server state,
@@ -67,7 +67,7 @@ Found reviewing the reaper (`docs/specs/2026-10-22-suspicious-user-reaper-design
 
 Found reviewing the export (`docs/specs/2026-10-23-gdpr-data-export-design.md`).
 
-- **`audience_size` is a lower bound for old sessions.** Reactions recorded
+- **`reacting_participants` is a lower bound for old sessions.** Reactions recorded
   before audience tracking have no audience ID and are not counted, the same as
   on the dashboard. The schema explains a null but not a partial count.
 
