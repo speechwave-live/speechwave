@@ -218,9 +218,9 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
     end
 
     test "renders the tuning module's default percent when unset", %{conn: conn} do
-      default = Speechwave.ExtensionTuning.current().default_overlay_size_percent
+      default = Speechwave.ExtensionTuning.current().default_reaction_overlay_size_percent
       {:ok, _lv, html} = live(conn, ~p"/users/settings")
-      assert html =~ "Overlay size (#{default}%)"
+      assert html =~ "Reaction overlay size (#{default}%)"
     end
 
     test "updates overlay size and fireworks toggle", %{conn: conn, user: user} do
@@ -265,7 +265,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
 
     test "renders the customize overlay size checkbox", %{conn: conn} do
       {:ok, _lv, html} = live(conn, ~p"/users/settings")
-      assert html =~ "Customize overlay size"
+      assert html =~ "Customize reaction overlay size"
     end
 
     test "first-time visitor (never customized) sees the checkbox unchecked", %{conn: conn} do
@@ -340,7 +340,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
     test "checking customize overlay size does not blank out the overlay size value", %{
       conn: conn
     } do
-      default = Speechwave.ExtensionTuning.current().default_overlay_size_percent
+      default = Speechwave.ExtensionTuning.current().default_reaction_overlay_size_percent
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
       html =
@@ -350,12 +350,12 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
         })
         |> render_change()
 
-      assert html =~ "Overlay size (#{default}%)"
-      refute html =~ "Overlay size (%)"
+      assert html =~ "Reaction overlay size (#{default}%)"
+      refute html =~ "Reaction overlay size (%)"
     end
 
     test "rejects an overlay size below the tuning minimum", %{conn: conn} do
-      min = Speechwave.ExtensionTuning.current().min_overlay_size_percent
+      min = Speechwave.ExtensionTuning.current().min_reaction_overlay_size_percent
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
       lv

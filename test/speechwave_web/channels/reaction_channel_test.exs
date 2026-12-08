@@ -27,29 +27,74 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
     assert {:ok, _, _} = channel_join(socket, talk.slug, user.api_key)
   end
 
-  test "join reply includes settings and tuning", %{socket: socket, talk: talk, user: user} do
-    assert {:ok, payload, _joined} = channel_join(socket, talk.slug, user.api_key)
+  describe "join reply keys" do
+    @v1_tuning_keys ~w(default_overlay_size_percent min_overlay_size_percent overlay_margin_px)a
 
-    tuning = Speechwave.ExtensionTuning.current()
+    for {label, params} <- [{"v1 (no version)", %{}}, {"v1", %{"api_version" => 1}}] do
+      test "#{label} gets the original key names", %{socket: socket, talk: talk, user: user} do
+        {:ok, payload, _} =
+          join_with_params(socket, talk, user, unquote(Macro.escape(params)))
 
-    assert payload.settings == %{
-             overlay_size_percent: tuning.default_overlay_size_percent,
-             fireworks_enabled: true
-           }
+        tuning = Speechwave.ExtensionTuning.current()
 
-    assert payload.tuning == tuning
-  end
+        assert payload.settings == %{
+                 overlay_size_percent: tuning.default_reaction_overlay_size_percent,
+                 fireworks_enabled: true
+               }
 
-  test "join reply uses the user's explicit overlay_size_percent when set", %{
-    socket: socket,
-    talk: talk,
-    user: user
-  } do
-    {:ok, user} =
-      Speechwave.Accounts.update_extension_settings(user, %{"reaction_overlay_size_percent" => 55})
+        # Exactly today's v1 tuning: the three renamed keys under their old
+        # names, every other key untouched.
+        {renamed, unchanged} =
+          Map.split(tuning, [
+            :default_reaction_overlay_size_percent,
+            :min_reaction_overlay_size_percent,
+            :reaction_overlay_margin_px
+          ])
 
-    assert {:ok, payload, _joined} = channel_join(socket, talk.slug, user.api_key)
-    assert payload.settings.overlay_size_percent == 55
+        assert payload.tuning ==
+                 Map.merge(unchanged, %{
+                   default_overlay_size_percent: renamed.default_reaction_overlay_size_percent,
+                   min_overlay_size_percent: renamed.min_reaction_overlay_size_percent,
+                   overlay_margin_px: renamed.reaction_overlay_margin_px
+                 })
+      end
+    end
+
+    test "v2 gets the new key names and none of the old ones", %{
+      socket: socket,
+      talk: talk,
+      user: user
+    } do
+      {:ok, payload, _} = join_with_params(socket, talk, user, %{"api_version" => 2})
+      tuning = Speechwave.ExtensionTuning.current()
+
+      assert payload.settings == %{
+               reaction_overlay_size_percent: tuning.default_reaction_overlay_size_percent,
+               fireworks_enabled: true
+             }
+
+      assert payload.tuning == tuning
+      for key <- @v1_tuning_keys, do: refute(Map.has_key?(payload.tuning, key))
+    end
+
+    for {label, params, key} <- [
+          {"v1", %{}, :overlay_size_percent},
+          {"v2", %{"api_version" => 2}, :reaction_overlay_size_percent}
+        ] do
+      test "#{label} uses the user's explicit size when set", %{
+        socket: socket,
+        talk: talk,
+        user: user
+      } do
+        {:ok, user} =
+          Speechwave.Accounts.update_extension_settings(user, %{
+            "reaction_overlay_size_percent" => 55
+          })
+
+        {:ok, payload, _} = join_with_params(socket, talk, user, unquote(Macro.escape(params)))
+        assert payload.settings[unquote(key)] == 55
+      end
+    end
   end
 
   test "rejects join for unknown slug", %{socket: socket, user: user} do

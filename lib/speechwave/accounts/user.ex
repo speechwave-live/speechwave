@@ -98,7 +98,8 @@ defmodule Speechwave.Accounts.User do
     ])
     |> maybe_clear_reaction_overlay_size_percent()
     |> validate_number(:reaction_overlay_size_percent,
-      greater_than_or_equal_to: Speechwave.ExtensionTuning.current().min_overlay_size_percent,
+      greater_than_or_equal_to:
+        Speechwave.ExtensionTuning.current().min_reaction_overlay_size_percent,
       less_than_or_equal_to: 100
     )
   end

@@ -8,9 +8,11 @@ defmodule Speechwave.ApiVersion do
 
   A client that declares no version is on version 1, the original contract.
 
-  Version 2 differs from version 1 only in refusal reasons: it speaks the
-  canonical `connection_limit_reached` and `monthly_session_limit_reached`
-  where version 1 says `capacity_reached` and `session_limit_reached`.
+  Version 2 differs from version 1 in two places. Refusal reasons: it speaks
+  the canonical `connection_limit_reached` and `monthly_session_limit_reached`
+  where version 1 says `capacity_reached` and `session_limit_reached`. Join
+  reply keys: it speaks the canonical `reaction_overlay_*` names where
+  version 1 says `overlay_*`.
   """
 
   @supported [1, 2]
@@ -36,6 +38,16 @@ defmodule Speechwave.ApiVersion do
     "unsupported_api_version" => "unsupported_api_version",
     "connection_limit_reached" => "capacity_reached",
     "monthly_session_limit_reached" => "session_limit_reached"
+  }
+
+  # Version 1 join reply key names for the Reaction overlay size settings and
+  # tuning. Version 2 uses the canonical names unchanged.
+  @v1_settings_keys %{reaction_overlay_size_percent: :overlay_size_percent}
+
+  @v1_tuning_keys %{
+    default_reaction_overlay_size_percent: :default_overlay_size_percent,
+    min_reaction_overlay_size_percent: :min_overlay_size_percent,
+    reaction_overlay_margin_px: :overlay_margin_px
   }
 
   @doc "Versions the server currently speaks."
@@ -74,5 +86,24 @@ defmodule Speechwave.ApiVersion do
   def refusal_reason(reason, version) do
     raise ArgumentError,
           "no translation for refusal reason #{inspect(reason)} in API version #{inspect(version)}"
+  end
+
+  @doc """
+  Translates a join reply built with canonical keys (`%{settings: ..., tuning: ...}`)
+  into the keys a client on `version` understands. Keys not listed for a
+  version pass through unchanged.
+  """
+  def join_reply(%{settings: settings, tuning: tuning} = reply, 1) do
+    %{
+      reply
+      | settings: rename_keys(settings, @v1_settings_keys),
+        tuning: rename_keys(tuning, @v1_tuning_keys)
+    }
+  end
+
+  def join_reply(reply, 2), do: reply
+
+  defp rename_keys(map, renames) do
+    Map.new(map, fn {key, value} -> {Map.get(renames, key, key), value} end)
   end
 end

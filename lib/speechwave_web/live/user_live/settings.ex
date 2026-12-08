@@ -133,14 +133,14 @@ defmodule SpeechwaveWeb.UserLive.Settings do
           <.input
             field={@extension_settings_form[:customize_reaction_overlay_size]}
             type="checkbox"
-            label="Customize overlay size"
+            label="Customize reaction overlay size"
           />
           <%!--
             Deliberately not `disabled={...}`: a disabled range input is
             excluded from native form serialization, so the very phx-change
             event that flips "customize" on would submit no
             reaction_overlay_size_percent at all, leaving the field's value nil and
-            the label showing "Overlay size (%)" with no number. Visually
+            the label showing "Reaction overlay size (%)" with no number. Visually
             and interactively disable it instead (CSS + tabindex, plus
             aria-disabled so assistive tech gets the same signal a native
             disabled attribute would have given) so the browser always
@@ -156,9 +156,9 @@ defmodule SpeechwaveWeb.UserLive.Settings do
           <.input
             field={@extension_settings_form[:reaction_overlay_size_percent]}
             type="range"
-            min={@tuning.min_overlay_size_percent}
+            min={@tuning.min_reaction_overlay_size_percent}
             max="100"
-            label={"Overlay size (#{@extension_settings_form[:reaction_overlay_size_percent].value}%)"}
+            label={"Reaction overlay size (#{@extension_settings_form[:reaction_overlay_size_percent].value}%)"}
             class={["range range-primary w-full", !customizing? && "opacity-50 pointer-events-none"]}
             error_class="range-error"
             phx-debounce="100"
@@ -363,7 +363,10 @@ defmodule SpeechwaveWeb.UserLive.Settings do
     email_changeset = Accounts.change_user_email(user, %{}, validate_unique: false)
     marketing_consent = Accounts.get_consent(user, "marketing_email")
     tuning = Speechwave.ExtensionTuning.current()
-    resolved_percent = user.reaction_overlay_size_percent || tuning.default_overlay_size_percent
+
+    resolved_percent =
+      user.reaction_overlay_size_percent || tuning.default_reaction_overlay_size_percent
+
     customizing? = user.reaction_overlay_size_percent != nil
 
     extension_settings_changeset =

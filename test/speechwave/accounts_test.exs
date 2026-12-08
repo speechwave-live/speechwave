@@ -655,7 +655,7 @@ defmodule Speechwave.AccountsTest do
 
     test "rejects reaction_overlay_size_percent below the tuning minimum" do
       user = user_fixture()
-      min = ExtensionTuning.current().min_overlay_size_percent
+      min = ExtensionTuning.current().min_reaction_overlay_size_percent
 
       assert {:error, changeset} =
                Accounts.update_extension_settings(user, %{

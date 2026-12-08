@@ -13,9 +13,9 @@ defmodule Speechwave.ExtensionTuning do
 
   def current do
     %{
-      default_overlay_size_percent: 20,
-      min_overlay_size_percent: 10,
-      overlay_margin_px: 8,
+      default_reaction_overlay_size_percent: 20,
+      min_reaction_overlay_size_percent: 10,
+      reaction_overlay_margin_px: 8,
       emoji_font_size_ratio: 0.14,
       firework_font_size_ratio: 0.12,
       firework_center_x_ratio: 0.5,
