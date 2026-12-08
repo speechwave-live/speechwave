@@ -72,6 +72,11 @@ defmodule SpeechwaveWeb.TalkLive do
     {:noreply, socket}
   end
 
+  # Pages opened before the rename still push the old event name. Remove this
+  # clause once those pages have reloaded after a deploy.
+  def handle_event("audience_id", params, socket),
+    do: handle_event("participant_key", params, socket)
+
   def handle_event("react", _params, %{assigns: %{place: place}} = socket) when place != :held,
     do: {:noreply, socket}
 

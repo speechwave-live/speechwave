@@ -26,6 +26,8 @@ function randomUuid() {
 }
 
 export function participantKey(talkSlug) {
+  // Keeps its pre-rename name on purpose: changing it would orphan stored
+  // ids and count returning visitors twice.
   const key = `speechwave:audience:${talkSlug}`
   try {
     const existing = localStorage.getItem(key)

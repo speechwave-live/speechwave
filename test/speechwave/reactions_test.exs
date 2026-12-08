@@ -21,7 +21,7 @@ defmodule Speechwave.ReactionsTest do
       assert Reactions.count_reactions(session.id) == 1
     end
 
-    test "stores an participant key derived from the client id", %{session: session} do
+    test "stores a participant key derived from the client id", %{session: session} do
       client_id = Ecto.UUID.generate()
       assert :ok = Reactions.record_reaction(session.talk_id, "🔥", 0, client_id)
       assert Reactions.count_reacting_participants(session.id) == 1

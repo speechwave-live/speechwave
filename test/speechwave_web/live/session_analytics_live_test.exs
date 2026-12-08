@@ -82,7 +82,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     assert has_element?(view, "#top-emoji", "❤️")
   end
 
-  test "reacting participants ignores reactions without an participant key", %{
+  test "reacting participants ignores reactions without a participant key", %{
     conn: conn,
     session: session
   } do

@@ -133,7 +133,7 @@ defmodule Speechwave.Reactions do
   end
 
   @doc """
-  Number of Reacting participants in the session (distinct participants who sent at least one reaction), or `nil`
+  Number of reacting participants in the session (distinct participants who reacted), or `nil`
   when no reaction carries a participant key (sessions recorded before participant
   tracking existed).
   """

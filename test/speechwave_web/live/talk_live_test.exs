@@ -456,7 +456,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       assert has_element?(other, "#talk-full")
     end
 
-    test "a visitor who never sends an participant key gets nothing", %{conn: conn, talk: talk} do
+    test "a visitor who never sends a participant key gets nothing", %{conn: conn, talk: talk} do
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
 
       Phoenix.PubSub.subscribe(Speechwave.PubSub, "reactions:#{talk.slug}")
