@@ -594,7 +594,7 @@ defmodule Speechwave.Accounts do
   end
 
   @doc """
-  Deletes the signed token with the given context.
+  Ends a Browser session by deleting its token.
   """
   def end_browser_session(token) do
     Repo.delete_all(from(UserToken, where: [token: ^token, context: "browser_session"]))
