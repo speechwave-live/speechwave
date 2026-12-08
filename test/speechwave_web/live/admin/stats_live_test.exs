@@ -79,7 +79,7 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
 
   test "export source dropdown lists existing sources", %{conn: conn} do
     user = consented_user_fixture(%{source: "pricing_pro"})
-    session_token_fixture(user)
+    browser_session_fixture(user)
 
     conn = sign_in_user(conn, admin_user_fixture())
     {:ok, view, _html} = live(conn, ~p"/admin/stats")

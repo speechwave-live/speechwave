@@ -5,7 +5,7 @@
 
 > 16 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 7 events | 74% test coverage
 > **Token savings:** this file is ~2,600 tokens. Without it, AI exploration would cost ~23,800 tokens. **Saves ~21,200 tokens per conversation.**
-> **Last scanned:** 2026-12-08 21:01 — re-run after significant changes
+> **Last scanned:** 2026-12-08 21:09 — re-run after significant changes
 
 ---
 
@@ -159,8 +159,8 @@
 ## Import Map (who imports what)
 
 - `lib/speechwave/accounts_fixtures.ex` ← `test/speechwave/accounts/suspicious_user_reaper_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/accounts_test.exs`, `test/speechwave/admin/consent_export_test.exs`, `test/speechwave/admin/stats_test.exs` +24 more
-- `lib/speechwave_web/conn_case.ex` ← `test/speechwave_web/components/layouts_test.exs`, `test/speechwave_web/controllers/admin/consent_export_controller_test.exs`, `test/speechwave_web/controllers/error_html_test.exs`, `test/speechwave_web/controllers/error_json_test.exs`, `test/speechwave_web/controllers/page_controller_test.exs` +18 more
-- `lib/speechwave/accounts.ex` ← `lib/speechwave/accounts/suspicious_user_reaper.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave_web/channels/reaction_channel.ex`, `lib/speechwave_web/controllers/dev_login_controller.ex`, `lib/speechwave_web/controllers/user_account_controller.ex` +17 more
+- `lib/speechwave_web/conn_case.ex` ← `test/speechwave_web/components/layouts_test.exs`, `test/speechwave_web/controllers/admin/consent_export_controller_test.exs`, `test/speechwave_web/controllers/browser_session_controller_test.exs`, `test/speechwave_web/controllers/error_html_test.exs`, `test/speechwave_web/controllers/error_json_test.exs` +18 more
+- `lib/speechwave/accounts.ex` ← `lib/speechwave/accounts/suspicious_user_reaper.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave_web/channels/reaction_channel.ex`, `lib/speechwave_web/controllers/browser_session_controller.ex`, `lib/speechwave_web/controllers/dev_login_controller.ex` +17 more
 - `lib/speechwave/talks_fixtures.ex` ← `test/e2e/participant_reconnect_test.exs`, `test/e2e/reaction_flow_test.exs`, `test/e2e/session_analytics_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/admin/consent_export_test.exs` +11 more
 - `lib/speechwave/repo.ex` ← `lib/speechwave/accounts.ex`, `lib/speechwave/admin/consent_export.ex`, `lib/speechwave/admin/stats.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave/reactions.ex` +10 more
 - `lib/speechwave/data_case.ex` ← `test/speechwave/accounts/suspicious_user_reaper_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/accounts_test.exs`, `test/speechwave/admin/consent_export_test.exs`, `test/speechwave/admin/stats_test.exs` +9 more

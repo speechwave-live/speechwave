@@ -193,7 +193,7 @@ defmodule SpeechwaveWeb.E2ECase do
   logging in.
   """
   def sign_in_as(session, user) do
-    token = Accounts.generate_user_session_token(user)
+    token = Accounts.start_browser_session(user)
 
     PhoenixTest.Playwright.add_session_cookie(
       session,

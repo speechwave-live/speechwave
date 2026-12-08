@@ -53,7 +53,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave_web/live/user_live/sign_in.ex`                                            | Sign-in link + OAuth sign-in page                           |
 | `lib/speechwave_web/live/user_live/settings.ex`                                         | User settings: connected identities                        |
 | `lib/speechwave_web/channels/reaction_channel.ex`                                       | Channel: reactions, session start/stop, slide_changed          |
-| `lib/speechwave_web/controllers/user_session_controller.ex`                             | Sign-in link verification, OAuth initiation + callback           |
+| `lib/speechwave_web/controllers/browser_session_controller.ex`                             | Sign-in link verification, OAuth initiation + callback           |
 | `lib/speechwave_web/controllers/dev_login_controller.ex`                                | Dev-only login bypass (never compiled in prod)                 |
 | `lib/speechwave_web/plugs/admin_auth.ex`                                                | HTTP Basic Auth plug for admin routes                          |
 | `assets/js/hooks/emoji_buttons.js`                                                      | Client-side 5s cooldown UI                                     |

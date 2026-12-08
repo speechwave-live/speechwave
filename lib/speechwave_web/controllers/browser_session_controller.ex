@@ -1,4 +1,4 @@
-defmodule SpeechwaveWeb.UserSessionController do
+defmodule SpeechwaveWeb.BrowserSessionController do
   use SpeechwaveWeb, :controller
 
   alias Speechwave.Accounts

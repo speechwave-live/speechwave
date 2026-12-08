@@ -163,15 +163,15 @@ defmodule Speechwave.AccountsTest do
     end
   end
 
-  describe "generate_user_session_token/1" do
+  describe "start_browser_session/1" do
     setup do
       %{user: user_fixture()}
     end
 
     test "generates a token", %{user: user} do
-      token = Accounts.generate_user_session_token(user)
+      token = Accounts.start_browser_session(user)
       assert user_token = Repo.get_by(UserToken, token: token)
-      assert user_token.context == "session"
+      assert user_token.context == "browser_session"
       assert user_token.authenticated_at != nil
 
       # Creating the same token for another user should fail
@@ -179,14 +179,14 @@ defmodule Speechwave.AccountsTest do
         Repo.insert!(%UserToken{
           token: user_token.token,
           user_id: user_fixture().id,
-          context: "session"
+          context: "browser_session"
         })
       end
     end
 
     test "duplicates the authenticated_at of given user in new token", %{user: user} do
       user = %{user | authenticated_at: DateTime.add(DateTime.utc_now(:second), -3600)}
-      token = Accounts.generate_user_session_token(user)
+      token = Accounts.start_browser_session(user)
       assert user_token = Repo.get_by(UserToken, token: token)
       assert user_token.authenticated_at == user.authenticated_at
       assert DateTime.compare(user_token.inserted_at, user.authenticated_at) == :gt
@@ -195,38 +195,38 @@ defmodule Speechwave.AccountsTest do
     test "sets confirmed_at on first login and leaves it unchanged on the next", %{user: user} do
       refute user.confirmed_at
 
-      Accounts.generate_user_session_token(user)
+      Accounts.start_browser_session(user)
       first_login = Repo.get!(User, user.id)
       assert %DateTime{} = first_login.confirmed_at
 
-      Accounts.generate_user_session_token(first_login)
+      Accounts.start_browser_session(first_login)
       second_login = Repo.get!(User, user.id)
       assert second_login.confirmed_at == first_login.confirmed_at
     end
   end
 
-  describe "get_user_by_session_token/1" do
+  describe "get_user_by_browser_session/1" do
     setup do
       user = user_fixture()
-      token = Accounts.generate_user_session_token(user)
+      token = Accounts.start_browser_session(user)
       %{user: user, token: token}
     end
 
     test "returns user by token", %{user: user, token: token} do
-      assert {session_user, token_inserted_at} = Accounts.get_user_by_session_token(token)
+      assert {session_user, token_inserted_at} = Accounts.get_user_by_browser_session(token)
       assert session_user.id == user.id
       assert session_user.authenticated_at != nil
       assert token_inserted_at != nil
     end
 
     test "does not return user for invalid token" do
-      refute Accounts.get_user_by_session_token("oops")
+      refute Accounts.get_user_by_browser_session("oops")
     end
 
     test "does not return user for expired token", %{token: token} do
       dt = ~N[2020-01-01 00:00:00]
       {1, nil} = Repo.update_all(UserToken, set: [inserted_at: dt, authenticated_at: dt])
-      refute Accounts.get_user_by_session_token(token)
+      refute Accounts.get_user_by_browser_session(token)
     end
   end
 
@@ -254,12 +254,12 @@ defmodule Speechwave.AccountsTest do
     end
   end
 
-  describe "delete_user_session_token/1" do
+  describe "end_browser_session/1" do
     test "deletes the token" do
       user = user_fixture()
-      token = Accounts.generate_user_session_token(user)
-      assert Accounts.delete_user_session_token(token) == :ok
-      refute Accounts.get_user_by_session_token(token)
+      token = Accounts.start_browser_session(user)
+      assert Accounts.end_browser_session(token) == :ok
+      refute Accounts.get_user_by_browser_session(token)
     end
   end
 

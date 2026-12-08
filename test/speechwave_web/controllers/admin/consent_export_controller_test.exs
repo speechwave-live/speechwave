@@ -7,7 +7,7 @@ defmodule SpeechwaveWeb.Admin.ConsentExportControllerTest do
   # A user with granted marketing consent who has confirmed their email.
   defp confirmed_consented(source) do
     user = consented_user_fixture(%{source: source})
-    session_token_fixture(user)
+    browser_session_fixture(user)
     user
   end
 

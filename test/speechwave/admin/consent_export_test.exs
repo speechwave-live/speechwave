@@ -10,10 +10,10 @@ defmodule Speechwave.Admin.ConsentExportTest do
   alias Speechwave.Admin.ConsentExport
 
   # A user with granted marketing consent who has also confirmed their email.
-  # `session_token_fixture/1` is what marks the user confirmed.
+  # `browser_session_fixture/1` is what marks the user confirmed.
   defp confirmed_consented(source \\ "sign_in") do
     user = consented_user_fixture(%{source: source})
-    session_token_fixture(user)
+    browser_session_fixture(user)
     user
   end
 
@@ -59,7 +59,7 @@ defmodule Speechwave.Admin.ConsentExportTest do
     end
 
     test "excludes users who never granted consent" do
-      session_token_fixture(user_fixture())
+      browser_session_fixture(user_fixture())
       assert ConsentExport.list(%{}) == []
     end
 

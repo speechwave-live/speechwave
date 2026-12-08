@@ -22,7 +22,7 @@ defmodule SpeechwaveWeb.UserAccountController do
       end
 
     case Accounts.delete_account(user, typed_email) do
-      {:ok, %{session_tokens: tokens}} ->
+      {:ok, %{browser_sessions: tokens}} ->
         UserAuth.disconnect_user(user, tokens)
 
         conn

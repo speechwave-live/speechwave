@@ -14,10 +14,10 @@ defmodule Speechwave.Admin.StatsTest do
       _unconfirmed = user_fixture()
 
       confirmed_via_token = user_fixture()
-      {_token, _user_token} = session_token_fixture(confirmed_via_token)
+      {_token, _user_token} = browser_session_fixture(confirmed_via_token)
 
       confirmed_via_identity = user_fixture()
-      session_token_fixture(confirmed_via_identity)
+      browser_session_fixture(confirmed_via_identity)
       identity_fixture(confirmed_via_identity)
 
       %{total_users: total, confirmed: confirmed, unconfirmed: unconfirmed} =
@@ -32,14 +32,14 @@ defmodule Speechwave.Admin.StatsTest do
       now = DateTime.utc_now() |> DateTime.truncate(:second)
 
       old_confirmed = user_fixture() |> backdate_user(DateTime.add(now, -40, :day))
-      {_token, _user_token} = session_token_fixture(old_confirmed, DateTime.add(now, -40, :day))
+      {_token, _user_token} = browser_session_fixture(old_confirmed, DateTime.add(now, -40, :day))
 
       _recent_signup = user_fixture() |> backdate_user(DateTime.add(now, -5, :day))
 
       recently_confirmed = user_fixture() |> backdate_user(DateTime.add(now, -20, :day))
 
       {_token, _user_token2} =
-        session_token_fixture(recently_confirmed, DateTime.add(now, -2, :day))
+        browser_session_fixture(recently_confirmed, DateTime.add(now, -2, :day))
 
       %{total_users: total, confirmed: confirmed} = Stats.user_categories(now)
 
@@ -88,7 +88,7 @@ defmodule Speechwave.Admin.StatsTest do
       confirmed_recently =
         user_fixture() |> backdate_user(DateTime.add(now, -15, :day))
 
-      session_token_fixture(confirmed_recently, DateTime.add(now, -2, :day))
+      browser_session_fixture(confirmed_recently, DateTime.add(now, -2, :day))
 
       %{onboarding: onboarding, suspicious: suspicious, unconfirmed: unconfirmed} =
         Stats.user_categories(now)

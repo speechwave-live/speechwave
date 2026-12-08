@@ -20,7 +20,7 @@ defmodule Speechwave.AccountsDeleteTest do
   defp populate(user) do
     {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
     identity_fixture(user)
-    session_token_fixture(user)
+    browser_session_fixture(user)
     talk = talk_fixture(user)
     session = session_fixture(talk)
     Repo.insert!(%Reaction{talk_session_id: session.id, emoji: "👍"})
@@ -72,16 +72,18 @@ defmodule Speechwave.AccountsDeleteTest do
       assert Enum.all?(count_for(other.id), fn {_, n} -> n >= 1 end)
     end
 
-    test "returns the session tokens the user had, so the caller can end live sessions" do
+    test "returns the Browser sessions the user had, so the caller can end their live connections" do
       user = user_fixture()
-      session_token_fixture(user)
+      browser_session_fixture(user)
 
       expected =
-        Repo.all(from t in UserToken, where: t.user_id == ^user.id and t.context == "session")
+        Repo.all(
+          from t in UserToken, where: t.user_id == ^user.id and t.context == "browser_session"
+        )
 
       assert expected != []
 
-      assert {:ok, %{session_tokens: tokens}} = Accounts.delete_account(user, user.email)
+      assert {:ok, %{browser_sessions: tokens}} = Accounts.delete_account(user, user.email)
       assert Enum.sort(Enum.map(tokens, & &1.token)) == Enum.sort(Enum.map(expected, & &1.token))
     end
 
@@ -357,8 +359,8 @@ defmodule Speechwave.AccountsDeleteTest do
 
     defp confirmed_user_fixture do
       user = user_fixture()
-      # confirmed_at is only set when a session token is generated.
-      _token = session_token_fixture(user)
+      # confirmed_at is only set when a Browser session starts.
+      _token = browser_session_fixture(user)
       user
     end
 

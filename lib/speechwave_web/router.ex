@@ -92,25 +92,25 @@ defmodule SpeechwaveWeb.Router do
       live "/pricing", PricingLive
     end
 
-    get "/users/sign-in-link/:token", UserSessionController, :sign_in_link
+    get "/users/sign-in-link/:token", BrowserSessionController, :sign_in_link
 
     # Temporary alias so sign-in emails sent before the rename still work.
     # Remove after the next release (links expire after 15 minutes).
-    get "/users/magic_link/:token", UserSessionController, :sign_in_link
-    delete "/users/sign-out", UserSessionController, :delete
+    get "/users/magic_link/:token", BrowserSessionController, :sign_in_link
+    delete "/users/sign-out", BrowserSessionController, :delete
 
     # DEPRECATED: pre-rename paths, kept so old bookmarks and already-open pages
     # keep working. Remove after a few releases once traffic to them has dried up.
-    get "/users/log-in", UserSessionController, :legacy_sign_in_redirect
-    delete "/users/log-out", UserSessionController, :delete
+    get "/users/log-in", BrowserSessionController, :legacy_sign_in_redirect
+    delete "/users/log-out", BrowserSessionController, :delete
   end
 
   # OAuth routes — accessible authenticated or not (sign in + connect flows)
   scope "/auth", SpeechwaveWeb do
     pipe_through :browser
 
-    get "/:provider", UserSessionController, :oauth_authorize
-    get "/:provider/callback", UserSessionController, :oauth_callback
+    get "/:provider", BrowserSessionController, :oauth_authorize
+    get "/:provider/callback", BrowserSessionController, :oauth_callback
   end
 
   if Application.compile_env(:speechwave, :dev_routes) do

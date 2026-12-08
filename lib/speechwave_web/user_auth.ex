@@ -15,7 +15,7 @@ defmodule SpeechwaveWeb.UserAuth do
   alias Speechwave.Accounts.Scope
 
   # Make the remember me cookie valid for 14 days. This should match
-  # the session validity setting in UserToken.
+  # the Browser session validity setting in UserToken.
   @max_cookie_age_in_days 14
   @remember_me_cookie "_speechwave_web_user_remember_me"
   @remember_me_options [
@@ -24,14 +24,14 @@ defmodule SpeechwaveWeb.UserAuth do
     same_site: "Lax"
   ]
 
-  # How old the session token should be before a new one is issued. When a request is made
-  # with a session token older than this value, then a new session token will be created
+  # How old a Browser session's token should be before a new one is issued. When a request is made
+  # with a token older than this value, a new Browser session token will be created
   # and the session and remember-me cookies (if set) will be updated with the new token.
   # Lowering this value will result in more tokens being created by active users. Increasing
-  # it will result in less time before a session token expires for a user to get issued a new
+  # it will result in less time before a Browser session expires for a user to get issued a new
   # token. This can be set to a value greater than `@max_cookie_age_in_days` to disable
   # the reissuing of tokens completely.
-  @session_reissue_age_in_days 7
+  @browser_session_reissue_age_in_days 7
 
   @doc """
   Logs the user in.
@@ -54,7 +54,7 @@ defmodule SpeechwaveWeb.UserAuth do
   """
   def sign_out_user(conn) do
     user_token = get_session(conn, :user_token)
-    user_token && Accounts.delete_user_session_token(user_token)
+    user_token && Accounts.end_browser_session(user_token)
 
     if live_socket_id = get_session(conn, :live_socket_id) do
       SpeechwaveWeb.Endpoint.broadcast(live_socket_id, "disconnect", %{})
@@ -69,14 +69,14 @@ defmodule SpeechwaveWeb.UserAuth do
   @doc """
   Authenticates the user by looking into the session and remember me token.
 
-  Will reissue the session token if it is older than the configured age.
+  Will reissue the Browser session token if it is older than the configured age.
   """
   def fetch_current_scope_for_user(conn, _opts) do
     with {token, conn} <- ensure_user_token(conn),
-         {user, token_inserted_at} <- Accounts.get_user_by_session_token(token) do
+         {user, token_inserted_at} <- Accounts.get_user_by_browser_session(token) do
       conn
       |> assign(:current_scope, Scope.for_user(user))
-      |> maybe_reissue_user_session_token(user, token_inserted_at)
+      |> maybe_reissue_browser_session(user, token_inserted_at)
     else
       nil -> assign(conn, :current_scope, Scope.for_user(nil))
     end
@@ -96,18 +96,18 @@ defmodule SpeechwaveWeb.UserAuth do
     end
   end
 
-  # Reissue the session token if it is older than the configured reissue age.
-  defp maybe_reissue_user_session_token(conn, user, token_inserted_at) do
+  # Reissue the Browser session token if it is older than the configured reissue age.
+  defp maybe_reissue_browser_session(conn, user, token_inserted_at) do
     token_age = DateTime.diff(DateTime.utc_now(:second), token_inserted_at, :day)
 
-    if token_age >= @session_reissue_age_in_days do
+    if token_age >= @browser_session_reissue_age_in_days do
       create_or_extend_session(conn, user, %{})
     else
       conn
     end
   end
 
-  # This function is the one responsible for creating session tokens
+  # This function is the one responsible for creating Browser session tokens
   # and storing them safely in the session and cookies. It may be called
   # either when logging in, during sudo mode, or to renew a session which
   # will soon expire.
@@ -116,7 +116,7 @@ defmodule SpeechwaveWeb.UserAuth do
   # function will clear the session to avoid fixation attacks. See the
   # renew_session function to customize this behaviour.
   defp create_or_extend_session(conn, user, params) do
-    token = Accounts.generate_user_session_token(user)
+    token = Accounts.start_browser_session(user)
     remember_me = get_session(conn, :user_remember_me)
 
     conn
@@ -172,7 +172,7 @@ defmodule SpeechwaveWeb.UserAuth do
   defp put_token_in_session(conn, token) do
     conn
     |> put_session(:user_token, token)
-    |> put_session(:live_socket_id, user_session_topic(token))
+    |> put_session(:live_socket_id, browser_session_topic(token))
   end
 
   @doc """
@@ -188,23 +188,23 @@ defmodule SpeechwaveWeb.UserAuth do
 
   @doc """
   Ends everything live for a deleted user: extension connections and the
-  LiveView sockets of the given session tokens.
+  LiveView sockets of the given Browser sessions.
   """
-  def disconnect_user(user, session_tokens) do
+  def disconnect_user(user, browser_sessions) do
     disconnect_extension(user)
-    disconnect_sessions(session_tokens)
+    disconnect_browser_sessions(browser_sessions)
   end
 
   @doc """
   Disconnects existing sockets for the given tokens.
   """
-  def disconnect_sessions(tokens) do
+  def disconnect_browser_sessions(tokens) do
     Enum.each(tokens, fn %{token: token} ->
-      SpeechwaveWeb.Endpoint.broadcast(user_session_topic(token), "disconnect", %{})
+      SpeechwaveWeb.Endpoint.broadcast(browser_session_topic(token), "disconnect", %{})
     end)
   end
 
-  defp user_session_topic(token), do: "users_sessions:#{Base.url_encode64(token)}"
+  defp browser_session_topic(token), do: "browser_sessions:#{Base.url_encode64(token)}"
 
   @doc """
   Handles mounting and authenticating the current_scope in LiveViews.
@@ -315,7 +315,7 @@ defmodule SpeechwaveWeb.UserAuth do
       Phoenix.Component.assign_new(socket, :current_scope, fn ->
         {user, _} =
           if user_token = session["user_token"] do
-            Accounts.get_user_by_session_token(user_token)
+            Accounts.get_user_by_browser_session(user_token)
           end || {nil, nil}
 
         Scope.for_user(user)

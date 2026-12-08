@@ -10,7 +10,7 @@ defmodule Speechwave.Accounts.UserToken do
   # since someone with access to the email may take over the account.
   @sign_in_link_validity_in_minutes 15
   @change_email_validity_in_days 7
-  @session_validity_in_days 14
+  @browser_session_validity_in_days 14
 
   schema "users_tokens" do
     field :token, :binary
@@ -23,28 +23,22 @@ defmodule Speechwave.Accounts.UserToken do
   end
 
   @doc """
-  Generates a token that will be stored in a signed place,
-  such as session or cookie. As they are signed, those
-  tokens do not need to be hashed.
+  Starts a Browser session: builds the token that identifies a signed-in
+  browser. It is kept in a signed place, such as the Phoenix session cookie,
+  so it does not need to be hashed.
 
-  The reason why we store session tokens in the database, even
-  though Phoenix already provides a session cookie, is because
-  Phoenix's default session cookies are not persisted, they are
-  simply signed and potentially encrypted. This means they are
-  valid indefinitely, unless you change the signing/encryption
-  salt.
-
-  Therefore, storing them allows individual user
-  sessions to be expired. The token system can also be extended
-  to store additional data, such as the device used for logging in.
-  You could then use this information to display all valid sessions
-  and devices in the UI and allow users to explicitly expire any
-  session they deem invalid.
+  We also store it in the database because Phoenix's default session cookies
+  are only signed and potentially encrypted, so they stay valid indefinitely
+  unless you change the signing salt. Storing the token lets an individual
+  Browser session be ended, and could later record the device used to sign
+  in so a User can end any Browser session they do not recognise.
   """
-  def build_session_token(user) do
+  def build_browser_session(user) do
     token = :crypto.strong_rand_bytes(@rand_size)
     dt = user.authenticated_at || DateTime.utc_now(:second)
-    {token, %UserToken{token: token, context: "session", user_id: user.id, authenticated_at: dt}}
+
+    {token,
+     %UserToken{token: token, context: "browser_session", user_id: user.id, authenticated_at: dt}}
   end
 
   @doc """
@@ -53,13 +47,13 @@ defmodule Speechwave.Accounts.UserToken do
   The query returns the user found by the token, if any, along with the token's creation time.
 
   The token is valid if it matches the value in the database and it has
-  not expired (after @session_validity_in_days).
+  not expired (after @browser_session_validity_in_days).
   """
-  def verify_session_token_query(token) do
+  def verify_browser_session_query(token) do
     query =
-      from token in by_token_and_context_query(token, "session"),
+      from token in by_token_and_context_query(token, "browser_session"),
         join: user in assoc(token, :user),
-        where: token.inserted_at > ago(@session_validity_in_days, "day"),
+        where: token.inserted_at > ago(@browser_session_validity_in_days, "day"),
         select: {%{user | authenticated_at: token.authenticated_at}, token.inserted_at}
 
     {:ok, query}

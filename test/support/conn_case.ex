@@ -64,7 +64,7 @@ defmodule SpeechwaveWeb.ConnCase do
   It returns an updated `conn`.
   """
   def sign_in_user(conn, user, opts \\ []) do
-    token = Speechwave.Accounts.generate_user_session_token(user)
+    token = Speechwave.Accounts.start_browser_session(user)
 
     maybe_set_token_authenticated_at(token, opts[:token_authenticated_at])
 

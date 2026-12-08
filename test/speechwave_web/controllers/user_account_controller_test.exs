@@ -48,9 +48,9 @@ defmodule SpeechwaveWeb.UserAccountControllerTest do
       assert_receive %Phoenix.Socket.Broadcast{event: "disconnect"}
     end
 
-    test "ends live sessions for every session token of the user", %{conn: conn, user: user} do
-      {token, _} = session_token_fixture(user)
-      SpeechwaveWeb.Endpoint.subscribe("users_sessions:#{Base.url_encode64(token)}")
+    test "ends live connections for every Browser session of the user", %{conn: conn, user: user} do
+      {token, _} = browser_session_fixture(user)
+      SpeechwaveWeb.Endpoint.subscribe("browser_sessions:#{Base.url_encode64(token)}")
 
       delete_account(conn, user.email)
 

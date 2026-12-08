@@ -113,8 +113,8 @@ defmodule Speechwave.AccountsFixtures do
     )
   end
 
-  def session_token_fixture(user, inserted_at \\ nil) do
-    {token, user_token} = Accounts.UserToken.build_session_token(user)
+  def browser_session_fixture(user, inserted_at \\ nil) do
+    {token, user_token} = Accounts.UserToken.build_browser_session(user)
     user_token = Speechwave.Repo.insert!(user_token)
     confirmed_at = inserted_at || DateTime.utc_now() |> DateTime.truncate(:second)
 

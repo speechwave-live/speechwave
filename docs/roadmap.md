@@ -111,7 +111,7 @@ against a local test server, so they don't need this.)
 One new cost worth tracking: unlike dev runs (throwaway local DB), a
 production run leaves behind a real `manual-test-<timestamp>@example.com`
 user — and because it completes login, it gets a `users_tokens` row with
-`context: "session"`, so it won't qualify as a "junk user" under the cleanup
+`context: "browser_session"`, so it won't qualify as a "junk user" under the cleanup
 rule above. Production runs should delete this user (not just the talk) as
 part of cleanup, or it becomes its own clutter source.
 

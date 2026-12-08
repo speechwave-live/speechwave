@@ -34,7 +34,7 @@ defmodule Speechwave.Release do
         """
         SELECT COUNT(*) FROM users u
         WHERE u.confirmed_at IS NULL
-          AND (EXISTS (SELECT 1 FROM users_tokens t WHERE t.user_id = u.id AND t.context = 'session')
+          AND (EXISTS (SELECT 1 FROM users_tokens t WHERE t.user_id = u.id AND t.context = 'browser_session')
             OR EXISTS (SELECT 1 FROM user_identities i WHERE i.user_id = u.id))
         """,
         []
@@ -47,7 +47,7 @@ defmodule Speechwave.Release do
     count = unconfirmed_with_evidence_count(repo)
 
     if count != 0 do
-      raise "confirmed_at backfill left #{count} users unconfirmed despite having a session token or identity"
+      raise "confirmed_at backfill left #{count} users unconfirmed despite having a browser session or identity"
     end
   end
 

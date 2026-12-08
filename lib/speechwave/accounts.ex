@@ -190,9 +190,9 @@ defmodule Speechwave.Accounts do
 
   Deleting a user that is already gone is not an error.
 
-  Returns `{:ok, %{user: user, session_tokens: tokens}}` or
+  Returns `{:ok, %{user: user, browser_sessions: tokens}}` or
   `{:error, :admin | :confirmation_mismatch | :log_failed}`. The tokens are the
-  sign-in session tokens the user had, captured before the delete removed them,
+  Browser sessions the user had, captured before the delete removed them,
   so the caller can end their live connections (see
   `SpeechwaveWeb.UserAuth.disconnect_user/2`).
   """
@@ -212,10 +212,12 @@ defmodule Speechwave.Accounts do
           DeletionLog.scrub_logging_errors()
 
           tokens =
-            Repo.all(from t in UserToken, where: t.user_id == ^user.id and t.context == "session")
+            Repo.all(
+              from t in UserToken, where: t.user_id == ^user.id and t.context == "browser_session"
+            )
 
           Repo.delete_all(from u in User, where: u.id == ^user.id)
-          {:ok, %{user: user, session_tokens: tokens}}
+          {:ok, %{user: user, browser_sessions: tokens}}
 
         {:error, reason} ->
           Logger.error("[Accounts] Could not write deletion log: #{inspect(reason)}")
@@ -223,7 +225,7 @@ defmodule Speechwave.Accounts do
       end
     else
       # Already deleted (second tab, double submit): nothing to do or log.
-      {:ok, %{user: user, session_tokens: []}}
+      {:ok, %{user: user, browser_sessions: []}}
     end
   end
 
@@ -515,13 +517,13 @@ defmodule Speechwave.Accounts do
     {:ok, Repo.get!(User, id)}
   end
 
-  ## Session
+  ## Browser sessions
 
   @doc """
-  Generates a session token.
+  Starts a Browser session for the user and returns its token.
   """
-  def generate_user_session_token(user) do
-    {token, user_token} = UserToken.build_session_token(user)
+  def start_browser_session(user) do
+    {token, user_token} = UserToken.build_browser_session(user)
     Repo.insert!(user_token)
 
     if is_nil(user.confirmed_at) do
@@ -539,8 +541,8 @@ defmodule Speechwave.Accounts do
 
   If the token is valid `{user, token_inserted_at}` is returned, otherwise `nil` is returned.
   """
-  def get_user_by_session_token(token) do
-    {:ok, query} = UserToken.verify_session_token_query(token)
+  def get_user_by_browser_session(token) do
+    {:ok, query} = UserToken.verify_browser_session_query(token)
     Repo.one(query)
   end
 
@@ -594,8 +596,8 @@ defmodule Speechwave.Accounts do
   @doc """
   Deletes the signed token with the given context.
   """
-  def delete_user_session_token(token) do
-    Repo.delete_all(from(UserToken, where: [token: ^token, context: "session"]))
+  def end_browser_session(token) do
+    Repo.delete_all(from(UserToken, where: [token: ^token, context: "browser_session"]))
     :ok
   end
 

@@ -1,4 +1,4 @@
-defmodule SpeechwaveWeb.UserSessionControllerTest do
+defmodule SpeechwaveWeb.BrowserSessionControllerTest do
   use SpeechwaveWeb.ConnCase, async: true
 
   import Speechwave.AccountsFixtures

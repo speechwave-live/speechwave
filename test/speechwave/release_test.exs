@@ -6,9 +6,9 @@ defmodule Speechwave.ReleaseTest do
   alias Speechwave.Release
 
   describe "unconfirmed_with_evidence_count/1" do
-    test "counts a user with a session token but no confirmed_at" do
+    test "counts a user with a Browser session but no confirmed_at" do
       user = user_fixture()
-      session_token_fixture(user)
+      browser_session_fixture(user)
 
       Repo.update_all(
         from(u in User, where: u.id == ^user.id),
@@ -20,7 +20,7 @@ defmodule Speechwave.ReleaseTest do
 
     test "excludes a properly confirmed user" do
       user = user_fixture()
-      session_token_fixture(user)
+      browser_session_fixture(user)
 
       assert Release.unconfirmed_with_evidence_count(Repo) == 0
     end

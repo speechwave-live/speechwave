@@ -11,7 +11,7 @@ records every account deletion and the reason. Self-service deletions are
 recorded as `self`, and rows written before the column existed read as `self`.
 
 **Why:**
-- Unconfirmed accounts never had a login session, so they hold no talks,
+- Unconfirmed accounts never had a Browser session, so they hold no talks,
   sessions or reactions. There is nothing to lose, so there is no warning
   email, undo or dry-run mode. Someone with a real address can sign up again.
 - 15 days, not 3. The stats page calls an account suspicious after 3 days, but
