@@ -91,7 +91,7 @@ Version 0.3.0 was tagged but never deployed, so its changes below go live with t
 
 ### Added
 
-- You can now delete your own account from Settings (Danger zone). After you type your email to confirm, your account and everything in it (talks, sessions, reactions, consents and linked sign-ins) is removed immediately and you are signed out. Admin accounts can't be deleted from Settings.
+- You can now delete your own account from Settings (Danger zone). After you type your email to confirm, your account and everything in it (talks, sessions, reactions, consents and identities) is removed immediately and you are signed out. Admin accounts can't be deleted from Settings.
 - Admins can download a CSV of marketing email consents from the stats page, for the last month or any time range.
 
 ### Changed

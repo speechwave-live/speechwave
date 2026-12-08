@@ -15,7 +15,7 @@ If you give these files to an AI assistant, give it all three.
 ## What the data file contains
 
 - `account`: your email address, plan, settings and key dates. `is_admin` is true only for Speechwave administrator accounts.
-- `identities`: your sign-ins with Google, Microsoft or GitHub, with the identifier each provider uses for you.
+- `identities`: your Identities, one for each of Google, Microsoft or GitHub you signed in with, with the identifier each provider uses for you.
 - `consents`: your consent records, for example marketing email, with when you gave or withdrew consent and where you gave it.
 - `talks`: your talks. Each talk has its `sessions`, and each session has a summary of the `reactions` it received: the total, how many different audience members reacted, and counts by emoji and by slide.
 
