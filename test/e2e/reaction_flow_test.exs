@@ -49,7 +49,7 @@ defmodule SpeechwaveWeb.E2E.ReactionFlowTest do
 
     # Both reactions were stored on the active session, as General reactions (stored as slide 0).
     device_a
-    |> log_in_as(owner)
+    |> sign_in_as(owner)
     |> visit("/sessions/#{session.id}")
     |> assert_has("#total-reactions", text: "2", exact: true)
     |> assert_has("#slide-row-0", text: "General")

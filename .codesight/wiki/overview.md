@@ -12,9 +12,9 @@
 
 ## Subsystems
 
-- **[Auth](./auth.md)** — 2 routes — touches: auth
+- **[Auth](./auth.md)** — 3 routes — touches: auth
 - **[Audience_load](./audience_load.md)** — 3 routes
-- **[Router.ex](./router.ex.md)** — 10 routes — touches: auth
+- **[Router.ex](./router.ex.md)** — 9 routes — touches: auth
 - **[Infra](./infra.md)** — 2 routes — touches: auth
 
 **Database:** ecto, 7 models — see [database.md](./database.md)

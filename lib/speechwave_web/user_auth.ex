@@ -39,7 +39,7 @@ defmodule SpeechwaveWeb.UserAuth do
   Redirects to the session's `:user_return_to` path
   or falls back to the `signed_in_path/1`.
   """
-  def log_in_user(conn, user, params \\ %{}) do
+  def sign_in_user(conn, user, params \\ %{}) do
     user_return_to = get_session(conn, :user_return_to)
 
     conn
@@ -52,7 +52,7 @@ defmodule SpeechwaveWeb.UserAuth do
 
   It clears all session data for safety. See renew_session.
   """
-  def log_out_user(conn) do
+  def sign_out_user(conn) do
     user_token = get_session(conn, :user_token)
     user_token && Accounts.delete_user_session_token(user_token)
 
@@ -125,7 +125,7 @@ defmodule SpeechwaveWeb.UserAuth do
     |> maybe_write_remember_me_cookie(token, params, remember_me)
   end
 
-  # Do not renew session if the user is already logged in
+  # Do not renew session if the user is already signed in
   # to prevent CSRF errors or data being lost in tabs that are still open
   defp renew_session(conn, user) when conn.assigns.current_scope.user.id == user.id do
     conn
@@ -133,7 +133,7 @@ defmodule SpeechwaveWeb.UserAuth do
 
   # This function renews the session ID and erases the whole
   # session to avoid fixation attacks. If there is any data
-  # in the session you may want to preserve after log in/log out,
+  # in the session you may want to preserve after sign in/sign out,
   # you must explicitly fetch the session data before clearing
   # and then immediately set it after clearing, for example:
   #
@@ -218,7 +218,7 @@ defmodule SpeechwaveWeb.UserAuth do
     * `:require_authenticated` - Authenticates the user from the session,
       and assigns the current_scope to socket assigns based
       on user_token.
-      Redirects to login page if there's no logged user.
+      Redirects to the sign-in page if there is no signed-in user.
 
     * `:require_admin` - Authenticates the user from the session, and
       redirects to `/` if the user is not an admin. Assumes
@@ -256,8 +256,8 @@ defmodule SpeechwaveWeb.UserAuth do
     else
       socket =
         socket
-        |> Phoenix.LiveView.put_flash(:error, "You must log in to access this page.")
-        |> Phoenix.LiveView.redirect(to: ~p"/users/log-in")
+        |> Phoenix.LiveView.put_flash(:error, "You must sign in to access this page.")
+        |> Phoenix.LiveView.redirect(to: ~p"/users/sign-in")
 
       {:halt, socket}
     end
@@ -272,7 +272,7 @@ defmodule SpeechwaveWeb.UserAuth do
       socket =
         socket
         |> Phoenix.LiveView.put_flash(:error, "You must re-authenticate to access this page.")
-        |> Phoenix.LiveView.redirect(to: ~p"/users/log-in")
+        |> Phoenix.LiveView.redirect(to: ~p"/users/sign-in")
 
       {:halt, socket}
     end
@@ -350,8 +350,8 @@ defmodule SpeechwaveWeb.UserAuth do
 
   defp handle_welcome_event(_event, _params, socket), do: {:cont, socket}
 
-  @doc "Returns the path to redirect to after log in."
-  # the user was already logged in, redirect to settings
+  @doc "Returns the path to redirect to after sign in."
+  # the user was already signed in, redirect to settings
   def signed_in_path(%Plug.Conn{assigns: %{current_scope: %Scope{user: %Accounts.User{}}}}) do
     ~p"/users/settings"
   end
@@ -366,9 +366,9 @@ defmodule SpeechwaveWeb.UserAuth do
       conn
     else
       conn
-      |> put_flash(:error, "You must log in to access this page.")
+      |> put_flash(:error, "You must sign in to access this page.")
       |> maybe_store_return_to()
-      |> redirect(to: ~p"/users/log-in")
+      |> redirect(to: ~p"/users/sign-in")
       |> halt()
     end
   end

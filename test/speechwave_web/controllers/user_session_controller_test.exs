@@ -31,7 +31,7 @@ defmodule SpeechwaveWeb.UserSessionControllerTest do
     test "redirects to login on invalid token", %{conn: conn} do
       conn = get(conn, ~p"/users/sign-in-link/invalid-token")
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == ~p"/users/sign-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "invalid or has expired"
     end
 
@@ -41,14 +41,14 @@ defmodule SpeechwaveWeb.UserSessionControllerTest do
       get(conn, ~p"/users/sign-in-link/#{token}")
       conn2 = get(build_conn(), ~p"/users/sign-in-link/#{token}")
 
-      assert redirected_to(conn2) == ~p"/users/log-in"
+      assert redirected_to(conn2) == ~p"/users/sign-in"
       assert Phoenix.Flash.get(conn2.assigns.flash, :error) =~ "invalid or has expired"
     end
 
     test "malformed (non-base64) token redirects to login", %{conn: conn} do
       conn = get(conn, ~p"/users/sign-in-link/not!!valid!!base64")
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == ~p"/users/sign-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "invalid or has expired"
     end
   end
@@ -57,7 +57,7 @@ defmodule SpeechwaveWeb.UserSessionControllerTest do
     test "unknown provider redirects to login with error", %{conn: conn} do
       conn = get(conn, "/auth/notaprovider")
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == ~p"/users/sign-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "not configured"
     end
   end
@@ -80,7 +80,7 @@ defmodule SpeechwaveWeb.UserSessionControllerTest do
       consent = Accounts.get_consent(user, "marketing_email")
       assert consent
       assert consent.granted
-      assert consent.source == "login"
+      assert consent.source == "sign_in"
       assert DateTime.compare(consent.granted_at, before) in [:gt, :eq]
     end
 
@@ -130,16 +130,16 @@ defmodule SpeechwaveWeb.UserSessionControllerTest do
     end
   end
 
-  describe "DELETE /users/log-out" do
+  describe "DELETE /users/sign-out" do
     test "logs the user out", %{conn: conn, user: user} do
-      conn = conn |> log_in_user(user) |> delete(~p"/users/log-out")
+      conn = conn |> sign_in_user(user) |> delete(~p"/users/sign-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :user_token)
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
     end
 
     test "succeeds even if the user is not logged in", %{conn: conn} do
-      conn = delete(conn, ~p"/users/log-out")
+      conn = delete(conn, ~p"/users/sign-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :user_token)
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"

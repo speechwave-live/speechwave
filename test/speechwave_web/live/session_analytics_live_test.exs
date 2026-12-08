@@ -8,7 +8,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
 
   setup %{conn: conn} do
     user = user_fixture()
-    {:ok, conn: log_in_user(conn, user), user: user}
+    {:ok, conn: sign_in_user(conn, user), user: user}
   end
 
   setup %{user: user} do

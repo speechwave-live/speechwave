@@ -80,7 +80,7 @@ defmodule SpeechwaveWeb.PricingLiveTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/pricing")
 
       view |> element("#notify-pro-btn") |> render_click()
@@ -101,7 +101,7 @@ defmodule SpeechwaveWeb.PricingLiveTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/pricing")
 
       view |> element("#notify-pro-btn") |> render_click()

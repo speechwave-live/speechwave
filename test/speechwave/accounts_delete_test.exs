@@ -18,7 +18,7 @@ defmodule Speechwave.AccountsDeleteTest do
   end
 
   defp populate(user) do
-    {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "login")
+    {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
     identity_fixture(user)
     session_token_fixture(user)
     talk = talk_fixture(user)

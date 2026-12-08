@@ -62,7 +62,7 @@ defmodule Speechwave.Release do
   defp ensure_admin(admin_email) do
     case Speechwave.Accounts.get_user_by_email(admin_email) do
       nil ->
-        {:ok, user} = Speechwave.Accounts.register_user(%{email: admin_email})
+        {:ok, user} = Speechwave.Accounts.create_user(%{email: admin_email})
         Speechwave.Repo.update!(Ecto.Changeset.change(user, is_admin: true))
         IO.puts("Admin user created: #{admin_email}")
 

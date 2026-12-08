@@ -15,7 +15,7 @@ defmodule SpeechwaveWeb.E2E.WelcomeBannerTest do
     assert is_nil(user.welcomed_at)
 
     conn
-    |> log_in_as(user)
+    |> sign_in_as(user)
     |> visit("/users/settings")
     |> assert_has("#welcome-banner")
     |> assert_has("#welcome-banner-link[target=_blank][href*='getting-started.html']")
@@ -35,7 +35,7 @@ defmodule SpeechwaveWeb.E2E.WelcomeBannerTest do
     {:ok, _} = Accounts.mark_welcomed(user)
 
     conn
-    |> log_in_as(user)
+    |> sign_in_as(user)
     |> visit("/users/settings")
     |> assert_has("#email_form")
     |> refute_has("#welcome-banner")
@@ -46,7 +46,7 @@ defmodule SpeechwaveWeb.E2E.WelcomeBannerTest do
 
     test "banner and dismiss button stay inside the viewport", %{conn: conn} do
       conn
-      |> log_in_as(user_fixture())
+      |> sign_in_as(user_fixture())
       |> visit("/users/settings")
       |> assert_has("#welcome-banner")
       |> evaluate(

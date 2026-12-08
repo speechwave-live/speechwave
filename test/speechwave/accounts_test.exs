@@ -33,38 +33,38 @@ defmodule Speechwave.AccountsTest do
     end
   end
 
-  describe "register_user/1" do
+  describe "create_user/1" do
     test "requires email to be set" do
-      {:error, changeset} = Accounts.register_user(%{})
+      {:error, changeset} = Accounts.create_user(%{})
 
       assert %{email: ["can't be blank"]} = errors_on(changeset)
     end
 
     test "validates email when given" do
-      {:error, changeset} = Accounts.register_user(%{email: "not valid"})
+      {:error, changeset} = Accounts.create_user(%{email: "not valid"})
 
       assert %{email: ["must have the @ sign and no spaces"]} = errors_on(changeset)
     end
 
     test "validates maximum values for email for security" do
       too_long = String.duplicate("db", 100)
-      {:error, changeset} = Accounts.register_user(%{email: too_long})
+      {:error, changeset} = Accounts.create_user(%{email: too_long})
       assert "should be at most 160 character(s)" in errors_on(changeset).email
     end
 
     test "validates email uniqueness" do
       %{email: email} = user_fixture()
-      {:error, changeset} = Accounts.register_user(%{email: email})
+      {:error, changeset} = Accounts.create_user(%{email: email})
       assert "has already been taken" in errors_on(changeset).email
 
       # Now try with the uppercased email too, to check that email case is ignored.
-      {:error, changeset} = Accounts.register_user(%{email: String.upcase(email)})
+      {:error, changeset} = Accounts.create_user(%{email: String.upcase(email)})
       assert "has already been taken" in errors_on(changeset).email
     end
 
     test "registers users with email only" do
       email = unique_user_email()
-      {:ok, user} = Accounts.register_user(valid_user_attributes(email: email))
+      {:ok, user} = Accounts.create_user(valid_user_attributes(email: email))
       assert user.email == email
       assert is_binary(user.api_key)
     end
@@ -230,27 +230,27 @@ defmodule Speechwave.AccountsTest do
     end
   end
 
-  describe "login_user_by_sign_in_link/1" do
+  describe "redeem_sign_in_link/1" do
     test "logs in user with valid token" do
       user = user_fixture()
       {encoded_token, _} = generate_user_sign_in_link_token(user)
-      assert {:ok, {logged_in_user, []}} = Accounts.login_user_by_sign_in_link(encoded_token)
+      assert {:ok, {logged_in_user, []}} = Accounts.redeem_sign_in_link(encoded_token)
       assert logged_in_user.id == user.id
     end
 
     test "token is single use" do
       user = user_fixture()
       {encoded_token, _} = generate_user_sign_in_link_token(user)
-      assert {:ok, _} = Accounts.login_user_by_sign_in_link(encoded_token)
-      assert {:error, :not_found} = Accounts.login_user_by_sign_in_link(encoded_token)
+      assert {:ok, _} = Accounts.redeem_sign_in_link(encoded_token)
+      assert {:error, :not_found} = Accounts.redeem_sign_in_link(encoded_token)
     end
 
     test "returns error for invalid token" do
-      assert {:error, :not_found} = Accounts.login_user_by_sign_in_link("invalid")
+      assert {:error, :not_found} = Accounts.redeem_sign_in_link("invalid")
     end
 
     test "returns error for malformed base64 token" do
-      assert {:error, :not_found} = Accounts.login_user_by_sign_in_link("not!!valid!!base64")
+      assert {:error, :not_found} = Accounts.redeem_sign_in_link("not!!valid!!base64")
     end
   end
 
@@ -263,7 +263,7 @@ defmodule Speechwave.AccountsTest do
     end
   end
 
-  describe "deliver_login_instructions/2" do
+  describe "deliver_sign_in_instructions/2" do
     setup do
       %{user: user_fixture()}
     end
@@ -271,14 +271,14 @@ defmodule Speechwave.AccountsTest do
     test "sends token through notification", %{user: user} do
       token =
         extract_user_token(fn url ->
-          Accounts.deliver_login_instructions(user, url)
+          Accounts.deliver_sign_in_instructions(user, url)
         end)
 
       {:ok, token} = Base.url_decode64(token, padding: false)
       assert user_token = Repo.get_by(UserToken, token: :crypto.hash(:sha256, token))
       assert user_token.user_id == user.id
       assert user_token.sent_to == user.email
-      assert user_token.context == "login"
+      assert user_token.context == "sign_in"
     end
   end
 
@@ -471,7 +471,7 @@ defmodule Speechwave.AccountsTest do
           consent_type: "marketing_email",
           granted: true,
           granted_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          source: "login"
+          source: "sign_in"
         })
 
       assert changeset.valid?
@@ -482,7 +482,7 @@ defmodule Speechwave.AccountsTest do
         UserConsent.changeset(%UserConsent{}, %{
           consent_type: "marketing_email",
           granted: true,
-          source: "login"
+          source: "sign_in"
         })
 
       refute changeset.valid?
@@ -494,7 +494,7 @@ defmodule Speechwave.AccountsTest do
         UserConsent.changeset(%UserConsent{}, %{
           consent_type: "marketing_email",
           granted: false,
-          source: "login"
+          source: "sign_in"
         })
 
       assert changeset.valid?
@@ -506,11 +506,11 @@ defmodule Speechwave.AccountsTest do
       user = user_fixture()
       before = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      {:ok, consent} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, consent} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
 
       assert consent.granted
       assert consent.consent_type == "marketing_email"
-      assert consent.source == "login"
+      assert consent.source == "sign_in"
       assert DateTime.compare(consent.granted_at, before) in [:gt, :eq]
       assert is_nil(consent.revoked_at)
     end
@@ -520,14 +520,14 @@ defmodule Speechwave.AccountsTest do
 
       {:ok, consent} = Accounts.grant_consent(user, "marketing_email")
 
-      assert consent.source == "login"
+      assert consent.source == "sign_in"
     end
 
     test "is a no-op when already consented with the same source" do
       user = user_fixture()
-      {:ok, original} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, original} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
 
-      {:ok, same} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, same} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
 
       assert same.id == original.id
       assert same.granted_at == original.granted_at
@@ -535,7 +535,7 @@ defmodule Speechwave.AccountsTest do
 
     test "updates source when already consented with a different source" do
       user = user_fixture()
-      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
 
       {:ok, updated} = Accounts.grant_consent(user, "marketing_email", source: "pricing_pro")
 
@@ -545,10 +545,10 @@ defmodule Speechwave.AccountsTest do
 
     test "re-grants after revocation with granted set and revoked_at cleared" do
       user = user_fixture()
-      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
       {:ok, _} = Accounts.revoke_consent(user, "marketing_email")
 
-      {:ok, reconsented} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, reconsented} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
 
       assert reconsented.granted
       assert not is_nil(reconsented.granted_at)
@@ -559,7 +559,7 @@ defmodule Speechwave.AccountsTest do
   describe "revoke_consent/2" do
     test "sets granted: false, records revoked_at, preserves granted_at" do
       user = user_fixture()
-      {:ok, consented} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, consented} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
       original_granted_at = consented.granted_at
       before_revoke = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -578,7 +578,7 @@ defmodule Speechwave.AccountsTest do
 
     test "is a no-op when already revoked" do
       user = user_fixture()
-      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
       {:ok, revoked} = Accounts.revoke_consent(user, "marketing_email")
       original_revoked_at = revoked.revoked_at
 
@@ -597,14 +597,14 @@ defmodule Speechwave.AccountsTest do
 
     test "returns true after consent is granted" do
       user = user_fixture()
-      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
 
       assert Accounts.consented?(user, "marketing_email")
     end
 
     test "returns false after consent is revoked" do
       user = user_fixture()
-      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
       {:ok, _} = Accounts.revoke_consent(user, "marketing_email")
 
       refute Accounts.consented?(user, "marketing_email")
@@ -620,7 +620,7 @@ defmodule Speechwave.AccountsTest do
 
     test "returns the consent record after granting" do
       user = user_fixture()
-      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "login")
+      {:ok, _} = Accounts.grant_consent(user, "marketing_email", source: "sign_in")
 
       consent = Accounts.get_consent(user, "marketing_email")
 

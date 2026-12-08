@@ -11,7 +11,7 @@
 - GET:/privacy
 - DELETE:/users/account
 - POST:/users/settings/export
-- DELETE:/users/log-out
+- DELETE:/users/sign-out
 - WS:error
 
 ## Covered Models

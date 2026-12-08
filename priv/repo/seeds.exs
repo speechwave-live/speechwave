@@ -9,7 +9,7 @@ admin_email = System.get_env("ADMIN_EMAIL") || "admin@speechwave.live"
 
 case Accounts.get_user_by_email(admin_email) do
   nil ->
-    {:ok, user} = Accounts.register_user(%{email: admin_email})
+    {:ok, user} = Accounts.create_user(%{email: admin_email})
     Repo.update!(Ecto.Changeset.change(user, is_admin: true))
     IO.puts("Admin user created: #{admin_email}")
 

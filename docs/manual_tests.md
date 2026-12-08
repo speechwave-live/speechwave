@@ -21,7 +21,7 @@ The old rodney scripts for these flows have been replaced:
 | -------------------------------------------- | -------------------------------------- |
 | Login, talk create and delete, sign out      | `test/e2e/dashboard_test.exs`          |
 | API key regeneration, email change           | `test/e2e/account_settings_test.exs`   |
-| Marketing consent: login box and pricing modal | `test/e2e/email_consent_test.exs`    |
+| Marketing consent: sign-in box and pricing modal | `test/e2e/email_consent_test.exs`    |
 | Session analytics, compare, rename, delete   | `test/e2e/session_analytics_test.exs`  |
 | Attendee reactions across two devices        | `test/e2e/reaction_flow_test.exs`      |
 | Sign-in link email cooldown                  | `test/e2e/sign_in_link_cooldown_test.exs`      |
@@ -79,5 +79,5 @@ first one, since the rest are blocked). Delete those by hand when you're done.
 
 `test/e2e/welcome_banner_test.exs` covers the banner, its dismissal and the
 375px bounds. Whether the text wraps nicely and the close button feels easy to
-tap is a judgment call, so look at it once after changing the banner: log in as
+tap is a judgment call, so look at it once after changing the banner: sign in as
 a new user at about 375px wide and open `/users/settings`.

@@ -86,11 +86,11 @@ defmodule SpeechwaveWeb.Layouts do
             </a>
             <span class="hidden sm:inline text-xs text-muted">{@current_scope.user.email}</span>
             <.link
-              href={~p"/users/log-out"}
+              href={~p"/users/sign-out"}
               method="delete"
               class="px-3 py-1.5 text-xs font-medium text-ink border border-hairline rounded-full hover:bg-surface transition-colors"
             >
-              Log out
+              Sign out
             </.link>
           </div>
         </div>
@@ -210,11 +210,11 @@ defmodule SpeechwaveWeb.Layouts do
               {@current_scope.user.email}
             </span>
             <.link
-              href={~p"/users/log-out"}
+              href={~p"/users/sign-out"}
               method="delete"
               class="ml-2 px-4 py-2 text-sm font-medium text-ink border border-hairline rounded-full hover:bg-surface transition-colors whitespace-nowrap"
             >
-              Log out
+              Sign out
             </.link>
           <% else %>
             <a
@@ -227,13 +227,13 @@ defmodule SpeechwaveWeb.Layouts do
               Help
             </a>
             <a
-              href={~p"/users/log-in"}
+              href={~p"/users/sign-in"}
               class="hidden sm:block px-3 py-2 text-sm text-steel hover:text-ink transition-colors"
             >
-              Log in
+              Sign in
             </a>
             <a
-              href={~p"/users/log-in"}
+              href={~p"/users/sign-in"}
               class="ml-2 px-4 py-2 text-sm font-medium text-canvas bg-ink rounded-full hover:bg-charcoal transition-colors whitespace-nowrap"
             >
               <span class="hidden sm:inline">Get started free</span>

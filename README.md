@@ -50,7 +50,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave_web/live/dashboard_live.ex`                                             | Speaker dashboard: create talks, QR codes, sessions panel      |
 | `lib/speechwave_web/live/session_analytics_live.ex`                                     | Per-session analytics: slide breakdown + comparison mode       |
 | `lib/speechwave_web/live/talk_live.ex`                                                  | Participant page: emoji buttons, stamps reactions with slide   |
-| `lib/speechwave_web/live/user_live/login.ex`                                            | Sign-in link + OAuth login/signup page                           |
+| `lib/speechwave_web/live/user_live/sign_in.ex`                                            | Sign-in link + OAuth sign-in page                           |
 | `lib/speechwave_web/live/user_live/settings.ex`                                         | User settings: connected identities                        |
 | `lib/speechwave_web/channels/reaction_channel.ex`                                       | Channel: reactions, session start/stop, slide_changed          |
 | `lib/speechwave_web/controllers/user_session_controller.ex`                             | Sign-in link verification, OAuth initiation + callback           |
@@ -86,7 +86,7 @@ mix setup       # installs deps, creates & migrates DB, builds assets
 mix phx.server  # starts the server at http://localhost:4000
 ```
 
-Log in at `http://localhost:4000/users/log-in` via sign-in link (email sent to `/dev/mailbox`) or use the dev backdoor at `http://localhost:4000/dev/login` to authenticate instantly without email. The main dashboard is at `http://localhost:4000/dashboard`.
+Sign in at `http://localhost:4000/users/sign-in` via sign-in link (email sent to `/dev/mailbox`) or use the dev backdoor at `http://localhost:4000/dev/login` to authenticate instantly without email. The main dashboard is at `http://localhost:4000/dashboard`.
 
 ### Deploying
 
@@ -212,7 +212,7 @@ The Chrome extension lives in a separate repo ([speechwave-live/chrome-extension
 #### End-to-end test flow
 
 1. Start the server: `mix phx.server`
-2. Go to `http://localhost:4000/dev/login` and log in (or create a new user by entering any email)
+2. Go to `http://localhost:4000/dev/login` and sign in (or create a new user by entering any email)
 3. Go to `http://localhost:4000/dashboard` and create a new talk
 4. Enter a title (slug auto-generates from title), click **Create Talk**
 5. A QR code appears. Note the slug (e.g. `my-talk`)

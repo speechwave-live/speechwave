@@ -8,7 +8,7 @@ defmodule SpeechwaveWeb.E2ECase do
 
         test "my flow", %{conn: conn} do
           conn
-          |> log_in_as(user_fixture())
+          |> sign_in_as(user_fixture())
           |> visit("/dashboard")
         end
       end
@@ -43,7 +43,7 @@ defmodule SpeechwaveWeb.E2ECase do
       import SpeechwaveWeb.E2ECase,
         only: [
           log_in_with_sign_in_link: 2,
-          log_in_as: 2,
+          sign_in_as: 2,
           receive_sign_in_link: 0,
           new_browser_session: 1
         ]
@@ -95,12 +95,12 @@ defmodule SpeechwaveWeb.E2ECase do
   @doc """
   Logs in through the real sign-in form: submits the email, takes the link out
   of the message that Swoosh delivers to the test, and follows it. Ends on
-  `/dashboard`. Use `log_in_as/2` instead when login is not what's under test.
+  `/dashboard`. Use `sign_in_as/2` instead when login is not what's under test.
   """
   def log_in_with_sign_in_link(session, email) do
     session =
       session
-      |> PhoenixTest.visit("/users/log-in")
+      |> PhoenixTest.visit("/users/sign-in")
       |> PhoenixTest.fill_in("Email address", with: email)
       |> PhoenixTest.click_button("Send sign-in link")
       |> PhoenixTest.assert_has("#sign-in-link-sent")
@@ -192,7 +192,7 @@ defmodule SpeechwaveWeb.E2ECase do
   sign-in form. Fast, and the right choice for any test that is not about
   logging in.
   """
-  def log_in_as(session, user) do
+  def sign_in_as(session, user) do
     token = Accounts.generate_user_session_token(user)
 
     PhoenixTest.Playwright.add_session_cookie(

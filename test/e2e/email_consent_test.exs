@@ -11,7 +11,7 @@ defmodule SpeechwaveWeb.E2E.EmailConsentTest do
 
   defp sign_in_form(conn, email) do
     conn
-    |> visit("/users/log-in")
+    |> visit("/users/sign-in")
     |> fill_in("Email address", with: email)
   end
 

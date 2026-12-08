@@ -102,7 +102,7 @@ defmodule Speechwave.Accounts.UserToken do
 
   The given token is valid if it matches its hashed counterpart in the
   database. This function also checks whether the token has expired. The context
-  of a sign-in link token is always "login".
+  of a sign-in link token is always "sign_in".
   """
   def verify_sign_in_link_token_query(token) do
     case Base.url_decode64(token, padding: false) do
@@ -110,7 +110,7 @@ defmodule Speechwave.Accounts.UserToken do
         hashed_token = :crypto.hash(@hash_algorithm, decoded_token)
 
         query =
-          from token in by_token_and_context_query(hashed_token, "login"),
+          from token in by_token_and_context_query(hashed_token, "sign_in"),
             join: user in assoc(token, :user),
             where: token.inserted_at > ago(^@sign_in_link_validity_in_minutes, "minute"),
             where: token.sent_to == user.email,

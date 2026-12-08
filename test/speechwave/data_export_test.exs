@@ -149,7 +149,7 @@ defmodule Speechwave.DataExportTest do
     end
 
     test "a bare, unconfirmed user also validates" do
-      {:ok, user} = Accounts.register_user(%{email: unique_user_email()})
+      {:ok, user} = Accounts.create_user(%{email: unique_user_email()})
       user = %{user | confirmed_at: nil}
 
       {:ok, zip} = DataExport.to_zip(Scope.for_user(user))

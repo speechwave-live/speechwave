@@ -36,7 +36,7 @@ Speechwave.Accounts.deliver_login_instructions(user, url_fun)
 ```
 
 This calls the same `deliver_login_instructions/2` the app itself uses on
-every login attempt — it sends the user a real email with a fresh one-time
+every sign-in attempt — it sends the user a real email with a fresh one-time
 sign-in link. `url_fun` is built manually here (rather than using the `~p`
 verified-routes sigil) since there's no router/endpoint context available in
 a bare remote console. There's no session or password to invalidate in this

@@ -41,12 +41,12 @@ defmodule SpeechwaveWeb.ConnCase do
   @doc """
   Setup helper that registers and logs in users.
 
-      setup :register_and_log_in_user
+      setup :create_and_sign_in_user
 
   It stores an updated connection and a registered user in the
   test context.
   """
-  def register_and_log_in_user(%{conn: conn} = context) do
+  def create_and_sign_in_user(%{conn: conn} = context) do
     user = Speechwave.AccountsFixtures.user_fixture()
     scope = Scope.for_user(user)
 
@@ -55,7 +55,7 @@ defmodule SpeechwaveWeb.ConnCase do
       |> Map.take([:token_authenticated_at])
       |> Enum.into([])
 
-    %{conn: log_in_user(conn, user, opts), user: user, scope: scope}
+    %{conn: sign_in_user(conn, user, opts), user: user, scope: scope}
   end
 
   @doc """
@@ -63,7 +63,7 @@ defmodule SpeechwaveWeb.ConnCase do
 
   It returns an updated `conn`.
   """
-  def log_in_user(conn, user, opts \\ []) do
+  def sign_in_user(conn, user, opts \\ []) do
     token = Speechwave.Accounts.generate_user_session_token(user)
 
     maybe_set_token_authenticated_at(token, opts[:token_authenticated_at])

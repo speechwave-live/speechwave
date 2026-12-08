@@ -11,7 +11,7 @@ defmodule Speechwave.Admin.ConsentExportTest do
 
   # A user with granted marketing consent who has also confirmed their email.
   # `session_token_fixture/1` is what marks the user confirmed.
-  defp confirmed_consented(source \\ "login") do
+  defp confirmed_consented(source \\ "sign_in") do
     user = consented_user_fixture(%{source: source})
     session_token_fixture(user)
     user
@@ -65,7 +65,7 @@ defmodule Speechwave.Admin.ConsentExportTest do
 
     test "source filter is an exact match" do
       pro = confirmed_consented("pricing_pro")
-      _login = confirmed_consented("login")
+      _login = confirmed_consented("sign_in")
 
       assert emails(ConsentExport.list(%{source: "pricing_pro"})) == [pro.email]
       assert ConsentExport.list(%{source: "pricing"}) == []
@@ -132,12 +132,12 @@ defmodule Speechwave.Admin.ConsentExportTest do
   describe "sources/0" do
     test "lists distinct sources of currently granted consents, sorted" do
       confirmed_consented("pricing_pro")
-      confirmed_consented("login")
-      confirmed_consented("login")
+      confirmed_consented("sign_in")
+      confirmed_consented("sign_in")
       revoked = confirmed_consented("pricing_enterprise")
       {:ok, _} = Accounts.revoke_consent(revoked, "marketing_email")
 
-      assert ConsentExport.sources() == ["login", "pricing_pro"]
+      assert ConsentExport.sources() == ["pricing_pro", "sign_in"]
     end
 
     test "is empty when nobody has consented" do
@@ -155,19 +155,19 @@ defmodule Speechwave.Admin.ConsentExportTest do
 
     test "any_time ignores the date range" do
       assert ConsentExport.parse_filters(%{
-               "source" => "login",
+               "source" => "sign_in",
                "from" => "2026-10-01",
                "to" => "2026-10-10",
                "any_time" => "true"
-             }) == %{source: "login", from: nil, to: nil}
+             }) == %{source: "sign_in", from: nil, to: nil}
     end
 
     test "parses valid values" do
       assert ConsentExport.parse_filters(%{
-               "source" => "login",
+               "source" => "sign_in",
                "from" => "2026-10-01",
                "to" => "2026-10-10"
-             }) == %{source: "login", from: ~D[2026-10-01], to: ~D[2026-10-10]}
+             }) == %{source: "sign_in", from: ~D[2026-10-01], to: ~D[2026-10-10]}
     end
   end
 

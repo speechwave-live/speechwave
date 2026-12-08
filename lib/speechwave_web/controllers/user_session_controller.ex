@@ -9,7 +9,7 @@ defmodule SpeechwaveWeb.UserSessionController do
     updates = params["updates"] == "true"
     notify = if params["notify"] in ~w[pro enterprise], do: params["notify"], else: nil
 
-    case Accounts.login_user_by_sign_in_link(token) do
+    case Accounts.redeem_sign_in_link(token) do
       {:ok, {user, _tokens}} ->
         maybe_grant_sign_in_link_consent(user, updates, notify)
 
@@ -24,12 +24,12 @@ defmodule SpeechwaveWeb.UserSessionController do
             conn
           end
 
-        UserAuth.log_in_user(conn, user)
+        UserAuth.sign_in_user(conn, user)
 
       {:error, _} ->
         conn
         |> put_flash(:error, "The sign-in link is invalid or has expired.")
-        |> redirect(to: ~p"/users/log-in")
+        |> redirect(to: ~p"/users/sign-in")
     end
   end
 
@@ -51,7 +51,7 @@ defmodule SpeechwaveWeb.UserSessionController do
       _ ->
         conn
         |> put_flash(:error, "Authentication provider is not configured.")
-        |> redirect(to: ~p"/users/log-in")
+        |> redirect(to: ~p"/users/sign-in")
     end
   end
 
@@ -62,8 +62,8 @@ defmodule SpeechwaveWeb.UserSessionController do
 
     if is_nil(session_params) do
       conn
-      |> put_flash(:error, "Your login session expired. Please try again.")
-      |> redirect(to: ~p"/users/log-in")
+      |> put_flash(:error, "Your sign-in session expired. Please try again.")
+      |> redirect(to: ~p"/users/sign-in")
     else
       result =
         config &&
@@ -82,30 +82,30 @@ defmodule SpeechwaveWeb.UserSessionController do
     if context == "connect" && current_user do
       handle_oauth_connect(conn, provider, user_info, current_user)
     else
-      handle_oauth_login(conn, provider, user_info)
+      handle_oauth_sign_in(conn, provider, user_info)
     end
   end
 
   defp handle_oauth_result(conn, _provider, _error) do
     conn
     |> put_flash(:error, "Authentication failed. Please try again.")
-    |> redirect(to: ~p"/users/log-in")
+    |> redirect(to: ~p"/users/sign-in")
   end
 
-  defp handle_oauth_login(conn, provider, user_info) do
+  defp handle_oauth_sign_in(conn, provider, user_info) do
     marketing_updates = get_session(conn, :marketing_updates)
 
     case Accounts.find_or_create_user_from_oauth(provider, user_info) do
       {:ok, user} ->
         if marketing_updates do
-          Accounts.grant_consent(user, "marketing_email", source: "login")
+          Accounts.grant_consent(user, "marketing_email", source: "sign_in")
         end
 
         conn
         |> delete_session(:assent_session_params)
         |> delete_session(:oauth_context)
         |> delete_session(:marketing_updates)
-        |> UserAuth.log_in_user(user)
+        |> UserAuth.sign_in_user(user)
 
       {:error, :email_not_verified} ->
         conn
@@ -113,12 +113,12 @@ defmodule SpeechwaveWeb.UserSessionController do
           :error,
           "Your #{provider} email address is not verified. Please verify it and try again."
         )
-        |> redirect(to: ~p"/users/log-in")
+        |> redirect(to: ~p"/users/sign-in")
 
       {:error, _} ->
         conn
         |> put_flash(:error, "Could not sign you in. Please try again.")
-        |> redirect(to: ~p"/users/log-in")
+        |> redirect(to: ~p"/users/sign-in")
     end
   end
 
@@ -164,12 +164,12 @@ defmodule SpeechwaveWeb.UserSessionController do
     if conn.assigns.current_scope && conn.assigns.current_scope.user do
       "connect"
     else
-      "login"
+      "sign_in"
     end
   end
 
   defp maybe_grant_sign_in_link_consent(user, true, notify) do
-    source = if notify, do: "pricing_#{notify}", else: "login"
+    source = if notify, do: "pricing_#{notify}", else: "sign_in"
     Accounts.grant_consent(user, "marketing_email", source: source)
   end
 
@@ -191,6 +191,6 @@ defmodule SpeechwaveWeb.UserSessionController do
   def delete(conn, _params) do
     conn
     |> put_flash(:info, "Logged out successfully.")
-    |> UserAuth.log_out_user()
+    |> UserAuth.sign_out_user()
   end
 end
