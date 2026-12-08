@@ -6,7 +6,11 @@ defmodule Speechwave.ApiVersion do
   behaviour. This module owns the supported versions, the default, and the
   validation of a declared version. It knows nothing about channels.
 
-  A client that declares no version is on version 1, today's contract.
+  A client that declares no version is on version 1, the original contract.
+
+  Version 2 differs from version 1 only in refusal reasons: it speaks the
+  canonical `connection_limit_reached` and `monthly_session_limit_reached`
+  where version 1 says `capacity_reached` and `session_limit_reached`.
   """
 
   @supported [1, 2]
@@ -62,6 +66,13 @@ defmodule Speechwave.ApiVersion do
   Translates a canonical refusal reason into the string a client on
   `version` understands. Version 2 speaks the canonical names.
   """
-  def refusal_reason(reason, 1), do: Map.fetch!(@v1_refusal_reasons, reason)
+  def refusal_reason(reason, 1) when is_map_key(@v1_refusal_reasons, reason),
+    do: Map.fetch!(@v1_refusal_reasons, reason)
+
   def refusal_reason(reason, 2) when reason in @refusal_reasons, do: reason
+
+  def refusal_reason(reason, version) do
+    raise ArgumentError,
+          "no translation for refusal reason #{inspect(reason)} in API version #{inspect(version)}"
+  end
 end

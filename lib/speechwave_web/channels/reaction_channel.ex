@@ -77,13 +77,17 @@ defmodule SpeechwaveWeb.ReactionChannel do
     {:error, %{reason: wire_reason(reason, declared_version)}}
   end
 
-  # Translates a canonical reason for the client's version. A rejected version
-  # has no translation, so those clients get the canonical string, which is
-  # the same in every version for the reasons that can reach here.
-  defp wire_reason(reason, version) when version in [1, 2],
-    do: Speechwave.ApiVersion.refusal_reason(reason, version)
+  # Translates a canonical reason for the client's version. A client whose
+  # declared version was rejected has no translation, so it gets the canonical
+  # string (the only reason it can receive is `unsupported_api_version`).
+  defp wire_reason("unsupported_api_version" = reason, version)
+       when version not in [1, 2],
+       do: reason
 
-  defp wire_reason(reason, _version), do: reason
+  defp wire_reason(reason, version), do: Speechwave.ApiVersion.refusal_reason(reason, version)
+
+  defp refuse(socket, reason),
+    do: {:reply, {:error, %{reason: wire_reason(reason, socket.assigns.api_version)}}, socket}
 
   # Counts this user's live extension connections. This check and the later
   # Presence.track in :after_join are not atomic, so two joins that arrive at
@@ -142,26 +146,18 @@ defmodule SpeechwaveWeb.ReactionChannel do
             {:reply, {:ok, %{session_id: session.id, label: session.label}}, socket}
 
           {:error, _changeset} ->
-            {:reply, {:error, %{reason: "failed"}}, socket}
+            refuse(socket, "failed")
         end
 
       {:error, :limit_reached} ->
-        {:reply,
-         {:error,
-          %{
-            reason:
-              Speechwave.ApiVersion.refusal_reason(
-                "monthly_session_limit_reached",
-                socket.assigns.api_version
-              )
-          }}, socket}
+        refuse(socket, "monthly_session_limit_reached")
     end
   end
 
   def handle_in("stop_session", %{"session_id" => session_id}, socket) do
     case Talks.get_session(session_id) do
       nil ->
-        {:reply, {:error, %{reason: "not_found"}}, socket}
+        refuse(socket, "not_found")
 
       %{ended_at: ended_at} when not is_nil(ended_at) ->
         {:reply, :ok, socket}
@@ -171,7 +167,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
         {:reply, :ok, socket}
 
       _session ->
-        {:reply, {:error, %{reason: "unauthorized"}}, socket}
+        refuse(socket, "unauthorized")
     end
   end
 
