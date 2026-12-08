@@ -51,7 +51,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave_web/live/session_analytics_live.ex`                                     | Per-session analytics: slide breakdown + comparison mode       |
 | `lib/speechwave_web/live/talk_live.ex`                                                  | Participant page: emoji buttons, stamps reactions with slide   |
 | `lib/speechwave_web/live/user_live/login.ex`                                            | Sign-in link + OAuth login/signup page                           |
-| `lib/speechwave_web/live/user_live/settings.ex`                                         | User settings: connected OAuth accounts                        |
+| `lib/speechwave_web/live/user_live/settings.ex`                                         | User settings: connected identity providers                        |
 | `lib/speechwave_web/channels/reaction_channel.ex`                                       | Channel: reactions, session start/stop, slide_changed          |
 | `lib/speechwave_web/controllers/user_session_controller.ex`                             | Sign-in link verification, OAuth initiation + callback           |
 | `lib/speechwave_web/controllers/dev_login_controller.ex`                                | Dev-only login bypass (never compiled in prod)                 |

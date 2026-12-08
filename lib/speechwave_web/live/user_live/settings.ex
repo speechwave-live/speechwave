@@ -32,11 +32,11 @@ defmodule SpeechwaveWeb.UserLive.Settings do
 
       <div class="divider" />
 
-      <%!-- Connected OAuth accounts --%>
+      <%!-- Identities --%>
       <div id="connected-accounts" class="space-y-4">
         <h3 class="font-semibold text-base-content">Connected accounts</h3>
         <p class="text-sm text-base-content/70">
-          Sign in faster using a linked account. Sign-in link is always available as a fallback.
+          Sign in faster with Google, Microsoft or GitHub. Sign-in link is always available as a fallback.
         </p>
 
         <div class="space-y-2">
@@ -212,7 +212,7 @@ defmodule SpeechwaveWeb.UserLive.Settings do
       <div id="your-data-section">
         <h3 class="font-semibold text-base-content">Your data</h3>
         <p class="mt-1.5 text-sm text-base-content/70">
-          Download a copy of the data we hold about you: your account, linked sign-ins,
+          Download a copy of the data we hold about you: your account, identity providers you connected,
           consents, talks and sessions, with reaction counts. You get a zip with the data,
           a schema describing it, and a README. It leaves out your API key and other
           people's data.

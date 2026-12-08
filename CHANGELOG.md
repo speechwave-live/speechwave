@@ -54,13 +54,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The session comparison page now only compares sessions of the same talk. Before, someone who guessed another account's session number could see that session's label and emoji counts.
 - "Download my data" is now a button that sends a POST request instead of a link.
 - If we fail to build or send your data download, you no longer have to wait out the five-minute cooldown, even when the failure is a throw or exit rather than an error.
-- Sign-in providers in the data export now always appear in the same order.
+- Identities in the data export now always appear in the same order.
 
 ## [0.5.0] - 2026-10-26
 
 ### Added
 
-- You can now download a copy of your data from Settings ("Download my data"). You get a zip with your account details, linked sign-in providers, consent records, talks and sessions, and the number of reactions each session received, as JSON with a schema and a README. It leaves out your API key and login tokens, and individual audience reactions. You can request a new download every five minutes.
+- You can now download a copy of your data from Settings ("Download my data"). You get a zip with your account details, identities, consent records, talks and sessions, and the number of reactions each session received, as JSON with a schema and a README. It leaves out your API key and login tokens, and individual audience reactions. You can request a new download every five minutes.
 - Accounts that never confirm a login are now deleted automatically after 15 days, by a daily sweep.
 - Admins see a deletions strip on the Suspicious Users card of the stats page, with a small bar chart of automatic deletions per day for the last 30 days.
 
