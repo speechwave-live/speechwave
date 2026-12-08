@@ -98,6 +98,11 @@ defmodule SpeechwaveWeb.Router do
     # Remove after the next release (links expire after 15 minutes).
     get "/users/magic_link/:token", UserSessionController, :sign_in_link
     delete "/users/sign-out", UserSessionController, :delete
+
+    # DEPRECATED: pre-rename paths, kept so old bookmarks and already-open pages
+    # keep working. Remove after a few releases once traffic to them has dried up.
+    get "/users/log-in", UserSessionController, :legacy_sign_in_redirect
+    delete "/users/log-out", UserSessionController, :delete
   end
 
   # OAuth routes — accessible authenticated or not (sign in + connect flows)

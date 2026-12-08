@@ -188,9 +188,12 @@ defmodule SpeechwaveWeb.UserSessionController do
     |> Keyword.put(:http_adapter, Assent.HTTPAdapter.Req)
   end
 
+  @doc "DEPRECATED: redirects the pre-rename `/users/log-in` path to the sign-in page."
+  def legacy_sign_in_redirect(conn, _params), do: redirect(conn, to: ~p"/users/sign-in")
+
   def delete(conn, _params) do
     conn
-    |> put_flash(:info, "Logged out successfully.")
+    |> put_flash(:info, "Signed out successfully.")
     |> UserAuth.sign_out_user()
   end
 end

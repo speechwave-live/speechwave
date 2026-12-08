@@ -130,19 +130,32 @@ defmodule SpeechwaveWeb.UserSessionControllerTest do
     end
   end
 
+  describe "deprecated pre-rename paths" do
+    test "GET /users/log-in redirects to the sign-in page", %{conn: conn} do
+      conn = get(conn, "/users/log-in")
+      assert redirected_to(conn) == ~p"/users/sign-in"
+    end
+
+    test "DELETE /users/log-out still signs the user out", %{conn: conn, user: user} do
+      conn = conn |> sign_in_user(user) |> delete("/users/log-out")
+      assert redirected_to(conn) == ~p"/"
+      refute get_session(conn, :user_token)
+    end
+  end
+
   describe "DELETE /users/sign-out" do
-    test "logs the user out", %{conn: conn, user: user} do
+    test "signs the user out", %{conn: conn, user: user} do
       conn = conn |> sign_in_user(user) |> delete(~p"/users/sign-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :user_token)
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Signed out successfully"
     end
 
-    test "succeeds even if the user is not logged in", %{conn: conn} do
+    test "succeeds even if the user is not signed in", %{conn: conn} do
       conn = delete(conn, ~p"/users/sign-out")
       assert redirected_to(conn) == ~p"/"
       refute get_session(conn, :user_token)
-      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Logged out successfully"
+      assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Signed out successfully"
     end
   end
 end

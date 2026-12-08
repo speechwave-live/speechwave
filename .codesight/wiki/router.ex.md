@@ -2,7 +2,7 @@
 
 > **Navigation aid.** Route list and file locations extracted via AST. Read the source files listed below before implementing or modifying this subsystem.
 
-The Router.ex subsystem handles **9 routes** and touches: auth.
+The Router.ex subsystem handles **11 routes** and touches: auth.
 
 ## Routes
 
@@ -19,6 +19,10 @@ The Router.ex subsystem handles **9 routes** and touches: auth.
 - `GET` `/users/sign-in-link/:token` params(token) [auth]
   `lib/speechwave_web/router.ex`
 - `GET` `/users/magic_link/:token` params(token) [auth]
+  `lib/speechwave_web/router.ex`
+- `GET` `/users/log-in` [auth]
+  `lib/speechwave_web/router.ex`
+- `DELETE` `/users/log-out` [auth]
   `lib/speechwave_web/router.ex`
 - `GET` `/:provider` params(provider) [auth]
   `lib/speechwave_web/router.ex`
