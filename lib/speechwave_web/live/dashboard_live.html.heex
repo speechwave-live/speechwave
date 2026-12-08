@@ -78,7 +78,7 @@
           <%!-- Participant limit --%>
           <div>
             <div class="flex justify-between items-baseline mb-1.5">
-              <span class="text-sm text-[#3a3a3c]">Participant limit per Talk</span>
+              <span class="text-sm text-[#3a3a3c]">Participant limit per talk</span>
               <span id="participant-limit" class="text-sm font-semibold text-[#0a0a0a]">
                 <%= if @participant_limit == :unlimited do %>
                   Unlimited
@@ -94,7 +94,7 @@
 
       <%!-- New Talk Form --%>
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">Create a Talk</h2>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Create a talk</h2>
         <.form for={@form} id="talk-form" phx-change="validate" phx-submit="save">
           <div class="flex flex-col sm:flex-row gap-3">
             <div class="flex-1">
@@ -125,7 +125,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%!-- Talk List --%>
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h2 class="text-lg font-semibold text-gray-800 mb-4">Your Talks</h2>
+          <h2 class="text-lg font-semibold text-gray-800 mb-4">Your talks</h2>
           <ul id="talk-list" class="space-y-2">
             <%= for talk <- @talks do %>
               <li class="flex items-center gap-2">

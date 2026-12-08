@@ -121,7 +121,7 @@ defmodule SpeechwaveWeb.UserLive.Settings do
       <div class="space-y-2">
         <h3 class="font-semibold text-base-content">Extension settings</h3>
         <p class="text-sm text-base-content/70">
-          Controls the Reaction overlay in the Speechwave Chrome extension.
+          Controls the reaction overlay in the Speechwave Chrome extension.
           Applies the next time you connect during a talk.
         </p>
         <.form
