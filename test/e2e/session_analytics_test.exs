@@ -55,7 +55,7 @@ defmodule SpeechwaveWeb.E2E.SessionAnalyticsTest do
       &click(&1, "#delete-talk-#{talk.id}")
     )
     |> refute_has("#delete-talk-#{talk.id}")
-    |> click_link("Sign out")
+    |> click_link("header a", "Sign out")
     |> visit("/dashboard")
     |> assert_path("/users/sign-in")
   end

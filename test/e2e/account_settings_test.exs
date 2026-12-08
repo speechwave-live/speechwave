@@ -56,7 +56,7 @@ defmodule SpeechwaveWeb.E2E.AccountSettingsTest do
     |> assert_has("#flash-info")
     |> assert_has("#email_form input[name='user[email]']", value: new_email)
     |> visit("/dashboard")
-    |> click_link("Sign out")
+    |> click_link("header a", "Sign out")
     |> visit("/dashboard")
     |> assert_path("/users/sign-in")
   end
