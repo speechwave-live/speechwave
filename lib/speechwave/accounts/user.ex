@@ -6,7 +6,7 @@ defmodule Speechwave.Accounts.User do
     field :email, :string
     field :authenticated_at, :utc_datetime, virtual: true
     field :api_key, :string
-    field :plan, Ecto.Enum, values: [:free, :pro, :org], default: :free
+    field :plan, Ecto.Enum, values: [:free, :pro, :enterprise], default: :free
     field :is_admin, :boolean, default: false
     field :confirmed_at, :utc_datetime
     field :welcomed_at, :utc_datetime
@@ -75,7 +75,7 @@ defmodule Speechwave.Accounts.User do
     user
     |> cast(attrs, [:plan])
     |> validate_required([:plan])
-    |> validate_inclusion(:plan, [:free, :pro, :org])
+    |> validate_inclusion(:plan, [:free, :pro, :enterprise])
   end
 
   @doc """

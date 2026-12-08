@@ -23,13 +23,13 @@ defmodule Speechwave.PlansTest do
     end
   end
 
-  describe "limit/2 — org plan" do
+  describe "limit/2 — enterprise plan" do
     test "inherits pro participant_limit" do
-      assert Plans.limit(:participant_limit, :org) == Plans.limit(:participant_limit, :pro)
+      assert Plans.limit(:participant_limit, :enterprise) == Plans.limit(:participant_limit, :pro)
     end
 
     test "inherits pro full_sessions_per_month" do
-      assert Plans.limit(:full_sessions_per_month, :org) ==
+      assert Plans.limit(:full_sessions_per_month, :enterprise) ==
                Plans.limit(:full_sessions_per_month, :pro)
     end
   end
@@ -51,8 +51,8 @@ defmodule Speechwave.PlansTest do
       assert Plans.check(:participant_limit, :pro, 1_000_000) == :ok
     end
 
-    test "returns :ok for org plan regardless of count" do
-      assert Plans.check(:participant_limit, :org, 1_000_000) == :ok
+    test "returns :ok for enterprise plan regardless of count" do
+      assert Plans.check(:participant_limit, :enterprise, 1_000_000) == :ok
     end
 
     test "returns :ok for full_sessions_per_month when under free limit" do

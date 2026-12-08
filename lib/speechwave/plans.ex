@@ -2,13 +2,13 @@ defmodule Speechwave.Plans do
   @moduledoc """
   Defines the limits for each plan and provides enforcement checks.
 
-  Plans: :free, :pro, :org
+  Plans: :free, :pro, :enterprise
   Features: :participant_limit, :full_sessions_per_month
 
   A "full session" is a session lasting longer than 10 minutes.
   """
 
-  @type plan :: :free | :pro | :org
+  @type plan :: :free | :pro | :enterprise
   @type feature :: :participant_limit | :full_sessions_per_month
   @type limit :: non_neg_integer() | :unlimited
 
@@ -17,7 +17,7 @@ defmodule Speechwave.Plans do
   def limit(:full_sessions_per_month, :free), do: 50
   def limit(:participant_limit, :pro), do: :unlimited
   def limit(:full_sessions_per_month, :pro), do: :unlimited
-  def limit(feature, :org), do: limit(feature, :pro)
+  def limit(feature, :enterprise), do: limit(feature, :pro)
 
   @spec check(feature(), plan(), non_neg_integer()) :: :ok | {:error, :limit_reached}
   def check(feature, plan, current_count) when is_integer(current_count) and current_count >= 0 do
