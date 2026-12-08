@@ -7,7 +7,7 @@ defmodule Speechwave.Reactions do
   `create_reaction/3`, called from the audience LiveView on each tap.
 
   The read functions (`count_reactions/1`, `slide_reaction_totals/1`) power
-  the analytics dashboard in `SessionAnalyticsLive`.
+  the Session analytics in `SessionAnalyticsLive`.
   """
   import Ecto.Query
 

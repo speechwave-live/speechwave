@@ -12,7 +12,7 @@ defmodule SpeechwaveWeb.Layouts do
   embed_templates "layouts/*"
 
   defp default_description do
-    "Speechwave lets your audience react with emoji in real time during your talk, then gives you per-slide analytics to see what landed."
+    "Speechwave lets your audience react with emoji in real time during your talk, then gives you Session analytics, with a breakdown for every slide, to see what landed."
   end
 
   defp docs_url, do: Application.get_env(:speechwave, :docs_url)

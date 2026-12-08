@@ -49,7 +49,7 @@ defmodule SpeechwaveWeb.PageControllerTest do
     html = get(conn, ~p"/") |> html_response(200)
 
     assert html =~
-             ~s(<meta name="description" content="Speechwave lets your audience react with emoji in real time during your talk, then gives you per-slide analytics to see what landed.">)
+             ~s(<meta name="description" content="Speechwave lets your audience react with emoji in real time during your talk, then gives you Session analytics, with a breakdown for every slide, to see what landed.">)
 
     assert html =~ ~s(<link rel="canonical" href="#{SpeechwaveWeb.Endpoint.url()}/">)
     assert html =~ ~s(<meta property="og:site_name" content="Speechwave">)
