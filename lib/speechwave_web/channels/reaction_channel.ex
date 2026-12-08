@@ -1,6 +1,6 @@
 defmodule SpeechwaveWeb.ReactionChannel do
   @moduledoc false
-  # Phoenix Channel that gives the presenter's slide controller a WebSocket
+  # Phoenix Channel that gives the speaker's slide controller a WebSocket
   # connection authenticated by API key on join. Handles starting/stopping
   # sessions, broadcasting slide-change events to the audience topic, and
   # enforcing the monthly full-session limit.
@@ -9,7 +9,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   # The only connection limit here is an account-sharing guardrail: one user
   # may have at most @max_extension_connections extension connections open at
   # the same time, across all of their talks. Each connection registers itself
-  # in Phoenix Presence on the topic "presenters:<user id>". Presence removes
+  # in Phoenix Presence on the topic "speakers:<user id>". Presence removes
   # the entry automatically when the channel process exits, so we never need
   # to clean up by hand.
   use Phoenix.Channel
@@ -94,7 +94,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   # the same instant can both pass. That is acceptable: the limit is a soft
   # guardrail against account sharing, not a billing boundary.
   defp under_connection_limit?(user) do
-    map_size(Presence.list("presenters:#{user.id}")) < @max_extension_connections
+    map_size(Presence.list("speakers:#{user.id}")) < @max_extension_connections
   end
 
   defp join_payload(user) do
@@ -122,7 +122,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
     # can count connections across all of the user's talks. `self()` is the
     # channel process, so each connection gets a distinct key.
     {:ok, _} =
-      Presence.track(self(), "presenters:#{socket.assigns.user.id}", "conn:#{inspect(self())}", %{
+      Presence.track(self(), "speakers:#{socket.assigns.user.id}", "conn:#{inspect(self())}", %{
         joined_at: System.system_time(:second)
       })
 

@@ -322,7 +322,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       assert reaction.slide_number == 7
     end
 
-    test "stamps reaction with slide 0 when the presenter leaves presentation mode after a slide was set",
+    test "stamps reaction with slide 0 when the speaker leaves presentation mode after a slide was set",
          %{conn: conn, talk: talk} do
       {:ok, session} = Speechwave.Talks.start_session(talk)
       {:ok, view, _html} = live(conn, "/t/#{talk.slug}")
@@ -332,7 +332,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
       SpeechwaveWeb.Endpoint.broadcast!("slides:#{talk.slug}", "slide_changed", %{slide: 7})
       _ = :sys.get_state(view.pid)
 
-      # Presenter exits Slideshow mode (e.g. back to the editor); extension reports slide 0
+      # Speaker exits Slideshow mode (e.g. back to the editor); extension reports slide 0
       SpeechwaveWeb.Endpoint.broadcast!("slides:#{talk.slug}", "slide_changed", %{slide: 0})
       _ = :sys.get_state(view.pid)
 

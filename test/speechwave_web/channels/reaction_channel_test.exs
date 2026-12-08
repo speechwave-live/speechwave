@@ -242,7 +242,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
       # Presence removes a dead process's entry asynchronously and announces it
       # with a "presence_diff" broadcast on the topic. Waiting for that
       # broadcast (instead of sleeping) tells us exactly when the entry is gone.
-      Phoenix.PubSub.subscribe(Speechwave.PubSub, "presenters:#{user.id}")
+      Phoenix.PubSub.subscribe(Speechwave.PubSub, "speakers:#{user.id}")
 
       Process.unlink(first.channel_pid)
       ref = Process.monitor(first.channel_pid)
