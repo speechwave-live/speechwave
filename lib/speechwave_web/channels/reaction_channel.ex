@@ -65,7 +65,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
       {:talk, nil} -> {:error, "not_found"}
       {:user, nil} -> {:error, "unauthorized"}
       {:owner, false} -> {:error, "unauthorized"}
-      {:capacity, false} -> {:error, "capacity_reached"}
+      {:capacity, false} -> {:error, "connection_limit_reached"}
     end
   end
 
@@ -74,8 +74,16 @@ defmodule SpeechwaveWeb.ReactionChannel do
   defp reject_join(reason, declared_version) do
     declared = declared_version |> inspect() |> String.slice(0, 50)
     Logger.warning("Reaction channel join rejected: #{reason} (api_version #{declared})")
-    {:error, %{reason: reason}}
+    {:error, %{reason: wire_reason(reason, declared_version)}}
   end
+
+  # Translates a canonical reason for the client's version. A rejected version
+  # has no translation, so those clients get the canonical string, which is
+  # the same in every version for the reasons that can reach here.
+  defp wire_reason(reason, version) when version in [1, 2],
+    do: Speechwave.ApiVersion.refusal_reason(reason, version)
+
+  defp wire_reason(reason, _version), do: reason
 
   # Counts this user's live extension connections. This check and the later
   # Presence.track in :after_join are not atomic, so two joins that arrive at
@@ -138,7 +146,15 @@ defmodule SpeechwaveWeb.ReactionChannel do
         end
 
       {:error, :limit_reached} ->
-        {:reply, {:error, %{reason: "session_limit_reached"}}, socket}
+        {:reply,
+         {:error,
+          %{
+            reason:
+              Speechwave.ApiVersion.refusal_reason(
+                "monthly_session_limit_reached",
+                socket.assigns.api_version
+              )
+          }}, socket}
     end
   end
 

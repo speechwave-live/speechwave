@@ -97,7 +97,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
     end
 
     for {label, version} <- [
-          {"2", 2},
+          {"3", 3},
           {"0", 0},
           {"a string", "1"},
           {"a float", 1.0},
@@ -213,6 +213,28 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
       assert {:error, %{reason: "capacity_reached"}} = join_new_talk(user)
     end
 
+    test "over the Connection limit, v2 gets the canonical reason and v1 the old one", %{
+      user: user
+    } do
+      for _ <- 1..3, do: assert({:ok, _, _} = join_new_talk(user))
+
+      for {params, reason} <- [
+            {%{}, "capacity_reached"},
+            {%{"api_version" => 1}, "capacity_reached"},
+            {%{"api_version" => 2}, "connection_limit_reached"}
+          ] do
+        talk = talk_fixture(user, %{slug: "v-#{System.unique_integer([:positive])}"})
+        {:ok, socket} = connect(SpeechwaveWeb.UserSocket, %{})
+
+        assert {:error, %{reason: ^reason}} =
+                 subscribe_and_join(
+                   socket,
+                   "reactions:#{talk.slug}",
+                   Map.put(params, "api_key", user.api_key)
+                 )
+      end
+    end
+
     test "closing a connection frees a place", %{user: user} do
       [first | _] = for _ <- 1..3, do: elem(join_new_talk(user), 2)
       assert {:error, %{reason: "capacity_reached"}} = join_new_talk(user)
@@ -263,70 +285,86 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
     assert_push "new_reaction", %{emoji: "❤️"}
   end
 
-  describe "session management via channel" do
-    setup %{socket: socket, talk: talk, user: user} do
-      {:ok, _, joined} = channel_join(socket, talk.slug, user.api_key)
-      %{joined: joined, talk: talk, user: user}
-    end
+  for {label, params} <- [
+        {"v1 (no version)", %{}},
+        {"v1", %{"api_version" => 1}},
+        {"v2", %{"api_version" => 2}}
+      ] do
+    describe "session management via channel, #{label}" do
+      @api_params params
+      @v2 params == %{"api_version" => 2}
 
-    test "start_session creates a session and replies with session_id and label", %{
-      joined: joined
-    } do
-      ref = push(joined, "start_session", %{})
-      assert_reply ref, :ok, %{session_id: session_id, label: "Session 1"}
-      assert Speechwave.Talks.get_session(session_id) != nil
-    end
+      setup %{socket: socket, talk: talk, user: user} do
+        {:ok, _, joined} =
+          subscribe_and_join(
+            socket,
+            "reactions:#{talk.slug}",
+            Map.put(@api_params, "api_key", user.api_key)
+          )
 
-    test "start_session always creates a fresh session, closing any prior active one", %{
-      joined: joined
-    } do
-      ref1 = push(joined, "start_session", %{})
-      assert_reply ref1, :ok, %{session_id: id1}
-      ref2 = push(joined, "start_session", %{})
-      assert_reply ref2, :ok, %{session_id: id2}
-      refute id1 == id2
-      assert Speechwave.Talks.get_session(id1).ended_at != nil
-    end
-
-    test "stop_session ends the active session", %{joined: joined} do
-      ref = push(joined, "start_session", %{})
-      assert_reply ref, :ok, %{session_id: session_id}
-      ref2 = push(joined, "stop_session", %{"session_id" => session_id})
-      assert_reply ref2, :ok
-      assert Speechwave.Talks.get_session(session_id).ended_at != nil
-    end
-
-    test "stop_session returns error for unknown session_id", %{joined: joined} do
-      ref = push(joined, "stop_session", %{"session_id" => 999_999})
-      assert_reply ref, :error, %{reason: "not_found"}
-    end
-
-    test "stop_session returns error for a session belonging to a different talk",
-         %{joined: joined, user: user} do
-      other_talk = talk_fixture(user, %{slug: "other-#{System.unique_integer()}"})
-      {:ok, other_session} = Speechwave.Talks.start_session(other_talk)
-      ref = push(joined, "stop_session", %{"session_id" => other_session.id})
-      assert_reply ref, :error, %{reason: "unauthorized"}
-    end
-
-    test "rejects start_session when monthly full-session limit is reached",
-         %{joined: joined, talk: talk} do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-      full_end = DateTime.add(now, 15 * 60, :second)
-
-      limit = Plans.limit(:full_sessions_per_month, :free)
-
-      for i <- 1..limit do
-        Speechwave.Repo.insert!(%Speechwave.Talks.Session{
-          talk_id: talk.id,
-          label: "Seed #{i}",
-          started_at: now,
-          ended_at: full_end
-        })
+        %{joined: joined, talk: talk, user: user}
       end
 
-      ref = push(joined, "start_session", %{})
-      assert_reply ref, :error, %{reason: "session_limit_reached"}
+      test "start_session creates a session and replies with session_id and label", %{
+        joined: joined
+      } do
+        ref = push(joined, "start_session", %{})
+        assert_reply ref, :ok, %{session_id: session_id, label: "Session 1"}
+        assert Speechwave.Talks.get_session(session_id) != nil
+      end
+
+      test "start_session always creates a fresh session, closing any prior active one", %{
+        joined: joined
+      } do
+        ref1 = push(joined, "start_session", %{})
+        assert_reply ref1, :ok, %{session_id: id1}
+        ref2 = push(joined, "start_session", %{})
+        assert_reply ref2, :ok, %{session_id: id2}
+        refute id1 == id2
+        assert Speechwave.Talks.get_session(id1).ended_at != nil
+      end
+
+      test "stop_session ends the active session", %{joined: joined} do
+        ref = push(joined, "start_session", %{})
+        assert_reply ref, :ok, %{session_id: session_id}
+        ref2 = push(joined, "stop_session", %{"session_id" => session_id})
+        assert_reply ref2, :ok
+        assert Speechwave.Talks.get_session(session_id).ended_at != nil
+      end
+
+      test "stop_session returns error for unknown session_id", %{joined: joined} do
+        ref = push(joined, "stop_session", %{"session_id" => 999_999})
+        assert_reply ref, :error, %{reason: "not_found"}
+      end
+
+      test "stop_session returns error for a session belonging to a different talk",
+           %{joined: joined, user: user} do
+        other_talk = talk_fixture(user, %{slug: "other-#{System.unique_integer()}"})
+        {:ok, other_session} = Speechwave.Talks.start_session(other_talk)
+        ref = push(joined, "stop_session", %{"session_id" => other_session.id})
+        assert_reply ref, :error, %{reason: "unauthorized"}
+      end
+
+      test "rejects start_session when monthly full-session limit is reached",
+           %{joined: joined, talk: talk} do
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        full_end = DateTime.add(now, 15 * 60, :second)
+
+        limit = Plans.limit(:full_sessions_per_month, :free)
+
+        for i <- 1..limit do
+          Speechwave.Repo.insert!(%Speechwave.Talks.Session{
+            talk_id: talk.id,
+            label: "Seed #{i}",
+            started_at: now,
+            ended_at: full_end
+          })
+        end
+
+        ref = push(joined, "start_session", %{})
+        expected = if @v2, do: "monthly_session_limit_reached", else: "session_limit_reached"
+        assert_reply ref, :error, %{reason: ^expected}
+      end
     end
   end
 

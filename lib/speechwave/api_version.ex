@@ -9,8 +9,30 @@ defmodule Speechwave.ApiVersion do
   A client that declares no version is on version 1, today's contract.
   """
 
-  @supported [1]
+  @supported [1, 2]
   @default 1
+
+  # Canonical refusal reasons: the names the channel uses internally (they
+  # follow GLOSSARY.md). Each version translates them for the wire.
+  @refusal_reasons ~w(
+    not_found
+    unauthorized
+    failed
+    unsupported_api_version
+    connection_limit_reached
+    monthly_session_limit_reached
+  )
+
+  # Version 1 is today's contract. Every canonical reason is listed so a
+  # missing translation is a test failure, not a silent pass-through.
+  @v1_refusal_reasons %{
+    "not_found" => "not_found",
+    "unauthorized" => "unauthorized",
+    "failed" => "failed",
+    "unsupported_api_version" => "unsupported_api_version",
+    "connection_limit_reached" => "capacity_reached",
+    "monthly_session_limit_reached" => "session_limit_reached"
+  }
 
   @doc "Versions the server currently speaks."
   def supported, do: @supported
@@ -32,4 +54,14 @@ defmodule Speechwave.ApiVersion do
       {:ok, other} -> {:error, {:unsupported, other}}
     end
   end
+
+  @doc "The canonical refusal reasons the channel may send."
+  def refusal_reasons, do: @refusal_reasons
+
+  @doc """
+  Translates a canonical refusal reason into the string a client on
+  `version` understands. Version 2 speaks the canonical names.
+  """
+  def refusal_reason(reason, 1), do: Map.fetch!(@v1_refusal_reasons, reason)
+  def refusal_reason(reason, 2) when reason in @refusal_reasons, do: reason
 end
