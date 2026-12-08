@@ -10,7 +10,7 @@ the consent export) and a patch bump marks fixes only.
 **1.0.0 means the contracts users depend on are stable, not that the product
 is finished.** Bump to 1.0.0 when all of these hold:
 
-1. **Public launch.** The free tier is open to real users (the roadmap's
+1. **Public launch.** The free plan is open to real users (the roadmap's
    Pre-launch "Must haves" are done).
 2. **Stable external contracts.** The Chrome extension and reactions channel
    protocol (join payload, events) and the `/api` surface change only through a

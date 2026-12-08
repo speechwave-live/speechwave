@@ -7,7 +7,7 @@ Small known issues left over from code reviews live in `docs/techdebt.md`.
 
 ## Pre-launch Tasks
 
-Work required before the free tier can be publicly launched. Items large enough
+Work required before the free plan can be publicly launched. Items large enough
 to warrant a spec/plan should get one when they're ready to be worked.
 
 ### Must haves

@@ -32,7 +32,7 @@ recently-changed rows in memory when rebuilding history.
 - **Notification-consent source reattribution.** `Accounts.grant_consent/3`
   updates only the `source` field (not `granted_at`) when an already-granted
   user re-triggers consent via a different source (e.g. clicks "Notify me"
-  on the pro tier, then later on the enterprise tier). That user's row then
+  on the Pro plan, then later on the Enterprise plan). That user's row then
   moves entirely into the new source's history, backdated to the original
   `granted_at` — misattributing which plan they were interested in during
   the earlier period. `total_signups` (pro + enterprise combined) stays

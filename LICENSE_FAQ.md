@@ -18,8 +18,8 @@ hosted audience participation services, live emoji-casting tools, or similar pro
 
 ## What about the hosted version at speechwave.live?
 
-That is the official hosted service. The free tier is available to anyone.
-Paid tiers (Pro, Organization) are coming soon.
+That is the official hosted service. The free plan is available to anyone.
+Paid plans (Pro, Organization) are coming soon.
 
 ## What about the Chrome extension?
 
