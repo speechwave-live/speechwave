@@ -1,4 +1,4 @@
-defmodule SpeechwaveWeb.UserLive.LoginTest do
+defmodule SpeechwaveWeb.UserLive.SignInTest do
   use SpeechwaveWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
@@ -6,14 +6,14 @@ defmodule SpeechwaveWeb.UserLive.LoginTest do
 
   describe "consent checkbox" do
     test "renders unchecked consent checkbox", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       assert has_element?(view, "#marketing-consent-checkbox")
       refute has_element?(view, "#marketing-consent-checkbox[checked]")
     end
 
     test "submitting with consent checked shows sign-in link sent confirmation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       view
       |> form("#sign-in-link-form", %{
@@ -25,7 +25,7 @@ defmodule SpeechwaveWeb.UserLive.LoginTest do
     end
 
     test "submitting without consent checked also shows confirmation", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       view
       |> form("#sign-in-link-form", %{
@@ -39,12 +39,12 @@ defmodule SpeechwaveWeb.UserLive.LoginTest do
 
   describe "login page" do
     test "renders the sign-in link form", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
       assert has_element?(view, "#sign-in-link-form")
     end
 
     test "shows confirmation after email submit", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       view
       |> form("#sign-in-link-form", %{"user" => %{"email" => "test@example.com"}})
@@ -56,7 +56,7 @@ defmodule SpeechwaveWeb.UserLive.LoginTest do
     test "sends a sign-in link for existing user", %{conn: conn} do
       user = user_fixture()
 
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       view
       |> form("#sign-in-link-form", %{"user" => %{"email" => user.email}})
@@ -65,11 +65,11 @@ defmodule SpeechwaveWeb.UserLive.LoginTest do
       assert has_element?(view, "#sign-in-link-sent")
 
       assert Speechwave.Repo.get_by!(Speechwave.Accounts.UserToken, user_id: user.id).context ==
-               "login"
+               "sign_in"
     end
 
     test "creates a new user and sends sign-in link for unknown email", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       view
       |> form("#sign-in-link-form", %{"user" => %{"email" => "brandnew@example.com"}})
@@ -80,7 +80,7 @@ defmodule SpeechwaveWeb.UserLive.LoginTest do
       assert user
 
       assert Speechwave.Repo.get_by!(Speechwave.Accounts.UserToken, user_id: user.id).context ==
-               "login"
+               "sign_in"
     end
   end
 end

@@ -17,7 +17,7 @@ defmodule SpeechwaveWeb.UserAccountControllerTest do
     do: delete(conn, ~p"/users/account", %{"account" => %{"email" => email}})
 
   describe "DELETE /users/account" do
-    setup :register_and_log_in_user
+    setup :create_and_sign_in_user
 
     test "deletes the account and redirects home with the flash", %{conn: conn, user: user} do
       conn = delete_account(conn, user.email)
@@ -37,7 +37,7 @@ defmodule SpeechwaveWeb.UserAccountControllerTest do
       assert redirected_to(conn) == ~p"/"
 
       conn = get(stale, ~p"/users/settings")
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == ~p"/users/sign-in"
     end
 
     test "broadcasts the extension disconnect for that user", %{conn: conn, user: user} do
@@ -107,7 +107,7 @@ defmodule SpeechwaveWeb.UserAccountControllerTest do
 
   test "an admin cannot delete via a forged request" do
     admin = admin_user_fixture()
-    conn = build_conn() |> log_in_user(admin) |> delete_account(admin.email)
+    conn = build_conn() |> sign_in_user(admin) |> delete_account(admin.email)
 
     assert redirected_to(conn) == ~p"/users/settings"
     assert Phoenix.Flash.get(conn.assigns.flash, :error)
@@ -116,6 +116,6 @@ defmodule SpeechwaveWeb.UserAccountControllerTest do
 
   test "a request without a session is sent to login" do
     conn = delete_account(build_conn(), "someone@example.com")
-    assert redirected_to(conn) == ~p"/users/log-in"
+    assert redirected_to(conn) == ~p"/users/sign-in"
   end
 end

@@ -18,7 +18,7 @@ defmodule SpeechwaveWeb.E2E.SessionAnalyticsTest do
       talk_with_two_finished_sessions_fixture(user)
 
     conn
-    |> log_in_as(user)
+    |> sign_in_as(user)
     |> visit("/sessions/#{session1.id}")
     # The hook drew the chart: ECharts' SVG renderer adds an <svg>.
     |> assert_has("#reaction-timeline svg")
@@ -55,9 +55,9 @@ defmodule SpeechwaveWeb.E2E.SessionAnalyticsTest do
       &click(&1, "#delete-talk-#{talk.id}")
     )
     |> refute_has("#delete-talk-#{talk.id}")
-    |> click_link("Sign out")
+    |> click_link("header a", "Sign out")
     |> visit("/dashboard")
-    |> assert_path("/users/log-in")
+    |> assert_path("/users/sign-in")
   end
 
   # The LiveView tests can't run the .LocalTime hook, so this checks that the
@@ -69,7 +69,7 @@ defmodule SpeechwaveWeb.E2E.SessionAnalyticsTest do
     %{session1: session1} = talk_with_two_finished_sessions_fixture(user)
 
     conn
-    |> log_in_as(user)
+    |> sign_in_as(user)
     |> visit("/sessions/#{session1.id}")
     |> assert_has("#session-start", text: "GMT+13")
     |> refute_has("#session-start", text: "UTC")

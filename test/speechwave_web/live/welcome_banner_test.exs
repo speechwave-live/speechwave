@@ -18,7 +18,7 @@ defmodule SpeechwaveWeb.WelcomeBannerTest do
 
   test "dismissing records welcomed_at and removes the banner", %{conn: conn} do
     user = user_fixture()
-    {:ok, view, _html} = live(log_in_user(conn, user), ~p"/users/settings")
+    {:ok, view, _html} = live(sign_in_user(conn, user), ~p"/users/settings")
 
     assert has_element?(view, "#welcome-banner")
     render_click(element(view, "#welcome-banner-dismiss"))
@@ -29,7 +29,7 @@ defmodule SpeechwaveWeb.WelcomeBannerTest do
 
   test "works from the admin live session (double mount)", %{conn: conn} do
     admin = admin_user_fixture()
-    {:ok, view, _html} = live(log_in_user(conn, admin), ~p"/admin/stats")
+    {:ok, view, _html} = live(sign_in_user(conn, admin), ~p"/admin/stats")
 
     assert has_element?(view, "#welcome-banner")
     render_click(element(view, "#welcome-banner-dismiss"))
@@ -40,7 +40,7 @@ defmodule SpeechwaveWeb.WelcomeBannerTest do
 
   test "dismissing twice keeps the first timestamp", %{conn: conn} do
     user = user_fixture()
-    {:ok, view, _html} = live(log_in_user(conn, user), ~p"/users/settings")
+    {:ok, view, _html} = live(sign_in_user(conn, user), ~p"/users/settings")
 
     render_click(element(view, "#welcome-banner-dismiss"))
 
@@ -54,7 +54,7 @@ defmodule SpeechwaveWeb.WelcomeBannerTest do
 
   test "keeps sudo mode after dismissing", %{conn: conn} do
     user = user_fixture()
-    {:ok, view, _html} = live(log_in_user(conn, user), ~p"/users/settings")
+    {:ok, view, _html} = live(sign_in_user(conn, user), ~p"/users/settings")
 
     # Guard against a vacuous pass: authenticated_at must be set before dismissing.
     before_scope = :sys.get_state(view.pid).socket.assigns.current_scope
@@ -80,12 +80,12 @@ defmodule SpeechwaveWeb.WelcomeBannerTest do
   end
 
   test "signed-in users do have the welcome hook attached", %{conn: conn} do
-    {:ok, view, _html} = live(log_in_user(conn, user_fixture()), ~p"/users/settings")
+    {:ok, view, _html} = live(sign_in_user(conn, user_fixture()), ~p"/users/settings")
     assert welcome_hook?(view)
   end
 
   test "a user with welcomed_at nil sees the banner on dashboard", %{conn: conn} do
-    {:ok, view, _html} = live(log_in_user(conn, user_fixture()), ~p"/dashboard")
+    {:ok, view, _html} = live(sign_in_user(conn, user_fixture()), ~p"/dashboard")
     assert has_element?(view, "#welcome-banner")
   end
 
@@ -94,7 +94,7 @@ defmodule SpeechwaveWeb.WelcomeBannerTest do
     {:ok, user} = Speechwave.Accounts.mark_welcomed(user)
     assert user.welcomed_at
 
-    {:ok, view, _html} = live(log_in_user(conn, user), ~p"/dashboard")
+    {:ok, view, _html} = live(sign_in_user(conn, user), ~p"/dashboard")
     refute has_element?(view, "#welcome-banner")
   end
 end

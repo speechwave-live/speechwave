@@ -12,7 +12,7 @@ defmodule SpeechwaveWeb.UserDataExportControllerTest do
   end
 
   describe "POST /users/settings/export" do
-    setup :register_and_log_in_user
+    setup :create_and_sign_in_user
 
     test "GET /users/settings/export is no longer routed", %{conn: conn} do
       assert conn |> get(~p"/users/settings/export") |> response(404)
@@ -45,7 +45,7 @@ defmodule SpeechwaveWeb.UserDataExportControllerTest do
     test "another user is not affected by this user's cooldown", %{conn: conn} do
       _ = post(conn, ~p"/users/settings/export")
 
-      other = build_conn() |> log_in_user(user_fixture()) |> post(~p"/users/settings/export")
+      other = build_conn() |> sign_in_user(user_fixture()) |> post(~p"/users/settings/export")
       assert response(other, 200)
     end
 
@@ -107,7 +107,7 @@ defmodule SpeechwaveWeb.UserDataExportControllerTest do
   test "a logged-out request redirects to login and sends no file" do
     conn = post(build_conn(), ~p"/users/settings/export")
 
-    assert redirected_to(conn) =~ "/users/log-in"
+    assert redirected_to(conn) =~ "/users/sign-in"
     assert get_resp_header(conn, "content-disposition") == []
   end
 end

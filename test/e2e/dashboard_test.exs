@@ -31,16 +31,16 @@ defmodule SpeechwaveWeb.E2E.DashboardTest do
     )
     |> refute_has("#selected-talk-qr")
     |> refute_has("[id^=delete-talk-]")
-    |> click_link("Sign out")
+    |> click_link("header a", "Sign out")
     |> visit("/dashboard")
-    |> assert_path("/users/log-in")
+    |> assert_path("/users/sign-in")
   end
 
   test "a session cookie gets a user to the dashboard without the sign-in form", %{conn: conn} do
     user = user_fixture()
 
     conn
-    |> log_in_as(user)
+    |> sign_in_as(user)
     |> visit("/dashboard")
     |> assert_has("#talk-form")
     |> assert_has("span", text: user.email)

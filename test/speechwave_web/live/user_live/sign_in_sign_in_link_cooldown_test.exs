@@ -1,4 +1,4 @@
-defmodule SpeechwaveWeb.UserLive.LoginSignInLinkCooldownTest do
+defmodule SpeechwaveWeb.UserLive.SignInSignInLinkCooldownTest do
   use SpeechwaveWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
@@ -30,11 +30,11 @@ defmodule SpeechwaveWeb.UserLive.LoginSignInLinkCooldownTest do
   } do
     email = "cooldown-test@example.com"
 
-    {:ok, view, _html} = live(conn, ~p"/users/log-in")
+    {:ok, view, _html} = live(conn, ~p"/users/sign-in")
     view |> form("#sign-in-link-form", %{"user" => %{"email" => email}}) |> render_submit()
     assert has_element?(view, "#sign-in-link-sent")
 
-    {:ok, view2, _html} = live(conn, ~p"/users/log-in")
+    {:ok, view2, _html} = live(conn, ~p"/users/sign-in")
     view2 |> form("#sign-in-link-form", %{"user" => %{"email" => email}}) |> render_submit()
     assert has_element?(view2, "#sign-in-link-sent")
 
@@ -42,7 +42,7 @@ defmodule SpeechwaveWeb.UserLive.LoginSignInLinkCooldownTest do
 
     login_token_count =
       Repo.aggregate(
-        from(t in UserToken, where: t.user_id == ^user.id and t.context == "login"),
+        from(t in UserToken, where: t.user_id == ^user.id and t.context == "sign_in"),
         :count
       )
 

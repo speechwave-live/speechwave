@@ -9,12 +9,12 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
   test "redirects to login when logged out" do
     conn = build_conn()
     assert {:error, {:redirect, %{to: path}}} = live(conn, ~p"/admin/stats")
-    assert path =~ "/users/log-in"
+    assert path =~ "/users/sign-in"
   end
 
   test "redirects non-admin users to the home page" do
     user = user_fixture()
-    conn = log_in_user(build_conn(), user)
+    conn = sign_in_user(build_conn(), user)
 
     assert {:error, {:redirect, %{to: path}}} = live(conn, ~p"/admin/stats")
     assert path == ~p"/"
@@ -26,7 +26,7 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
     talk = Speechwave.TalksFixtures.talk_fixture(admin)
     Speechwave.TalksFixtures.session_fixture(talk)
 
-    conn = log_in_user(conn, admin)
+    conn = sign_in_user(conn, admin)
     {:ok, view, _html} = live(conn, ~p"/admin/stats")
 
     for id <- ~w(
@@ -43,7 +43,7 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
 
   test "each stat card renders an SVG trend chart", %{conn: conn} do
     admin = admin_user_fixture()
-    conn = log_in_user(conn, admin)
+    conn = sign_in_user(conn, admin)
 
     {:ok, view, _html} = live(conn, ~p"/admin/stats")
 
@@ -54,14 +54,14 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
 
   test "shows an Admin nav link for admin users", %{conn: conn} do
     admin = admin_user_fixture()
-    conn = log_in_user(conn, admin)
+    conn = sign_in_user(conn, admin)
 
     {:ok, view, _html} = live(conn, ~p"/admin/stats")
     assert has_element?(view, "#admin-nav-link")
   end
 
   test "admin sees the consent export form", %{conn: conn} do
-    conn = log_in_user(conn, admin_user_fixture())
+    conn = sign_in_user(conn, admin_user_fixture())
     {:ok, view, _html} = live(conn, ~p"/admin/stats")
 
     assert has_element?(view, "#consent-export")
@@ -81,7 +81,7 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
     user = consented_user_fixture(%{source: "pricing_pro"})
     session_token_fixture(user)
 
-    conn = log_in_user(conn, admin_user_fixture())
+    conn = sign_in_user(conn, admin_user_fixture())
     {:ok, view, _html} = live(conn, ~p"/admin/stats")
 
     assert has_element?(view, "select#export-source")
@@ -95,7 +95,7 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
       today = Date.utc_today()
       month_ago = Date.shift(today, month: -1)
 
-      conn = log_in_user(conn, admin_user_fixture())
+      conn = sign_in_user(conn, admin_user_fixture())
       {:ok, view, _html} = live(conn, ~p"/admin/stats")
 
       assert has_element?(view, ~s(#export-from[value="#{month_ago}"]))
@@ -106,7 +106,7 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
     end
 
     test "checking any time disables the dates and unchecking restores them", %{conn: conn} do
-      conn = log_in_user(conn, admin_user_fixture())
+      conn = sign_in_user(conn, admin_user_fixture())
       {:ok, view, _html} = live(conn, ~p"/admin/stats")
       from = Date.shift(Date.utc_today(), month: -1)
 
@@ -126,7 +126,7 @@ defmodule SpeechwaveWeb.Admin.StatsLiveTest do
     # The deletion log is one shared file, so these tests must not run async.
     setup %{conn: conn} do
       File.rm(DeletionLog.path())
-      %{conn: log_in_user(conn, admin_user_fixture())}
+      %{conn: sign_in_user(conn, admin_user_fixture())}
     end
 
     test "shows bars when the reaper has deleted suspicious users", %{conn: conn} do

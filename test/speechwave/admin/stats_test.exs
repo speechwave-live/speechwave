@@ -116,7 +116,7 @@ defmodule Speechwave.Admin.StatsTest do
           source: "pricing_enterprise"
         )
 
-      _login_only_user = consented_user_fixture(%{source: "login"})
+      _login_only_user = consented_user_fixture(%{source: "sign_in"})
 
       %{pro_signups: pro, enterprise_signups: enterprise, total_signups: total} =
         Stats.notification_signups()

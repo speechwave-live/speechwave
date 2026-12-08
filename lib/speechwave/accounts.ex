@@ -77,15 +77,15 @@ defmodule Speechwave.Accounts do
   Grants consent of the given type for the user.
 
   Idempotent: calling again with the same source is a no-op. Calling with a
-  different source updates the source (e.g. upgrading from "login" to
+  different source updates the source (e.g. upgrading from "sign_in" to
   "pricing_pro" when the user clicks Notify Me). Re-grants after revocation
   record a fresh `granted_at` timestamp.
 
   Options:
-    - `:source` — where consent was collected; defaults to `"login"`.
+    - `:source` — where consent was collected; defaults to `"sign_in"`.
   """
   def grant_consent(%User{} = user, consent_type, opts \\ []) do
-    source = Keyword.get(opts, :source, "login")
+    source = Keyword.get(opts, :source, "sign_in")
     existing = get_consent(user, consent_type)
 
     cond do
@@ -192,7 +192,7 @@ defmodule Speechwave.Accounts do
 
   Returns `{:ok, %{user: user, session_tokens: tokens}}` or
   `{:error, :admin | :confirmation_mismatch | :log_failed}`. The tokens are the
-  login session tokens the user had, captured before the delete removed them,
+  sign-in session tokens the user had, captured before the delete removed them,
   so the caller can end their live connections (see
   `SpeechwaveWeb.UserAuth.disconnect_user/2`).
   """
@@ -239,7 +239,7 @@ defmodule Speechwave.Accounts do
 
   No confirmation step or warning email is needed: the user never proved they
   own the address, so there is nobody we could reliably warn, and an account
-  that never logged in holds nothing worth keeping.
+  that never signed in holds nothing worth keeping.
 
   Each user is erased independently with `erase_user/2`. One that cannot be
   erased (for example because the deletion log is unwritable) is skipped and
@@ -335,33 +335,33 @@ defmodule Speechwave.Accounts do
     :ok
   end
 
-  ## User registration
+  ## User creation
 
   @doc """
-  Registers a user.
+  Creates a user.
 
   ## Examples
 
-      iex> register_user(%{field: value})
+      iex> create_user(%{field: value})
       {:ok, %User{}}
 
-      iex> register_user(%{field: bad_value})
+      iex> create_user(%{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
   """
-  def register_user(attrs) do
+  def create_user(attrs) do
     %User{}
     |> User.email_changeset(attrs)
     |> Repo.insert()
   end
 
   @doc """
-  Returns an existing user by email, or registers a new one.
+  Returns an existing user by email, or creates a new one.
   Used by the sign-in link flow so that submitting an email always succeeds.
   """
-  def register_or_get_user_by_email(email) when is_binary(email) do
+  def get_or_create_user_by_email(email) when is_binary(email) do
     case get_user_by_email(email) do
-      nil -> register_user(%{email: email})
+      nil -> create_user(%{email: email})
       user -> {:ok, user}
     end
   end
@@ -401,7 +401,7 @@ defmodule Speechwave.Accounts do
         Repo.preload(identity, :user).user
 
       nil ->
-        with {:ok, user} <- register_or_get_user_by_email(email),
+        with {:ok, user} <- get_or_create_user_by_email(email),
              {:ok, _identity} <-
                %UserIdentity{}
                |> UserIdentity.changeset(%{provider: provider, uid: uid, user_id: user.id})
@@ -435,7 +435,7 @@ defmodule Speechwave.Accounts do
 
   @doc """
   Links an OAuth identity directly to an existing user.
-  Used by the settings connect flow where the logged-in user is already known.
+  Used by the settings connect flow where the signed-in user is already known.
   """
   def link_identity_to_user(%User{} = user, provider, uid) do
     %UserIdentity{}
@@ -547,7 +547,7 @@ defmodule Speechwave.Accounts do
   @doc """
   Logs the user in by sign-in link token. The token is single-use and deleted on success.
   """
-  def login_user_by_sign_in_link(token) do
+  def redeem_sign_in_link(token) do
     case UserToken.verify_sign_in_link_token_query(token) do
       {:ok, query} ->
         case Repo.one(query) do
@@ -582,13 +582,13 @@ defmodule Speechwave.Accounts do
   end
 
   @doc """
-  Delivers the sign-in link login instructions to the given user.
+  Delivers the sign-in link instructions to the given user.
   """
-  def deliver_login_instructions(%User{} = user, sign_in_link_url_fun)
+  def deliver_sign_in_instructions(%User{} = user, sign_in_link_url_fun)
       when is_function(sign_in_link_url_fun, 1) do
-    {encoded_token, user_token} = UserToken.build_email_token(user, "login")
+    {encoded_token, user_token} = UserToken.build_email_token(user, "sign_in")
     Repo.insert!(user_token)
-    UserNotifier.deliver_login_instructions(user, sign_in_link_url_fun.(encoded_token))
+    UserNotifier.deliver_sign_in_instructions(user, sign_in_link_url_fun.(encoded_token))
   end
 
   @doc """

@@ -8,13 +8,13 @@
 
 ## Scale
 
-17 API routes · 7 database models · 1 library files · 1 middleware layers · 9 environment variables
+19 API routes · 7 database models · 1 library files · 1 middleware layers · 9 environment variables
 
 ## Subsystems
 
-- **[Auth](./auth.md)** — 2 routes — touches: auth
+- **[Auth](./auth.md)** — 3 routes — touches: auth
 - **[Audience_load](./audience_load.md)** — 3 routes
-- **[Router.ex](./router.ex.md)** — 10 routes — touches: auth
+- **[Router.ex](./router.ex.md)** — 11 routes — touches: auth
 - **[Infra](./infra.md)** — 2 routes — touches: auth
 
 **Database:** ecto, 7 models — see [database.md](./database.md)

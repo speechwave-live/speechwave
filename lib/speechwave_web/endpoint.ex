@@ -13,7 +13,7 @@ defmodule SpeechwaveWeb.Endpoint do
 
   @doc """
   The `Plug.Session` options, so browser tests can build a session cookie for
-  a logged-in user (see `SpeechwaveWeb.E2ECase.log_in_as/2`).
+  a signed-in user (see `SpeechwaveWeb.E2ECase.sign_in_as/2`).
   """
   def session_options, do: @session_options
 

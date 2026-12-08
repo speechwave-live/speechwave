@@ -9,13 +9,13 @@ defmodule SpeechwaveWeb.DashboardLiveTest do
 
   setup %{conn: conn} do
     user = user_fixture()
-    %{conn: log_in_user(conn, user), user: user}
+    %{conn: sign_in_user(conn, user), user: user}
   end
 
   test "redirects to login when unauthenticated", %{conn: _conn} do
     conn = build_conn()
     {:error, {:redirect, %{to: path}}} = live(conn, "/dashboard")
-    assert path =~ "/users/log"
+    assert path =~ "/users/sign-in"
   end
 
   test "renders new talk form", %{conn: conn} do

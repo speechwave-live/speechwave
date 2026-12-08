@@ -10,7 +10,7 @@ defmodule SpeechwaveWeb.UserAccountController do
   The typed email is checked again here by `Accounts.delete_account/2`; the
   disabled button on the Settings page is only a convenience. On success every
   live connection of the user is ended, the session is cleared and the user
-  lands on the home page logged out.
+  lands on the home page signed out.
   """
   def delete(conn, params) do
     user = conn.assigns.current_scope.user
@@ -27,7 +27,7 @@ defmodule SpeechwaveWeb.UserAccountController do
 
         conn
         |> put_flash(:info, "Your account and its data have been deleted.")
-        |> UserAuth.log_out_user()
+        |> UserAuth.sign_out_user()
 
       {:error, reason} ->
         conn

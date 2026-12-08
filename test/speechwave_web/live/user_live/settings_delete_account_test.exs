@@ -8,7 +8,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsDeleteAccountTest do
   alias Speechwave.Repo
 
   defp settings_view(conn, user) do
-    {:ok, view, _html} = conn |> log_in_user(user) |> live(~p"/users/settings")
+    {:ok, view, _html} = conn |> sign_in_user(user) |> live(~p"/users/settings")
     view
   end
 

@@ -32,7 +32,7 @@ defmodule SpeechwaveWeb.Router do
   end
 
   # ---------------------------------------------------------------------------
-  # Authenticated routes — require login
+  # Authenticated routes — require sign in
   # ---------------------------------------------------------------------------
 
   scope "/", SpeechwaveWeb do
@@ -80,7 +80,7 @@ defmodule SpeechwaveWeb.Router do
   end
 
   # ---------------------------------------------------------------------------
-  # Auth routes (login — no auth required)
+  # Auth routes (sign in — no auth required)
   # ---------------------------------------------------------------------------
 
   scope "/", SpeechwaveWeb do
@@ -88,7 +88,7 @@ defmodule SpeechwaveWeb.Router do
 
     live_session :current_user,
       on_mount: [{SpeechwaveWeb.UserAuth, :mount_current_scope}] do
-      live "/users/log-in", UserLive.Login, :new
+      live "/users/sign-in", UserLive.SignIn, :new
       live "/pricing", PricingLive
     end
 
@@ -97,10 +97,15 @@ defmodule SpeechwaveWeb.Router do
     # Temporary alias so sign-in emails sent before the rename still work.
     # Remove after the next release (links expire after 15 minutes).
     get "/users/magic_link/:token", UserSessionController, :sign_in_link
+    delete "/users/sign-out", UserSessionController, :delete
+
+    # DEPRECATED: pre-rename paths, kept so old bookmarks and already-open pages
+    # keep working. Remove after a few releases once traffic to them has dried up.
+    get "/users/log-in", UserSessionController, :legacy_sign_in_redirect
     delete "/users/log-out", UserSessionController, :delete
   end
 
-  # OAuth routes — accessible authenticated or not (login + connect flows)
+  # OAuth routes — accessible authenticated or not (sign in + connect flows)
   scope "/auth", SpeechwaveWeb do
     pipe_through :browser
 

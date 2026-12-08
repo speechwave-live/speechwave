@@ -18,14 +18,14 @@ defmodule Speechwave.AccountsFixtures do
     {:ok, user} =
       attrs
       |> valid_user_attributes()
-      |> Accounts.register_user()
+      |> Accounts.create_user()
 
     user
   end
 
   def consented_user_fixture(consent_opts \\ %{}) do
     user = user_fixture()
-    source = Map.get(consent_opts, :source, "login")
+    source = Map.get(consent_opts, :source, "sign_in")
     {:ok, _} = Speechwave.Accounts.grant_consent(user, "marketing_email", source: source)
     user
   end
@@ -46,7 +46,7 @@ defmodule Speechwave.AccountsFixtures do
   end
 
   def generate_user_sign_in_link_token(user) do
-    {encoded_token, user_token} = Accounts.UserToken.build_email_token(user, "login")
+    {encoded_token, user_token} = Accounts.UserToken.build_email_token(user, "sign_in")
     Speechwave.Repo.insert!(user_token)
     {encoded_token, user_token.token}
   end

@@ -9,7 +9,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
     test "renders settings page", %{conn: conn} do
       {:ok, _lv, html} =
         conn
-        |> log_in_user(user_fixture())
+        |> sign_in_user(user_fixture())
         |> live(~p"/users/settings")
 
       assert html =~ "Change Email"
@@ -17,7 +17,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
     end
 
     test "has a download my data form that posts to the export route", %{conn: conn} do
-      {:ok, lv, _html} = conn |> log_in_user(user_fixture()) |> live(~p"/users/settings")
+      {:ok, lv, _html} = conn |> sign_in_user(user_fixture()) |> live(~p"/users/settings")
 
       assert has_element?(
                lv,
@@ -28,7 +28,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
     end
 
     test "admins get the download link too", %{conn: conn} do
-      {:ok, lv, _html} = conn |> log_in_user(admin_user_fixture()) |> live(~p"/users/settings")
+      {:ok, lv, _html} = conn |> sign_in_user(admin_user_fixture()) |> live(~p"/users/settings")
 
       assert has_element?(lv, "#download-my-data")
     end
@@ -37,15 +37,15 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       assert {:error, redirect} = live(conn, ~p"/users/settings")
 
       assert {:redirect, %{to: path, flash: flash}} = redirect
-      assert path == ~p"/users/log-in"
-      assert %{"error" => "You must log in to access this page."} = flash
+      assert path == ~p"/users/sign-in"
+      assert %{"error" => "You must sign in to access this page."} = flash
     end
   end
 
   describe "update email form" do
     setup %{conn: conn} do
       user = user_fixture()
-      %{conn: log_in_user(conn, user), user: user}
+      %{conn: sign_in_user(conn, user), user: user}
     end
 
     test "updates the user email", %{conn: conn, user: user} do
@@ -97,7 +97,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
   describe "connected accounts" do
     setup %{conn: conn} do
       user = user_fixture()
-      %{conn: log_in_user(conn, user), user: user}
+      %{conn: sign_in_user(conn, user), user: user}
     end
 
     test "shows connected accounts section", %{conn: conn} do
@@ -132,7 +132,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
   describe "API key section" do
     setup %{conn: conn} do
       user = user_fixture()
-      %{conn: log_in_user(conn, user), user: user}
+      %{conn: sign_in_user(conn, user), user: user}
     end
 
     test "shows the user's api_key in a read-only field", %{conn: conn, user: user} do
@@ -171,7 +171,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
           Accounts.deliver_user_update_email_instructions(%{user | email: email}, user.email, url)
         end)
 
-      %{conn: log_in_user(conn, user), token: token, email: email, user: user}
+      %{conn: sign_in_user(conn, user), token: token, email: email, user: user}
     end
 
     test "updates the user email once", %{conn: conn, user: user, token: token, email: email} do
@@ -205,16 +205,16 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       conn = build_conn()
       {:error, redirect} = live(conn, ~p"/users/settings/confirm-email/#{token}")
       assert {:redirect, %{to: path, flash: flash}} = redirect
-      assert path == ~p"/users/log-in"
+      assert path == ~p"/users/sign-in"
       assert %{"error" => message} = flash
-      assert message == "You must log in to access this page."
+      assert message == "You must sign in to access this page."
     end
   end
 
   describe "extension settings form" do
     setup %{conn: conn} do
       user = user_fixture()
-      %{conn: log_in_user(conn, user), user: user}
+      %{conn: sign_in_user(conn, user), user: user}
     end
 
     test "renders the tuning module's default percent when unset", %{conn: conn} do

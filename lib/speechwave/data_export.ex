@@ -6,7 +6,7 @@ defmodule Speechwave.DataExport do
   `build/2` returns a plain map that is encoded to `speechwave_data.json`.
   Its shape is described by `priv/data_export/speechwave_data.schema.json`.
 
-  Deliberately left out: the API key and login tokens (credentials), and
+  Deliberately left out: the API key and sign-in tokens (credentials), and
   individual reactions with their times and participant keys. Reactions describe
   audience members, not the account holder, so they are summarised as counts.
   """

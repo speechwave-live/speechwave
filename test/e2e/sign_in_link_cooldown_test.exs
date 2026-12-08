@@ -18,7 +18,7 @@ defmodule SpeechwaveWeb.E2E.SignInLinkCooldownTest do
 
   defp request_sign_in_link(conn, email) do
     conn
-    |> visit("/users/log-in")
+    |> visit("/users/sign-in")
     |> fill_in("Email address", with: email)
     |> click_button("Send sign-in link")
     |> assert_has("#sign-in-link-sent")

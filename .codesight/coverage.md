@@ -1,6 +1,6 @@
 # Test Coverage
 
-> **71%** of routes and models are covered by tests
+> **74%** of routes and models are covered by tests
 > 63 test files found
 
 ## Covered Routes
@@ -11,6 +11,8 @@
 - GET:/privacy
 - DELETE:/users/account
 - POST:/users/settings/export
+- DELETE:/users/sign-out
+- GET:/users/log-in
 - DELETE:/users/log-out
 - WS:error
 

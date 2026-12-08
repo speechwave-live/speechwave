@@ -39,7 +39,7 @@ defmodule SpeechwaveWeb.PricingLive do
                 <p class="text-sm text-steel">No credit card required.</p>
               </div>
               <a
-                href={~p"/users/log-in"}
+                href={~p"/users/sign-in"}
                 class="block w-full text-center py-2.5 px-4 bg-ink text-canvas rounded-full text-sm font-medium hover:bg-charcoal transition-colors mb-8"
               >
                 Get started free
@@ -270,8 +270,8 @@ defmodule SpeechwaveWeb.PricingLive do
       &(url(~p"/users/sign-in-link/#{&1}") <>
           "?" <> URI.encode_query(%{"updates" => "true", "notify" => plan}))
 
-    case Accounts.register_or_get_user_by_email(email) do
-      {:ok, user} -> Accounts.deliver_login_instructions(user, url_fun)
+    case Accounts.get_or_create_user_by_email(email) do
+      {:ok, user} -> Accounts.deliver_sign_in_instructions(user, url_fun)
       {:error, _} -> nil
     end
 

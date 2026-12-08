@@ -10,11 +10,11 @@ defmodule SpeechwaveWeb.DevLoginController do
   end
 
   def create(conn, %{"email" => email}) when byte_size(email) > 0 do
-    {:ok, user} = Accounts.register_or_get_user_by_email(email)
+    {:ok, user} = Accounts.get_or_create_user_by_email(email)
 
     conn
     |> put_flash(:info, "Logged in as #{user.email}")
-    |> UserAuth.log_in_user(user)
+    |> UserAuth.sign_in_user(user)
   end
 
   def create(conn, %{"user_id" => user_id}) do
@@ -22,6 +22,6 @@ defmodule SpeechwaveWeb.DevLoginController do
 
     conn
     |> put_flash(:info, "Logged in as #{user.email}")
-    |> UserAuth.log_in_user(user)
+    |> UserAuth.sign_in_user(user)
   end
 end

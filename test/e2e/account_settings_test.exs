@@ -18,7 +18,7 @@ defmodule SpeechwaveWeb.E2E.AccountSettingsTest do
 
     conn =
       conn
-      |> log_in_as(user)
+      |> sign_in_as(user)
       |> visit("/users/settings")
       |> assert_has("#email_form")
       |> assert_has("#api-key-display", value: old_key)
@@ -56,9 +56,9 @@ defmodule SpeechwaveWeb.E2E.AccountSettingsTest do
     |> assert_has("#flash-info")
     |> assert_has("#email_form input[name='user[email]']", value: new_email)
     |> visit("/dashboard")
-    |> click_link("Sign out")
+    |> click_link("header a", "Sign out")
     |> visit("/dashboard")
-    |> assert_path("/users/log-in")
+    |> assert_path("/users/sign-in")
   end
 
   describe "on a phone-sized screen" do
@@ -69,7 +69,7 @@ defmodule SpeechwaveWeb.E2E.AccountSettingsTest do
       user = user_fixture() |> Ecto.Changeset.change(is_admin: true) |> Repo.update!()
 
       conn
-      |> log_in_as(user)
+      |> sign_in_as(user)
       |> visit("/users/settings")
       |> assert_has("#regenerate-api-key-btn")
       |> evaluate(

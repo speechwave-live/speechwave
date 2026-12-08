@@ -30,11 +30,11 @@ config :speechwave, SpeechwaveWeb.Endpoint,
 config :speechwave, Speechwave.Mailer, adapter: Swoosh.Adapters.Test
 
 # SignInLinkCooldown's ETS-backed cooldowns are wall-clock and global (BEAM-wide),
-# which would make login_test.exs's async, repeated-email submissions
+# which would make sign_in_test.exs's async, repeated-email submissions
 # flaky. SignInLinkCooldown itself is covered directly by
 # test/speechwave/sign_in_link_cooldown_test.exs, and
-# test/speechwave_web/live/user_live/login_sign_in_link_cooldown_test.exs
-# temporarily re-enables this flag to test the UserLive.Login wiring.
+# test/speechwave_web/live/user_live/sign_in_sign_in_link_cooldown_test.exs
+# temporarily re-enables this flag to test the UserLive.SignIn wiring.
 # See docs/specs/2026-06-11-magic-link-auth-throttle-design.md.
 config :speechwave, :sign_in_link_cooldown_enabled, false
 

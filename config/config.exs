@@ -17,7 +17,7 @@ config :speechwave, :scopes,
     schema_type: :id,
     schema_table: :users,
     test_data_fixture: Speechwave.AccountsFixtures,
-    test_setup_helper: :register_and_log_in_user
+    test_setup_helper: :create_and_sign_in_user
   ]
 
 config :speechwave,
@@ -44,7 +44,7 @@ config :speechwave, SpeechwaveWeb.Endpoint,
 # at the `config/runtime.exs`.
 config :speechwave, Speechwave.Mailer, adapter: Swoosh.Adapters.Local
 
-# Applies the Sign-in link cooldown to UserLive.Login submissions by email and client IP.
+# Applies the Sign-in link cooldown to UserLive.SignIn submissions by email and client IP.
 # See docs/specs/2026-06-11-magic-link-auth-throttle-design.md.
 config :speechwave, :sign_in_link_cooldown_enabled, true
 

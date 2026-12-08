@@ -1,4 +1,4 @@
-defmodule SpeechwaveWeb.UserLive.Login do
+defmodule SpeechwaveWeb.UserLive.SignIn do
   use SpeechwaveWeb, :live_view
 
   alias Speechwave.Accounts
@@ -35,7 +35,7 @@ defmodule SpeechwaveWeb.UserLive.Login do
               We sent a sign-in link to <strong>{@submitted_email}</strong>.
               It expires in 15 minutes.
             </p>
-            <.link navigate={~p"/users/log-in"} class="text-sm underline">
+            <.link navigate={~p"/users/sign-in"} class="text-sm underline">
               Try a different email
             </.link>
           </div>
@@ -256,9 +256,9 @@ defmodule SpeechwaveWeb.UserLive.Login do
   end
 
   defp send_sign_in_link(email, url_fun) do
-    case Accounts.register_or_get_user_by_email(email) do
+    case Accounts.get_or_create_user_by_email(email) do
       {:ok, user} ->
-        Accounts.deliver_login_instructions(user, url_fun)
+        Accounts.deliver_sign_in_instructions(user, url_fun)
 
       {:error, _} ->
         nil

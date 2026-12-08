@@ -12,7 +12,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsEmailPrefsTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/users/settings")
 
       assert has_element?(view, "#email-prefs-section")
@@ -23,7 +23,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsEmailPrefsTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/users/settings")
 
       assert has_element?(view, "#email-prefs-section[data-consented=true]")
@@ -34,7 +34,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsEmailPrefsTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/users/settings")
 
       assert has_element?(view, "#email-prefs-section[data-consented=false]")
@@ -45,7 +45,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsEmailPrefsTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/users/settings")
 
       assert has_element?(view, "#revoke-consent-btn")
@@ -56,7 +56,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsEmailPrefsTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/users/settings")
 
       refute has_element?(view, "#revoke-consent-btn")
@@ -67,7 +67,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsEmailPrefsTest do
 
       {:ok, view, _html} =
         conn
-        |> log_in_user(user)
+        |> sign_in_user(user)
         |> live(~p"/users/settings")
 
       assert has_element?(view, "#email-prefs-section[data-consented=true]")

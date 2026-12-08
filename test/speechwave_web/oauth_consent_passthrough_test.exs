@@ -47,7 +47,7 @@ defmodule SpeechwaveWeb.OAuthConsentPassthroughTest do
 
   describe "login page buttons" do
     test "link to the plain provider URL until the consent box is ticked", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       for provider <- ~w[google microsoft github] do
         assert has_element?(view, ~s(#oauth-buttons a[href="/auth/#{provider}"]))
@@ -63,7 +63,7 @@ defmodule SpeechwaveWeb.OAuthConsentPassthroughTest do
     end
 
     test "go back to the plain URL when the box is unticked again", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/users/log-in")
+      {:ok, view, _html} = live(conn, ~p"/users/sign-in")
 
       view |> form("#sign-in-link-form", user: %{marketing_consent: "true"}) |> render_change()
       view |> form("#sign-in-link-form", user: %{marketing_consent: "false"}) |> render_change()

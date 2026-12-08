@@ -9,6 +9,8 @@
 - `GET` `/consent-export` [auth]
 - `GET` `/users/sign-in-link/:token` params(token) [auth]
 - `GET` `/users/magic_link/:token` params(token) [auth]
+- `DELETE` `/users/sign-out` [auth] ✓
+- `GET` `/users/log-in` [auth] ✓
 - `DELETE` `/users/log-out` [auth] ✓
 - `GET` `/:provider` params(provider) [auth]
 - `GET` `/:provider/callback` params(provider) [auth]
