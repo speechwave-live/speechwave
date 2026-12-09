@@ -97,6 +97,12 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Params with these names show as "[FILTERED]" in Phoenix's request and
+# channel join logs. Setting this replaces Phoenix's default (["password"]),
+# so password stays in the list. The Chrome extension sends its API key as a
+# channel join param, which Phoenix logs at :info.
+config :phoenix, :filter_parameters, ["password", "api_key"]
+
 # Tell Assent to use httpc for TLS when making OAuth requests
 config :assent, http_adapter: {Assent.HTTPAdapter.Httpc, []}
 
