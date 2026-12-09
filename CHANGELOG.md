@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- The server log no longer contains your API key. Before, the Chrome extension's key was written to the log every time it connected to a talk. If you use the extension, regenerate your key in Settings once this release is live, then paste the new one into the extension.
+
 ## [0.9.0] - 2026-12-08
 
 Most of this release renames things so the site, the Chrome extension and the docs all use the same words for the same ideas. Nothing works differently, but a lot of labels and a few addresses changed.

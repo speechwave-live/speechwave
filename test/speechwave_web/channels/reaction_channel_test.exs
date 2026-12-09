@@ -27,6 +27,23 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
     assert {:ok, _, _} = channel_join(socket, talk.slug, user.api_key)
   end
 
+  # Phoenix logs every channel join with its params at :info. The API key is a
+  # credential, so it must be filtered out of that line, as passwords are.
+  test "the join log does not contain the API key", %{socket: socket, talk: talk, user: user} do
+    previous_level = Logger.level()
+    Logger.configure(level: :info)
+    on_exit(fn -> Logger.configure(level: previous_level) end)
+
+    log =
+      ExUnit.CaptureLog.capture_log([level: :info], fn ->
+        assert {:ok, _, _} = channel_join(socket, talk.slug, user.api_key)
+      end)
+
+    assert log =~ "JOINED reactions:#{talk.slug}"
+    assert log =~ ~s("api_key" => "[FILTERED]")
+    refute log =~ user.api_key
+  end
+
   describe "join reply keys" do
     @v1_tuning_keys ~w(default_overlay_size_percent min_overlay_size_percent overlay_margin_px)a
 
