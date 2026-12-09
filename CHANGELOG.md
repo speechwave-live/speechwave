@@ -7,10 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-08
+
+Most of this release renames things so the site, the Chrome extension and the docs all use the same words for the same ideas. Nothing works differently, but a lot of labels and a few addresses changed.
+
+### Added
+
+- The Chrome extension can now tell the server which API version it speaks when it connects. Version 2 uses the new names for the reaction overlay size settings, and for the reasons a connection is refused (`connection_limit_reached` and `monthly_session_limit_reached`). An extension that doesn't say which version it speaks gets version 1, which is unchanged. That includes the extension on the Chrome Web Store today (1.0.1), so it needs no update.
+
 ### Changed
 
-- In the data export, the `sign_in_providers` list is now called `identities`, and each entry has the same fields as before.
-- In the data export, `account.overlay_size_percent` is now called `account.reaction_overlay_size_percent`, and the file's `format_version` is now 3. The value is the same as before.
+- The site now says "sign in" and "sign out" instead of "log in" and "log out", and "sign-in link" instead of "magic link". The sign-in page moved to `/users/sign-in`. The old `/users/log-in` address redirects there, and sign-in links in emails sent before this release still work. You stay signed in through the upgrade.
+- "Browser extension" is now "Chrome extension" everywhere it appears, including the pricing page, dashboard, settings and terms.
+- In settings, "Presentation overlay" is now "Extension settings". Its options are now "Customize reaction overlay size", "Reaction overlay size" and "Fireworks".
+- In session analytics, "Reactions over time" is now "Reaction timeline", "Top reaction" is now "Top emoji", and the count of people who reacted is called "Reacting participants".
+- On the dashboard, the participant limit row now reads "Participant limit per talk", the limit warning now says "Monthly session limit reached", and each talk shows its "Talk slug for the Chrome extension".
+- When a talk is full, the participant page now says "This talk has reached its participant limit" instead of "This talk is full".
+- The privacy policy and terms now use the same words as the rest of the site: speakers, participants, the participant page and sign-in links. What we collect and how we use it hasn't changed.
+- The data export's `format_version` is now 3. The values are the same as before, but some names changed:
+  - The `sign_in_providers` list is now called `identities`, and each entry has the same fields as before.
+  - `account.overlay_size_percent` is now called `account.reaction_overlay_size_percent`.
+  - In each session's reaction summary, `audience_size` is now called `reacting_participants`.
+  - The `org` plan is now called `enterprise`.
+- For admins, "Email consent export" is now "Consent export", and the consent source `login` is now `sign_in`, including in existing records. The suspicious users chart now reads "Suspicious users deleted per day".
+
+### Fixed
+
+- The pricing page now lists the data export as a Free plan feature. Every plan can download its data, but the page listed it as a Pro feature.
 
 ## [0.8.0] - 2026-11-27
 
