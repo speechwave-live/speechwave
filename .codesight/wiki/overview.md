@@ -35,4 +35,4 @@ Changes to these files have the widest blast radius across the codebase:
 - `NODE_ENV` — `assets/js/app.js`
 
 ---
-_Back to [index.md](./index.md) · Generated 2026-12-08_
+_Back to [index.md](./index.md) · Generated 2026-12-09_
