@@ -26,5 +26,5 @@ Rules for agents:
 
 - Skip any issue labeled `blocked-on-release` when picking up `ready-for-agent` work, even if it is otherwise fully specified.
 - When applying the label, add a comment that says why the issue has to wait, such as "needs API v2 clients to migrate first".
-- The label also exists in the Chrome extension repo, for extension work that waits on a server release. The extension repo has no copy of this file, so these rules apply there too.
+- The label also exists in the Chrome extension repo, for extension work that waits on a server release. The extension repo has its own copy of these rules in `docs/agents/triage-labels.md`.
 - After a release ships, list the blocked issues in both repos with `gh issue list --label blocked-on-release` (add `--repo speechwave-live/chrome-extension` for the extension), remove the label from each one that's now unblocked, and re-check its triage label in case the release changed the plan.
