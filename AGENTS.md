@@ -67,6 +67,8 @@ Use `get_docs` to access documentation and the `get_source_location` tool to fin
 
 ## Agent skills
 
+When a skill says to call the `code-review` skill (as `mattpocock-skills:implement` does), invoke `mattpocock-skills:code-review`. The bare name `code-review` runs Claude Code's built-in review instead.
+
 ### Issue tracker
 
 GitHub Issues for `speechwave-live/speechwave` (server), via the `gh` CLI. The Chrome extension and docs site are separate repos with their own trackers. See `docs/agents/issue-tracker.md`.
