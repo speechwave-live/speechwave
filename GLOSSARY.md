@@ -22,6 +22,14 @@ _Avoid_: Presenter, host. A Speaker is one role a User can have; use User when t
 One live run of a Talk, from the moment the speaker starts it until it ends.
 _Avoid_: TalkSession, live talk, run. Unqualified "session" never means a signed-in browser; say Browser session.
 
+**Session label**:
+The name a Session shows on the Dashboard and in Session analytics. It is "Session N" until the Speaker renames it.
+_Avoid_: Session name, Session title
+
+**Dashboard**:
+The page where a Speaker creates and manages their Talks and Sessions.
+_Avoid_: Home, My talks, Talks page
+
 **Active session**:
 A Session that has started and has not yet ended or expired. A Talk has at most one.
 _Avoid_: Open session
@@ -62,7 +70,7 @@ _Avoid_: Overlay (unqualified, since other overlays will follow), float overlay,
 
 **Fireworks**:
 A burst animation the Reaction overlay plays when the Audience converges on the same emoji. A Speaker can turn it off.
-_Avoid_: Burst, Fireworks mode, Fireworks animations
+_Avoid_: Burst, Fireworks mode, Fireworks animations, Firework (singular)
 
 ### Analytics
 
@@ -232,7 +240,7 @@ _Avoid_: Throttle, Export rate limit, Download limit
 
 **Chrome extension**:
 The add-on a Speaker installs in Chrome. It connects to a Talk with their API key and draws the Reaction overlay over their Google Slides.
-_Avoid_: Browser extension, Speechwave extension, Extension (unqualified)
+_Avoid_: Browser extension, Speechwave extension, Extension (unqualified, except inside the Chrome extension's own popup, store listing and README, where it is the only extension in view)
 
 **API version**:
 The revision of the contract between a client and Speechwave that the client declares when it connects. A client that declares none is on the first version. It changes only what is said on the wire, never what Speechwave does.
