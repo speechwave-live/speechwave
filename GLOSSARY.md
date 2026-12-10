@@ -7,12 +7,16 @@ Speechwave lets a speaker's audience react with emoji during a talk, then shows 
 ### Talks and sessions
 
 **Talk**:
-A named event a Speaker creates, with a permanent URL that all its Sessions share.
+A named event a Speaker creates, with a permanent Talk URL that all its Sessions share.
 _Avoid_: Presentation (the slide deck in Google Slides, PowerPoint or Keynote, which Speechwave never stores)
 
+**Talk URL**:
+The permanent address of a Talk, which Participants open to reach its Participant page and which all its Sessions share.
+_Avoid_: Audience URL, talk link, participant URL
+
 **Talk slug**:
-The short name in a Talk's permanent URL. A Speaker enters it in the Chrome extension to connect to that Talk.
-_Avoid_: Talk code, Talk ID, Slug (unqualified)
+The short name at the end of a Talk URL. A Speaker enters it in the Chrome extension to connect to that Talk.
+_Avoid_: Talk code, Talk ID, Slug (unqualified, until "Talk slug" has been said once on the same page)
 
 **Speaker**:
 The person giving a Talk, who owns it and starts its Sessions. "Presenter view" is Google Slides' own name for a screen mode and is not this term.
@@ -43,11 +47,11 @@ Everyone listening to a Talk, whether or not they use Speechwave. Speechwave nev
 _Avoid_: Attendees, viewers, crowd
 
 **Participant**:
-A member of the Audience who has joined a Talk by opening its URL.
+A member of the Audience who has joined a Talk by opening its Talk URL.
 _Avoid_: Attendee, viewer, audience member
 
 **Participant page**:
-The page a Participant uses to take part in a Session, at the Talk's permanent URL.
+The page a Participant uses to take part in a Session, at the Talk URL.
 _Avoid_: Reaction page, audience page, attendee page, talk page
 
 **Place**:
@@ -58,7 +62,7 @@ _Avoid_: Slot, seat
 
 **Reaction**:
 One emoji sent by a Participant during a Session. It is counted in the Session's analytics and shown live to the Speaker (through the Chrome extension) and to every Participant (on the Participant page).
-_Avoid_: Tap, response, vote
+_Avoid_: Tap (as a noun for the Reaction; tapping is just the gesture), response, vote
 
 **Reaction cooldown**:
 The short wait after a Participant sends a Reaction before they can send another. A Reaction sent during the Reaction cooldown is ignored.
@@ -97,6 +101,10 @@ _Avoid_: Slide 0, untracked reactions, general bucket
 **Top emoji**:
 The emoji sent most often in a Session, shown in Session analytics with how many times it was sent.
 _Avoid_: Top reaction, most popular reaction, favorite emoji
+
+**Top slide**:
+The slide that got the most Reactions in a Session, shown in Session analytics.
+_Avoid_: Best slide, hottest slide
 
 **Session comparison**:
 A side-by-side view in Session analytics of two Sessions of the same Talk, showing each one's Reactions slide by slide.
@@ -240,7 +248,7 @@ _Avoid_: Throttle, Export rate limit, Download limit
 
 **Chrome extension**:
 The add-on a Speaker installs in Chrome. It connects to a Talk with their API key and draws the Reaction overlay over their Google Slides.
-_Avoid_: Browser extension, Speechwave extension, Extension (unqualified, except inside the Chrome extension's own popup, store listing and README, where it is the only extension in view)
+_Avoid_: Browser extension, Speechwave extension, Extension (unqualified, except inside the Chrome extension's own popup, store listing and README, where it is the only extension in view, or once "Chrome extension" has been said on the same page)
 
 **API version**:
 The revision of the contract between a client and Speechwave that the client declares when it connects. A client that declares none is on the first version. It changes only what is said on the wire, never what Speechwave does.
