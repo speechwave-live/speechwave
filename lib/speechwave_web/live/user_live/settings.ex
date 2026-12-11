@@ -121,21 +121,39 @@ defmodule SpeechwaveWeb.UserLive.Settings do
       <div class="space-y-2">
         <h3 class="font-semibold text-base-content">Extension settings</h3>
         <p class="text-sm text-base-content/70">
-          Controls the reaction overlay in the Speechwave Chrome extension.
-          Applies the next time you connect during a talk.
+          Controls how the Chrome extension shows reactions over your slides.
+          Changes apply the next time you connect during a talk.
         </p>
         <.form
           for={@extension_settings_form}
           id="extension_settings_form"
           phx-submit="update_extension_settings"
           phx-change="validate_extension_settings"
+          class="space-y-6 pt-2"
         >
-          <.input
-            field={@extension_settings_form[:customize_reaction_overlay_size]}
-            type="checkbox"
-            label="Customize reaction overlay size"
-          />
           <%!--
+            Each setting gets its own subhead and description so the checkbox
+            that unlocks the slider reads as part of the same setting, and so
+            "Fireworks" is explained instead of appearing as a bare checkbox.
+          --%>
+          <section
+            id="reaction-overlay-size-setting"
+            class="space-y-1"
+            aria-labelledby="reaction-overlay-size-heading"
+          >
+            <h4 id="reaction-overlay-size-heading" class="text-sm font-semibold text-base-content">
+              Reaction overlay size
+            </h4>
+            <p class="text-sm text-base-content/70">
+              How much of the slide the reaction overlay covers. Leave this off to use
+              the default ({@tuning.default_reaction_overlay_size_percent}%).
+            </p>
+            <.input
+              field={@extension_settings_form[:customize_reaction_overlay_size]}
+              type="checkbox"
+              label="Use a custom size"
+            />
+            <%!--
             Deliberately not `disabled={...}`: a disabled range input is
             excluded from native form serialization, so the very phx-change
             event that flips "customize" on would submit no
@@ -148,28 +166,36 @@ defmodule SpeechwaveWeb.UserLive.Settings do
             maybe_clear_reaction_overlay_size_percent/1 is what actually decides
             whether that value gets persisted.
           --%>
-          <% customizing? =
-            Phoenix.HTML.Form.normalize_value(
-              "checkbox",
-              @extension_settings_form[:customize_reaction_overlay_size].value
-            ) %>
-          <.input
-            field={@extension_settings_form[:reaction_overlay_size_percent]}
-            type="range"
-            min={@tuning.min_reaction_overlay_size_percent}
-            max="100"
-            label={"Reaction overlay size (#{@extension_settings_form[:reaction_overlay_size_percent].value}%)"}
-            class={["range range-primary w-full", !customizing? && "opacity-50 pointer-events-none"]}
-            error_class="range-error"
-            phx-debounce="100"
-            tabindex={if !customizing?, do: "-1"}
-            aria-disabled={to_string(!customizing?)}
-          />
-          <.input
-            field={@extension_settings_form[:fireworks_enabled]}
-            type="checkbox"
-            label="Fireworks"
-          />
+            <% customizing? =
+              Phoenix.HTML.Form.normalize_value(
+                "checkbox",
+                @extension_settings_form[:customize_reaction_overlay_size].value
+              ) %>
+            <.input
+              field={@extension_settings_form[:reaction_overlay_size_percent]}
+              type="range"
+              min={@tuning.min_reaction_overlay_size_percent}
+              max="100"
+              label={"Size (#{@extension_settings_form[:reaction_overlay_size_percent].value}%)"}
+              class={["range range-primary w-full", !customizing? && "opacity-50 pointer-events-none"]}
+              error_class="range-error"
+              phx-debounce="100"
+              tabindex={if !customizing?, do: "-1"}
+              aria-disabled={to_string(!customizing?)}
+            />
+          </section>
+          <section id="fireworks-setting" class="space-y-1" aria-labelledby="fireworks-heading">
+            <h4 id="fireworks-heading" class="text-sm font-semibold text-base-content">Fireworks</h4>
+            <p class="text-sm text-base-content/70">
+              Plays a fireworks animation when many people in the audience send the
+              same emoji.
+            </p>
+            <.input
+              field={@extension_settings_form[:fireworks_enabled]}
+              type="checkbox"
+              label="Play Fireworks"
+            />
+          </section>
           <.button id="save-extension-settings-btn" variant="primary" phx-disable-with="Saving...">
             Save
           </.button>

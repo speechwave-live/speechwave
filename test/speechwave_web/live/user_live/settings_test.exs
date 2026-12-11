@@ -219,8 +219,13 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
 
     test "renders the tuning module's default percent when unset", %{conn: conn} do
       default = Speechwave.ExtensionTuning.current().default_reaction_overlay_size_percent
-      {:ok, _lv, html} = live(conn, ~p"/users/settings")
-      assert html =~ "Reaction overlay size (#{default}%)"
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      assert has_element?(
+               lv,
+               "label[for=user_reaction_overlay_size_percent]",
+               "Size (#{default}%)"
+             )
     end
 
     test "updates overlay size and fireworks toggle", %{conn: conn, user: user} do
@@ -264,8 +269,45 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
     end
 
     test "renders the customize overlay size checkbox", %{conn: conn} do
-      {:ok, _lv, html} = live(conn, ~p"/users/settings")
-      assert html =~ "Customize reaction overlay size"
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      assert has_element?(
+               lv,
+               "#reaction-overlay-size-setting #user_customize_reaction_overlay_size"
+             )
+    end
+
+    test "renames the checkbox labels to fit under the subheads", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      assert has_element?(
+               lv,
+               "label[for=user_customize_reaction_overlay_size]",
+               "Use a custom size"
+             )
+
+      assert has_element?(lv, "label[for=user_fireworks_enabled]", "Play Fireworks")
+    end
+
+    test "groups each setting under its own subsection", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      assert has_element?(lv, "#reaction-overlay-size-setting h4", "Reaction overlay size")
+
+      assert has_element?(
+               lv,
+               "#reaction-overlay-size-setting #user_reaction_overlay_size_percent"
+             )
+
+      assert has_element?(lv, "#fireworks-setting h4", "Fireworks")
+      assert has_element?(lv, "#fireworks-setting #user_fireworks_enabled")
+    end
+
+    test "the overlay size description names the default percent", %{conn: conn} do
+      default = Speechwave.ExtensionTuning.current().default_reaction_overlay_size_percent
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      assert has_element?(lv, "#reaction-overlay-size-setting p", "the default (#{default}%)")
     end
 
     test "first-time visitor (never customized) sees the checkbox unchecked", %{conn: conn} do
@@ -343,15 +385,15 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       default = Speechwave.ExtensionTuning.current().default_reaction_overlay_size_percent
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
-      html =
-        lv
-        |> form("#extension_settings_form", %{
-          "user" => %{"customize_reaction_overlay_size" => "true"}
-        })
-        |> render_change()
+      lv
+      |> form("#extension_settings_form", %{
+        "user" => %{"customize_reaction_overlay_size" => "true"}
+      })
+      |> render_change()
 
-      assert html =~ "Reaction overlay size (#{default}%)"
-      refute html =~ "Reaction overlay size (%)"
+      label = "label[for=user_reaction_overlay_size_percent]"
+      assert has_element?(lv, label, "Size (#{default}%)")
+      refute has_element?(lv, label, "Size (%)")
     end
 
     test "rejects an overlay size below the tuning minimum", %{conn: conn} do
