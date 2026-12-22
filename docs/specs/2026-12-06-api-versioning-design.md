@@ -12,7 +12,7 @@ Every Chrome extension release goes through Chrome Web Store review, so extensio
 
 The extension declares which **API version** it speaks when it connects. The server remembers it for the connection and speaks that version for every reply on it. A client that declares nothing is on version 1, which is exactly today's contract, so every installed extension keeps working unchanged.
 
-Version 2 carries the two pending renames: the refusal reasons for the Connection limit and the Monthly session limit, and the join reply keys for the Reaction overlay size and its related tuning. The server translates in one place, so version 2 clients get the new names and version 1 clients get the old ones. Future wire changes become server work plus one extension release that opts into the new version.
+Version 2 carries three pending renames: the refusal reasons for the Connection limit and the Monthly session limit, the join reply keys for the Reaction overlay size and its related tuning, and the Fireworks tuning keys (#44). The server translates in one place, so version 2 clients get the new names and version 1 clients get the old ones. Future wire changes become server work plus one extension release that opts into the new version.
 
 A version that the server no longer supports is refused with an explicit reason, so old versions can be deprecated deliberately instead of breaking silently.
 
@@ -78,14 +78,16 @@ Version 1 (today, the default):
 
 - Refusal reasons: `capacity_reached` for the Connection limit and `session_limit_reached` for the Monthly session limit.
 - Join reply `settings.overlay_size_percent`; join reply `tuning` keys `default_overlay_size_percent`, `min_overlay_size_percent`, `overlay_margin_px`.
+- Fireworks join reply `tuning` keys `firework_font_size_ratio`, `firework_center_x_ratio`, `firework_center_y_ratio`, `firework_spread_min_ratio`, `firework_spread_range_ratio`.
 
 Version 2:
 
 - Refusal reasons: `connection_limit_reached` and `monthly_session_limit_reached`.
 - Join reply `settings.reaction_overlay_size_percent`; join reply `tuning` keys `default_reaction_overlay_size_percent`, `min_reaction_overlay_size_percent`, `reaction_overlay_margin_px`.
-- Everything else is the same as version 1, including `fireworks_enabled`, the other tuning keys, the event names, and the `not_found`, `unauthorized` and `failed` reasons.
+- Fireworks join reply `tuning` keys `fireworks_font_size_ratio`, `fireworks_center_x_ratio`, `fireworks_center_y_ratio`, `fireworks_spread_min_ratio`, `fireworks_spread_range_ratio` (#44).
+- Everything else is the same as version 1, including `fireworks_enabled`, the `emoji_*` tuning keys, the event names, and the `not_found`, `unauthorized` and `failed` reasons.
 
-Version 2 is the union of the two renames. An extension can't declare version 2 until it handles both, so the extension work is a single release.
+Version 2 is the union of these renames. An extension can't declare version 2 until it handles all of them, so the extension work is a single release.
 
 ### Naming
 
