@@ -10,7 +10,7 @@ alias Speechwave.Accounts.Scope
 
 [email | _] = System.argv()
 
-{:ok, user} = Accounts.register_or_get_user_by_email(email)
+{:ok, user} = Accounts.get_or_create_user_by_email(email)
 scope = Scope.for_user(user)
 
 # Delete existing emojilove talk if present so this script is re-runnable
