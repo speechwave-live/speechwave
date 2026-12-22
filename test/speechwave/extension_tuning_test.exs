@@ -10,11 +10,11 @@ defmodule Speechwave.ExtensionTuningTest do
     assert is_integer(tuning.min_reaction_overlay_size_percent)
     assert is_integer(tuning.reaction_overlay_margin_px)
     assert is_float(tuning.emoji_font_size_ratio)
-    assert is_float(tuning.firework_font_size_ratio)
-    assert is_float(tuning.firework_center_x_ratio)
-    assert is_float(tuning.firework_center_y_ratio)
-    assert is_float(tuning.firework_spread_min_ratio)
-    assert is_float(tuning.firework_spread_range_ratio)
+    assert is_float(tuning.fireworks_font_size_ratio)
+    assert is_float(tuning.fireworks_center_x_ratio)
+    assert is_float(tuning.fireworks_center_y_ratio)
+    assert is_float(tuning.fireworks_spread_min_ratio)
+    assert is_float(tuning.fireworks_spread_range_ratio)
     assert is_float(tuning.emoji_rise_ratio)
   end
 

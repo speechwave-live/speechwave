@@ -45,7 +45,22 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
   end
 
   describe "join reply keys" do
-    @v1_tuning_keys ~w(default_overlay_size_percent min_overlay_size_percent overlay_margin_px)a
+    # The wire contract for each API version, written out literally so a test
+    # can't pass by repeating the code's own renames.
+    @v1_tuning_keys ~w(
+      default_overlay_size_percent min_overlay_size_percent overlay_margin_px
+      emoji_font_size_ratio emoji_rise_ratio
+      firework_font_size_ratio firework_center_x_ratio firework_center_y_ratio
+      firework_spread_min_ratio firework_spread_range_ratio
+    )a
+
+    @v2_tuning_keys ~w(
+      default_reaction_overlay_size_percent min_reaction_overlay_size_percent
+      reaction_overlay_margin_px
+      emoji_font_size_ratio emoji_rise_ratio
+      fireworks_font_size_ratio fireworks_center_x_ratio fireworks_center_y_ratio
+      fireworks_spread_min_ratio fireworks_spread_range_ratio
+    )a
 
     for {label, params} <- [{"v1 (no version)", %{}}, {"v1", %{"api_version" => 1}}] do
       test "#{label} gets the original key names", %{socket: socket, talk: talk, user: user} do
@@ -59,21 +74,24 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
                  fireworks_enabled: true
                }
 
-        # Exactly today's v1 tuning: the three renamed keys under their old
-        # names, every other key untouched.
-        {renamed, unchanged} =
-          Map.split(tuning, [
-            :default_reaction_overlay_size_percent,
-            :min_reaction_overlay_size_percent,
-            :reaction_overlay_margin_px
-          ])
+        # Exactly today's v1 tuning keys, each carrying the value of the
+        # canonical key it was renamed from.
+        assert Enum.sort(Map.keys(payload.tuning)) == Enum.sort(@v1_tuning_keys)
 
-        assert payload.tuning ==
-                 Map.merge(unchanged, %{
-                   default_overlay_size_percent: renamed.default_reaction_overlay_size_percent,
-                   min_overlay_size_percent: renamed.min_reaction_overlay_size_percent,
-                   overlay_margin_px: renamed.reaction_overlay_margin_px
-                 })
+        for {v1_key, canonical_key} <- [
+              default_overlay_size_percent: :default_reaction_overlay_size_percent,
+              min_overlay_size_percent: :min_reaction_overlay_size_percent,
+              overlay_margin_px: :reaction_overlay_margin_px,
+              emoji_font_size_ratio: :emoji_font_size_ratio,
+              emoji_rise_ratio: :emoji_rise_ratio,
+              firework_font_size_ratio: :fireworks_font_size_ratio,
+              firework_center_x_ratio: :fireworks_center_x_ratio,
+              firework_center_y_ratio: :fireworks_center_y_ratio,
+              firework_spread_min_ratio: :fireworks_spread_min_ratio,
+              firework_spread_range_ratio: :fireworks_spread_range_ratio
+            ] do
+          assert payload.tuning[v1_key] == Map.fetch!(tuning, canonical_key)
+        end
       end
     end
 
@@ -91,7 +109,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
              }
 
       assert payload.tuning == tuning
-      for key <- @v1_tuning_keys, do: refute(Map.has_key?(payload.tuning, key))
+      assert Enum.sort(Map.keys(payload.tuning)) == Enum.sort(@v2_tuning_keys)
     end
 
     for {label, params, key} <- [

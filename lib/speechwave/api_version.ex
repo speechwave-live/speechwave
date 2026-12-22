@@ -11,8 +11,8 @@ defmodule Speechwave.ApiVersion do
   Version 2 differs from version 1 in two places. Refusal reasons: it speaks
   the canonical `connection_limit_reached` and `monthly_session_limit_reached`
   where version 1 says `capacity_reached` and `session_limit_reached`. Join
-  reply keys: it speaks the canonical `reaction_overlay_*` names where
-  version 1 says `overlay_*`.
+  reply keys: it speaks the canonical `reaction_overlay_*` and `fireworks_*`
+  names where version 1 says `overlay_*` and `firework_*`.
   """
 
   @supported [1, 2]
@@ -41,13 +41,19 @@ defmodule Speechwave.ApiVersion do
   }
 
   # Version 1 join reply key names for the Reaction overlay size settings and
-  # tuning. Version 2 uses the canonical names unchanged.
+  # the Reaction overlay and Fireworks tuning. Version 2 uses the canonical
+  # names unchanged.
   @v1_settings_keys %{reaction_overlay_size_percent: :overlay_size_percent}
 
   @v1_tuning_keys %{
     default_reaction_overlay_size_percent: :default_overlay_size_percent,
     min_reaction_overlay_size_percent: :min_overlay_size_percent,
-    reaction_overlay_margin_px: :overlay_margin_px
+    reaction_overlay_margin_px: :overlay_margin_px,
+    fireworks_font_size_ratio: :firework_font_size_ratio,
+    fireworks_center_x_ratio: :firework_center_x_ratio,
+    fireworks_center_y_ratio: :firework_center_y_ratio,
+    fireworks_spread_min_ratio: :firework_spread_min_ratio,
+    fireworks_spread_range_ratio: :firework_spread_range_ratio
   }
 
   @doc "Versions the server currently speaks."
