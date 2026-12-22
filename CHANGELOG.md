@@ -7,9 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
 ### Security
 
 - The server log no longer contains your API key. Before, the Chrome extension's key was written to the log every time it connected to a talk. If you use the extension, regenerate your key in Settings once this release is live, then paste the new one into the extension.
+
+### Changed
+
+- Each setting in Extension settings now has its own heading and a short description. The reaction overlay size description tells you the default size, and its checkbox is now "Use a custom size". The description under Fireworks explains what the animation does, and its checkbox is now "Play Fireworks".
+- API version 2 now uses `fireworks_*` instead of `firework_*` for the five tuning keys of the fireworks animation that the server sends the Chrome extension when it connects. Version 1 hasn't changed, so the extension on the Chrome Web Store today (1.0.1) needs no update.
+
+### Removed
+
+- The old `/users/magic_link` address for sign-in links is gone. It only served links emailed before 0.9.0, and those expired 15 minutes after they were sent.
 
 ## [0.9.0] - 2026-12-08
 
