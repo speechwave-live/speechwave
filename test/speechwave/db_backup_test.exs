@@ -45,6 +45,14 @@ defmodule Speechwave.DbBackupTest do
   # VACUUM INTO cannot run inside a transaction, so run outside the sandbox.
   defp run_now, do: Sandbox.unboxed_run(Repo, fn -> DbBackup.run_now() end)
 
+  # The setup turns retries off so failing uploads fail at once. This leaves the
+  # retry choice to DbBackup, without the wait between attempts.
+  defp use_production_retries do
+    config = Application.fetch_env!(:speechwave, DbBackup)
+    req_options = [plug: {Req.Test, DbBackup}, retry_delay: 0]
+    Application.put_env(:speechwave, DbBackup, Keyword.put(config, :req_options, req_options))
+  end
+
   defp read_user_ids(sqlite_binary) do
     path = Path.join(System.tmp_dir!(), "uploaded_#{System.unique_integer([:positive])}.db")
     File.write!(path, sqlite_binary)
@@ -92,6 +100,34 @@ defmodule Speechwave.DbBackupTest do
 
     assert log =~ "Backup of backup/speechwave.db failed"
     assert_received {:put, "/bucket/backup/deletions.db", _}
+  end
+
+  # Fly suspends the machine between backups, which kills the pooled connection
+  # to storage. The first upload after it wakes then fails with "socket closed".
+  test "retries an upload whose connection was closed" do
+    use_production_retries()
+    test_pid = self()
+
+    Req.Test.expect(DbBackup, &Req.Test.transport_error(&1, :closed))
+
+    Req.Test.expect(DbBackup, fn conn ->
+      send(test_pid, {:put, conn.request_path})
+      Plug.Conn.send_resp(conn, 200, "")
+    end)
+
+    log = capture_log(fn -> run_now() end)
+
+    assert_received {:put, "/bucket/backup/speechwave.db"}
+    refute log =~ "Backup of backup/speechwave.db failed"
+  end
+
+  test "logs an error when the connection keeps closing" do
+    use_production_retries()
+    Req.Test.stub(DbBackup, &Req.Test.transport_error(&1, :closed))
+
+    log = capture_log(fn -> run_now() end)
+
+    assert log =~ "Backup of backup/speechwave.db failed: socket closed"
   end
 
   test "scrubs ids older than 30 days before uploading the log" do

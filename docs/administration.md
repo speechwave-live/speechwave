@@ -27,6 +27,12 @@ connect to the running production node via a remote IEx console:
 fly ssh console --app speechwave --pty -C "/app/bin/speechwave remote"
 ```
 
+Before you connect, open a participant page (`https://speechwave.live/t/<slug>`)
+in a browser tab and leave it open. Fly suspends the machine when it has no web
+traffic, and an open console doesn't count, so without the tab the console can
+freeze and stop taking input. If that happens, close the terminal tab, or run
+`pkill -f "fly ssh console"` from another one. The app is not affected.
+
 Then in IEx:
 
 ```elixir
@@ -55,6 +61,10 @@ This uses `VACUUM INTO` to produce a consistent snapshot of the live database, t
 ```sh
 fly logs --app speechwave | grep DbBackup
 ```
+
+`run_now()` returns `:ok` even when an upload fails, so look for
+`Uploaded backup/speechwave.db`. An upload that hits a dropped connection is
+retried up to three times and logs a warning for each retry.
 
 ## How to download a copy of the database for analysis
 

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The hourly database backup no longer fails when the connection to storage has dropped since the last one. It now tries the upload again.
 - Text on the participant page is readable again. "Tap to react", the line under the talk title and the message shown when a talk is full were pale gray on a near-white background.
 
 ## [0.10.0] - 2026-12-22
