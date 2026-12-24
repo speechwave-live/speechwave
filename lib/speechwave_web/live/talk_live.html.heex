@@ -2,22 +2,25 @@
   <div class="participant-page p-6 max-w-md mx-auto">
     <h1 class="text-2xl font-bold mb-2">{@talk.title}</h1>
     <%= if @place == :full do %>
-      <div id="talk-full" class="rounded-lg border border-gray-600 p-4 flex flex-col gap-3">
+      <div
+        id="talk-full"
+        class="rounded-lg border border-hairline bg-canvas p-4 flex flex-col gap-3"
+      >
         <h2 class="text-lg font-semibold">This talk has reached its participant limit</h2>
-        <p class="text-gray-300">
+        <p class="text-steel">
           It has reached its limit of {@participant_limit} people connected at once.
           The page isn't broken. When someone leaves, a place opens up.
         </p>
         <a
           id="try-again"
           href={~p"/t/#{@talk.slug}"}
-          class="self-start rounded-md bg-white px-4 py-2 font-semibold text-gray-900 hover:bg-gray-200"
+          class="self-start rounded-md bg-ink px-4 py-2 font-semibold text-canvas hover:bg-charcoal"
         >
           Try again
         </a>
       </div>
     <% else %>
-      <p class="text-gray-300 mb-6">React live! Your emoji appears on the speaker's screen</p>
+      <p class="text-steel mb-6">React live! Your emoji appears on the speaker's screen</p>
 
       <div
         id="emoji-stream"
@@ -44,7 +47,7 @@
             </button>
           <% end %>
         </div>
-        <span class="cooldown-label text-sm text-gray-300">Tap to react</span>
+        <span class="cooldown-label text-sm text-steel">Tap to react</span>
       </div>
     <% end %>
   </div>
