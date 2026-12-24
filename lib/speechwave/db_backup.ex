@@ -95,6 +95,11 @@ defmodule Speechwave.DbBackup do
         "#{storage.url}/#{storage.bucket}/#{key}",
         [
           body: File.read!(path),
+          # Req only retries GET and HEAD by default. Fly suspends the machine
+          # between backups, which leaves a dead connection in the pool, so the
+          # first upload after it wakes fails with "socket closed". Retrying is
+          # safe: the PUT writes the same file to the same key.
+          retry: :transient,
           aws_sigv4: [
             access_key_id: storage.access_key_id,
             secret_access_key: storage.secret_access_key,
