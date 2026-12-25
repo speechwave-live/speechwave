@@ -613,7 +613,7 @@ defmodule Speechwave.Accounts do
     User.extension_settings_changeset(user, attrs)
   end
 
-  @doc "Updates a user's extension settings (overlay size percent, fireworks toggle)."
+  @doc "Updates a user's extension settings (Reaction overlay size percent, fireworks toggle)."
   def update_extension_settings(%User{} = user, attrs) do
     user
     |> User.extension_settings_changeset(attrs)

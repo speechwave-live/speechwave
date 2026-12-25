@@ -228,7 +228,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
              )
     end
 
-    test "updates overlay size and fireworks toggle", %{conn: conn, user: user} do
+    test "updates Reaction overlay size and fireworks toggle", %{conn: conn, user: user} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
       # The slider is only visually/interactively disabled for a user who has
@@ -268,7 +268,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       assert html =~ "Extension settings saved."
     end
 
-    test "renders the customize overlay size checkbox", %{conn: conn} do
+    test "renders the customize Reaction overlay size checkbox", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
       assert has_element?(
@@ -303,7 +303,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       assert has_element?(lv, "#fireworks-setting #user_fireworks_enabled")
     end
 
-    test "the overlay size description names the default percent", %{conn: conn} do
+    test "the Reaction overlay size description names the default percent", %{conn: conn} do
       default = Speechwave.ExtensionTuning.current().default_reaction_overlay_size_percent
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
@@ -379,9 +379,10 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       refute html =~ ~s(aria-disabled="true")
     end
 
-    test "checking customize overlay size does not blank out the overlay size value", %{
-      conn: conn
-    } do
+    test "checking customize Reaction overlay size does not blank out the Reaction overlay size value",
+         %{
+           conn: conn
+         } do
       default = Speechwave.ExtensionTuning.current().default_reaction_overlay_size_percent
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 
@@ -396,7 +397,7 @@ defmodule SpeechwaveWeb.UserLive.SettingsTest do
       refute has_element?(lv, label, "Size (%)")
     end
 
-    test "rejects an overlay size below the tuning minimum", %{conn: conn} do
+    test "rejects a Reaction overlay size below the tuning minimum", %{conn: conn} do
       min = Speechwave.ExtensionTuning.current().min_reaction_overlay_size_percent
       {:ok, lv, _html} = live(conn, ~p"/users/settings")
 

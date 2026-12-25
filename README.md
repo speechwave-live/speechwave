@@ -12,7 +12,7 @@ Speechwave gives conference speakers live emoji reactions from their audience. A
 2. The speaker starts a session from the extension (or via the channel), and reactions are persisted with a slide number
 3. Attendees scan the QR code, land on `/t/<slug>`, and tap emojis
 4. Reactions broadcast in real time via Phoenix PubSub
-5. The Chrome extension, connected to the same talk slug, shows a floating emoji overlay on Google Slides. When enough attendees send the same emoji at once, a fireworks burst animation plays
+5. The Chrome extension, connected to the same talk slug, shows a floating Reaction overlay on Google Slides. When enough attendees send the same emoji at once, a fireworks burst animation plays
 6. After the talk, the analytics view shows per-slide reaction breakdowns; sessions from the same talk can be compared side by side
 
 For a full explainer on the technical implementation, see [this explainer](https://docs.speechwave.live/dev/explainer/index.html). For the story of writing the project (the whys and the bugs), see [this blog post](https://tracyatteberry.com/posts/speechwave/).
