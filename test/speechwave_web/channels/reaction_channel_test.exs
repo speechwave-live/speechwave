@@ -6,7 +6,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
   import Speechwave.AccountsFixtures
   import Speechwave.TalksFixtures
 
-  alias Speechwave.{DbBackup, DeletionLog, Plans}
+  alias Speechwave.Plans
 
   setup do
     user = user_fixture()
@@ -467,53 +467,6 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
       ref = push(joined, "slide_changed", %{"slide" => 0})
       assert_reply ref, :ok
       assert_receive %Phoenix.Socket.Broadcast{event: "slide_changed", payload: %{slide: 0}}, 500
-    end
-  end
-
-  describe "database backup" do
-    setup context do
-      original = Application.fetch_env!(:speechwave, DbBackup)
-
-      Application.put_env(:speechwave, DbBackup,
-        storage: [
-          url: "http://storage.test",
-          bucket: "bucket",
-          access_key_id: "key",
-          secret_access_key: "secret"
-        ],
-        req_options: [plug: {Req.Test, DbBackup}, retry: false],
-        tmp_dir: System.tmp_dir!()
-      )
-
-      Req.Test.set_req_test_to_shared(context)
-
-      on_exit(fn ->
-        Application.put_env(:speechwave, DbBackup, original)
-        Req.Test.set_req_test_to_private(context)
-        File.rm(DeletionLog.path())
-      end)
-    end
-
-    # The main database can't be snapshotted here, because VACUUM INTO refuses
-    # to run inside the sandbox's transaction. The deletion log is backed up in
-    # the same run and is a separate file, so its upload shows a backup ran.
-    test "stopping a session starts a backup", %{socket: socket, talk: talk, user: user} do
-      test_pid = self()
-
-      Req.Test.stub(DbBackup, fn conn ->
-        send(test_pid, {:put, conn.request_path})
-        Plug.Conn.send_resp(conn, 200, "")
-      end)
-
-      :ok = DeletionLog.record(1, :self)
-      {:ok, _, channel} = channel_join(socket, talk.slug, user.api_key)
-      session = session_fixture(talk)
-      start_supervised!(DbBackup)
-
-      ref = push(channel, "stop_session", %{"session_id" => session.id})
-
-      assert_reply ref, :ok
-      assert_receive {:put, "/bucket/backup/deletions.db"}, 1000
     end
   end
 end

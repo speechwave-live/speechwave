@@ -17,7 +17,7 @@ defmodule Speechwave.DeletionLog do
 
   Only `record/3` ever creates the file. A lost `deletions.db` must stay
   visibly missing: if a read, the start-up scrub or a backup quietly created an
-  empty one, the hourly backup would overwrite the good copy in object storage
+  empty one, the next backup would overwrite the good copy in object storage
   with it.
 
   This module talks to SQLite through `Exqlite.Sqlite3` directly instead of an
@@ -90,7 +90,7 @@ defmodule Speechwave.DeletionLog do
 
   @doc """
   Like `scrub/1`, but a failure is logged as a warning instead of returned.
-  For callers that must carry on regardless (app boot, the hourly backup, a
+  For callers that must carry on regardless (app boot, a backup, a
   deletion that has already been recorded).
   """
   def scrub_logging_errors do

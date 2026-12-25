@@ -5,7 +5,7 @@
 
 > 15 routes (3 inferred) + 3 ws | 7 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 7 events | 77% test coverage
 > **Token savings:** this file is ~2,500 tokens. Without it, AI exploration would cost ~23,300 tokens. **Saves ~20,700 tokens per conversation.**
-> **Last scanned:** 2026-12-25 17:53 — re-run after significant changes
+> **Last scanned:** 2026-12-25 17:55 — re-run after significant changes
 
 ---
 
@@ -134,10 +134,10 @@
 
 ## Most Imported Files (change these carefully)
 
-- `lib/speechwave/accounts_fixtures.ex` — imported by **29** files
+- `lib/speechwave/accounts_fixtures.ex` — imported by **30** files
 - `lib/speechwave_web/conn_case.ex` — imported by **23** files
 - `lib/speechwave/accounts.ex` — imported by **22** files
-- `lib/speechwave/talks_fixtures.ex` — imported by **16** files
+- `lib/speechwave/talks_fixtures.ex` — imported by **17** files
 - `lib/speechwave/repo.ex` — imported by **15** files
 - `lib/speechwave/data_case.ex` — imported by **15** files
 - `lib/speechwave/.ex` — imported by **14** files
@@ -147,8 +147,8 @@
 - `lib/speechwave/deletion_log.ex` — imported by **9** files
 - `lib/speechwave/accounts/user.ex` — imported by **7** files
 - `lib/speechwave/talks.ex` — imported by **6** files
+- `lib/speechwave/plans.ex` — imported by **6** files
 - `lib/speechwave/accounts/.ex` — imported by **5** files
-- `lib/speechwave/plans.ex` — imported by **5** files
 - `lib/speechwave_web/user_auth.ex` — imported by **5** files
 - `lib/speechwave/talks/talk.ex` — imported by **4** files
 - `lib/speechwave/talks/.ex` — imported by **3** files
@@ -157,10 +157,10 @@
 
 ## Import Map (who imports what)
 
-- `lib/speechwave/accounts_fixtures.ex` ← `test/speechwave/accounts/suspicious_user_reaper_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/accounts_test.exs`, `test/speechwave/admin/consent_export_test.exs`, `test/speechwave/admin/stats_test.exs` +24 more
+- `lib/speechwave/accounts_fixtures.ex` ← `test/speechwave/accounts/suspicious_user_reaper_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/accounts_test.exs`, `test/speechwave/admin/consent_export_test.exs`, `test/speechwave/admin/stats_test.exs` +25 more
 - `lib/speechwave_web/conn_case.ex` ← `test/speechwave_web/components/layouts_test.exs`, `test/speechwave_web/controllers/admin/consent_export_controller_test.exs`, `test/speechwave_web/controllers/browser_session_controller_test.exs`, `test/speechwave_web/controllers/error_html_test.exs`, `test/speechwave_web/controllers/error_json_test.exs` +18 more
 - `lib/speechwave/accounts.ex` ← `lib/speechwave/accounts/suspicious_user_reaper.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave_web/channels/reaction_channel.ex`, `lib/speechwave_web/controllers/browser_session_controller.ex`, `lib/speechwave_web/controllers/dev_login_controller.ex` +17 more
-- `lib/speechwave/talks_fixtures.ex` ← `test/e2e/participant_reconnect_test.exs`, `test/e2e/reaction_flow_test.exs`, `test/e2e/session_analytics_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/admin/consent_export_test.exs` +11 more
+- `lib/speechwave/talks_fixtures.ex` ← `test/e2e/participant_reconnect_test.exs`, `test/e2e/reaction_flow_test.exs`, `test/e2e/session_analytics_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/admin/consent_export_test.exs` +12 more
 - `lib/speechwave/repo.ex` ← `lib/speechwave/accounts.ex`, `lib/speechwave/admin/consent_export.ex`, `lib/speechwave/admin/stats.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave/reactions.ex` +10 more
 - `lib/speechwave/data_case.ex` ← `test/scripts/extension_e2e_test.exs`, `test/speechwave/accounts/suspicious_user_reaper_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/accounts_test.exs`, `test/speechwave/admin/consent_export_test.exs` +10 more
 - `lib/speechwave/.ex` ← `lib/speechwave_web/live/pricing_live.ex`, `lib/speechwave_web/live/session_analytics_live.ex`, `lib/speechwave_web/live/talk_live.ex`, `priv/repo/reset_password.exs`, `priv/repo/seeds.exs` +9 more
@@ -185,7 +185,7 @@
 # Test Coverage
 
 > **77%** of routes and models are covered by tests
-> 64 test files found
+> 66 test files found
 
 ## Covered Routes
 

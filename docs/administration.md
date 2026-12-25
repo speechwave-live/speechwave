@@ -52,12 +52,12 @@ model — a successful send just gives the user a new way in.
 
 The `DbBackup` GenServer backs up both databases:
 
-- as soon as a speaker stops a session
+- as soon as a speaker stops a session, or an unstopped session expires after 4 hours
 - when the last good backup is an hour old, checked once a minute
 - five minutes after the app starts, for the first backup after a deploy or restart
 - five minutes after a backup that failed
 
-None of this runs while Fly has the machine suspended, which happens soon after the last visitor leaves. If a backup is overdue when the next visit wakes the machine, it runs within about a minute, as long as the machine stays awake that long. So with no visitors, the copy in storage can be more than an hour old. It still has every session a speaker stopped, as long as that backup finished. Other changes made just before a suspend, such as a new talk or a sign-up, wait for the next visit.
+None of this runs while Fly has the machine suspended, which happens soon after the last visitor leaves. If a backup is overdue when the next visit wakes the machine, it runs within about a minute, as long as the machine stays awake that long. So with no visitors, the copy in storage can be more than an hour old. It still has every session a speaker stopped, as long as that backup finished. A session nobody stopped, and other changes made just before a suspend, such as a new talk or a sign-up, wait for the next visit.
 
 ## How to perform a manual backup
 
@@ -113,7 +113,7 @@ It deletes again every user whose id is in the log, returns how many it removed,
 
 **Restoring a whole Fly volume snapshot** also rolls `deletions.db` back, so deletions made since the snapshot are missing from it. Do this instead:
 
-1. Before restoring, download `backup/deletions.db` from Tigris to a scratch file (same `aws s3 cp` recipe as above). Do it first: once the restored volume boots, the first backup can overwrite the Tigris copy with the older log within 5 minutes, or sooner if a session is stopped.
+1. Before restoring, download `backup/deletions.db` from Tigris to a scratch file (same `aws s3 cp` recipe as above). Do it first: once the restored volume boots, the first backup can overwrite the Tigris copy with the older log within 5 minutes, or sooner if a session ends.
 2. Restore the snapshot and start the app.
 3. Run `Speechwave.Accounts.reapply_recorded_deletions(["/path/to/downloaded-deletions.db"])`. Ids from the downloaded file are applied too and also recorded in the live log. A path that does not exist raises.
 
