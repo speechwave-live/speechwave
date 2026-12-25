@@ -48,9 +48,20 @@ verified-routes sigil) since there's no router/endpoint context available in
 a bare remote console. There's no session or password to invalidate in this
 model — a successful send just gives the user a new way in.
 
+## When backups run
+
+The `DbBackup` GenServer backs up both databases:
+
+- as soon as a speaker stops a session
+- when the last good backup is an hour old, checked once a minute
+- five minutes after the app starts, for the first backup after a deploy or restart
+- five minutes after a backup that failed
+
+None of this runs while Fly has the machine suspended, which happens soon after the last visitor leaves. If a backup is overdue when the next visit wakes the machine, it runs within about a minute, as long as the machine stays awake that long. So with no visitors, the copy in storage can be more than an hour old. It still has every session a speaker stopped, as long as that backup finished. Other changes made just before a suspend, such as a new talk or a sign-up, wait for the next visit.
+
 ## How to perform a manual backup
 
-The `DbBackup` GenServer runs automatically every hour. To trigger an immediate backup, connect to the IEx console (see above) and call:
+To trigger an immediate backup, connect to the IEx console (see above) and call:
 
 ```elixir
 Speechwave.DbBackup.run_now()
@@ -62,8 +73,8 @@ This uses `VACUUM INTO` to produce a consistent snapshot of the live database, t
 fly logs --app speechwave | grep DbBackup
 ```
 
-`run_now()` returns `:ok` even when an upload fails, so look for
-`Uploaded backup/speechwave.db`. An upload that hits a dropped connection is
+`run_now()` returns `:error` if either backup failed, and the log says which
+one and why. An upload that hits a dropped connection is
 retried up to three times and logs a warning for each retry.
 
 ## How to download a copy of the database for analysis
@@ -88,7 +99,7 @@ Set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in your environment from the
 
 ## Deleted accounts and restoring from a backup
 
-Users delete their own accounts from Settings. The user row goes (talks, sessions, reactions, consents, identities and tokens go with it through the foreign keys) and the user's id is written to a separate SQLite file, `deletions.db`, next to `speechwave.db` on the volume (`DELETIONS_DATABASE_PATH` overrides the location; by default it sits beside `DATABASE_PATH`). The file holds only an id and a deletion time. Ids older than 30 days are set to NULL at each deploy, at each deletion and before each hourly backup, leaving only the time. The file is created by the first recorded deletion.
+Users delete their own accounts from Settings. The user row goes (talks, sessions, reactions, consents, identities and tokens go with it through the foreign keys) and the user's id is written to a separate SQLite file, `deletions.db`, next to `speechwave.db` on the volume (`DELETIONS_DATABASE_PATH` overrides the location; by default it sits beside `DATABASE_PATH`). The file holds only an id and a deletion time. Ids older than 30 days are set to NULL at each deploy, at each deletion and before each backup, leaving only the time. The file is created by the first recorded deletion.
 
 The log is separate because a restore of `speechwave.db` would otherwise roll the log back with it. A normal restore does not touch `deletions.db`.
 
@@ -102,11 +113,11 @@ It deletes again every user whose id is in the log, returns how many it removed,
 
 **Restoring a whole Fly volume snapshot** also rolls `deletions.db` back, so deletions made since the snapshot are missing from it. Do this instead:
 
-1. Before restoring, download `backup/deletions.db` from Tigris to a scratch file (same `aws s3 cp` recipe as above). Do it first: once the restored volume boots, the hourly backup can overwrite the Tigris copy with the older log within 5 minutes.
+1. Before restoring, download `backup/deletions.db` from Tigris to a scratch file (same `aws s3 cp` recipe as above). Do it first: once the restored volume boots, the first backup can overwrite the Tigris copy with the older log within 5 minutes, or sooner if a session is stopped.
 2. Restore the snapshot and start the app.
 3. Run `Speechwave.Accounts.reapply_recorded_deletions(["/path/to/downloaded-deletions.db"])`. Ids from the downloaded file are applied too and also recorded in the live log. A path that does not exist raises.
 
-**If `deletions.db` is lost** (volume replaced, file deleted), the app does not create an empty one: only recording a deletion creates the file, and the backup skips `deletions.db` while the file is missing, so the good copy in Tigris is not overwritten. Download `backup/deletions.db` into place before the first new deletion, or pass it to `reapply_recorded_deletions/1` as above. The first deletion after the loss creates a fresh, nearly empty log, and the next hourly backup would then overwrite Tigris with it, so do the restore before anyone deletes an account.
+**If `deletions.db` is lost** (volume replaced, file deleted), the app does not create an empty one: only recording a deletion creates the file, and the backup skips `deletions.db` while the file is missing, so the good copy in Tigris is not overwritten. Download `backup/deletions.db` into place before the first new deletion, or pass it to `reapply_recorded_deletions/1` as above. The first deletion after the loss creates a fresh, nearly empty log, and the next backup would then overwrite Tigris with it, so do the restore before anyone deletes an account.
 
 Accounts deleted since the backup you restored are the ones this protects. The log has no email or hash by design, so it cannot tell you who was deleted.
 
@@ -115,6 +126,6 @@ Accounts deleted since the backup you restored are the ones this protects. The l
 As of 2026-10-15:
 
 - Fly volume snapshots are daily and expire after 5 days (Fly dashboard setting). They cover the whole volume, including `deletions.db`.
-- The Tigris copy is overwritten every hour at a fixed key. The bucket has soft delete off and no lifecycle rules, and no versioning has been seen.
+- The Tigris copy is overwritten by every backup, at a fixed key (see "When backups run"). The bucket has soft delete off and no lifecycle rules, and no versioning has been seen.
 
 So deleted data leaves every backup in about 5 days. The public promise is 30 days on purpose, to leave room to change retention. Re-check these facts if the storage setup changes, and keep the public wording true.

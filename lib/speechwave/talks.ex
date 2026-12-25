@@ -15,6 +15,7 @@ defmodule Speechwave.Talks do
   import Ecto.Query
 
   alias Speechwave.Accounts.Scope
+  alias Speechwave.DbBackup
   alias Speechwave.Repo
   alias Speechwave.Talks.Session
   alias Speechwave.Talks.Talk
@@ -84,9 +85,13 @@ defmodule Speechwave.Talks do
   end
 
   def stop_session(%Session{} = session) do
-    session
-    |> Session.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
-    |> Repo.update()
+    changeset =
+      Session.changeset(session, %{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+
+    with {:ok, stopped} <- Repo.update(changeset) do
+      DbBackup.session_ended()
+      {:ok, stopped}
+    end
   end
 
   def get_active_session(talk_id) do

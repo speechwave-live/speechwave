@@ -152,4 +152,102 @@ defmodule Speechwave.DbBackupTest do
     refute_received {:put, "/bucket/backup/deletions.db", _}
     refute File.exists?(DeletionLog.path())
   end
+
+  describe "the schedule" do
+    setup :schedule_setup
+
+    test "waits five minutes after boot, then backs up", %{clock: clock} do
+      start_backups(clock)
+      refute_receive {:put, _, _}, 50
+
+      advance(clock, minutes: 5)
+      assert_receive {:put, "/bucket/backup/speechwave.db", _}
+    end
+
+    # While Fly has the machine suspended no timer runs, but the wall clock has
+    # moved on when it wakes. Jumping the clock stands in for that.
+    test "backs up soon after waking when the last backup is an hour old", %{clock: clock} do
+      start_backups(clock)
+      advance(clock, minutes: 5)
+      assert_receive {:put, "/bucket/backup/speechwave.db", _}
+
+      advance(clock, minutes: 59)
+      refute_receive {:put, _, _}, 50
+
+      advance(clock, minutes: 1)
+      assert_receive {:put, "/bucket/backup/speechwave.db", _}
+    end
+
+    test "tries again five minutes after a failed backup", %{clock: clock} do
+      test_pid = self()
+
+      Req.Test.stub(DbBackup, fn conn ->
+        send(test_pid, {:put, conn.request_path, nil})
+        Plug.Conn.send_resp(conn, 500, "boom")
+      end)
+
+      capture_log(fn ->
+        start_backups(clock)
+        advance(clock, minutes: 5)
+        assert_receive {:put, "/bucket/backup/speechwave.db", _}
+        refute_receive {:put, _, _}, 50
+
+        advance(clock, minutes: 5)
+        assert_receive {:put, "/bucket/backup/speechwave.db", _}
+      end)
+    end
+
+    test "backs up when a session ends, without waiting for the hour", %{clock: clock} do
+      start_backups(clock)
+
+      DbBackup.session_ended()
+
+      assert_receive {:put, "/bucket/backup/speechwave.db", _}
+    end
+
+    test "sessions that end during a backup share one further backup", %{clock: clock} do
+      test_pid = self()
+
+      Req.Test.stub(DbBackup, fn conn ->
+        send(test_pid, {:uploading, self()})
+
+        receive do
+          :finish -> Plug.Conn.send_resp(conn, 200, "")
+        end
+      end)
+
+      start_backups(clock)
+      DbBackup.session_ended()
+      assert_receive {:uploading, first}
+
+      DbBackup.session_ended()
+      DbBackup.session_ended()
+      send(first, :finish)
+
+      assert_receive {:uploading, second}
+      send(second, :finish)
+      refute_receive {:uploading, _}, 50
+    end
+  end
+
+  defp schedule_setup(context) do
+    # The backup runs in its own process here, so that process must reach the
+    # HTTP stub, and must use the database outside the sandbox's transaction.
+    Req.Test.set_req_test_to_shared(context)
+    Sandbox.mode(Repo, :auto)
+
+    on_exit(fn ->
+      Sandbox.mode(Repo, :manual)
+      Req.Test.set_req_test_to_private(context)
+    end)
+
+    # A wall clock, in seconds, that only moves when a test moves it.
+    {:ok, clock: :counters.new(1, [])}
+  end
+
+  defp start_backups(clock) do
+    start_supervised!({DbBackup, check_interval: 5, now: fn -> :counters.get(clock, 1) end})
+  end
+
+  defp advance(clock, minutes: minutes), do: :counters.add(clock, 1, minutes * 60)
 end
