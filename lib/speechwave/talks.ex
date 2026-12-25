@@ -15,6 +15,7 @@ defmodule Speechwave.Talks do
   import Ecto.Query
 
   alias Speechwave.Accounts.Scope
+  alias Speechwave.DbBackup
   alias Speechwave.Repo
   alias Speechwave.Talks.Session
   alias Speechwave.Talks.Talk
@@ -84,9 +85,13 @@ defmodule Speechwave.Talks do
   end
 
   def stop_session(%Session{} = session) do
-    session
-    |> Session.changeset(%{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
-    |> Repo.update()
+    changeset =
+      Session.changeset(session, %{ended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
+
+    with {:ok, stopped} <- Repo.update(changeset) do
+      DbBackup.session_ended()
+      {:ok, stopped}
+    end
   end
 
   def get_active_session(talk_id) do
@@ -130,15 +135,17 @@ defmodule Speechwave.Talks do
     timeout_hours = Application.get_env(:speechwave, :session_timeout_hours, 4)
     cutoff = DateTime.add(DateTime.utc_now(), -timeout_hours * 3600, :second)
 
-    from(s in Session, where: is_nil(s.ended_at) and s.started_at < ^cutoff)
-    |> Repo.all()
-    |> Enum.each(fn session ->
+    expired = Repo.all(from s in Session, where: is_nil(s.ended_at) and s.started_at < ^cutoff)
+
+    Enum.each(expired, fn session ->
       expired_at = DateTime.add(session.started_at, timeout_hours * 3600, :second)
 
       session
       |> Session.changeset(%{ended_at: expired_at})
       |> Repo.update()
     end)
+
+    if expired != [], do: DbBackup.session_ended()
 
     :ok
   end
