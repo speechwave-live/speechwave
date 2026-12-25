@@ -75,8 +75,8 @@ new letterbox-math or a new selector.
   SLIDE_REFERENCE_WIDTH, MIN_OVERLAY_SCALE, MAX_OVERLAY_SCALE)` (reference
   width 960px, clamped to [0.4, 2]), computed in `syncOverlayPosition()`
   from the resolved slide/iframe rect and applied to overlay
-  width/height/margins in that same function, and to emoji/firework font
-  size and firework center/spread in `spawnEmoji()`/`spawnFireworks()`.
+  width/height/margins in that same function, and to emoji/Fireworks font
+  size and Fireworks center/spread in `spawnEmoji()`/`spawnFireworks()`.
 - **Follow-up (same day, part 2 — tried and reverted):** first reaction to
   "the box sits higher than it used to" was to stop scaling the margin at
   all (treat it as fixed framing/padding, only scale the box and its
