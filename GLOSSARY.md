@@ -95,7 +95,7 @@ The internal page where an Admin tracks Speechwave's own growth: users, signups,
 _Avoid_: Stats (unqualified), dashboard, Speaker stats, session stats (use Session analytics)
 
 **General reactions**:
-Reactions that aren't tied to a slide, because the Speaker isn't presenting from a source that reports slide numbers. Session analytics groups them as General instead of under a slide.
+Reactions that aren't tied to a slide, because no slide number was available when they were sent: the Speaker hadn't started presenting yet, or is presenting from a source that doesn't report slide numbers. Session analytics groups them as General instead of under a slide.
 _Avoid_: Slide 0, untracked reactions, general bucket
 
 **Top emoji**:
