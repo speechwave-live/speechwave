@@ -52,7 +52,7 @@ new letterbox-math or a new selector.
   returns its rect offset by the iframe's own rect — i.e. the visible
   slide's bounds in top-document coordinates, not the iframe's outer
   letterboxed bounds.
-- `syncOverlayPosition()` anchors the overlay's `left`/`top` to that rect's
+- `syncReactionOverlayPosition()` anchors the overlay's `left`/`top` to that rect's
   bottom-right corner (initially the same 20px/40px margins as the original
   viewport-corner design — the bottom margin was later halved to 20px, see
   part 3 below) and sets `z-index` to `2147483647` (max signed
@@ -61,7 +61,7 @@ new letterbox-math or a new selector.
   present mode still loading), and falls back further to the original
   fixed-viewport-corner behavior when no presentation iframe exists at all
   (plain editor view, not presenting).
-- `getOrCreateOverlay()` re-syncs position on every call, which happens on
+- `getOrCreateReactionOverlay()` re-syncs position on every call, which happens on
   both initial load and immediately before every emoji/fireworks spawn — so
   placement tracks iframe/slide resizing without a dedicated observer or
   timer.
@@ -73,7 +73,7 @@ new letterbox-math or a new selector.
   window made emoji look oversized relative to the slide (and vice versa
   for a large window). Added `overlayScale = clamp(slideWidth /
   SLIDE_REFERENCE_WIDTH, MIN_OVERLAY_SCALE, MAX_OVERLAY_SCALE)` (reference
-  width 960px, clamped to [0.4, 2]), computed in `syncOverlayPosition()`
+  width 960px, clamped to [0.4, 2]), computed in `syncReactionOverlayPosition()`
   from the resolved slide/iframe rect and applied to overlay
   width/height/margins in that same function, and to emoji/Fireworks font
   size and Fireworks center/spread in `spawnEmoji()`/`spawnFireworks()`.
