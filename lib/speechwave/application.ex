@@ -20,6 +20,7 @@ defmodule Speechwave.Application do
         {Phoenix.PubSub, name: Speechwave.PubSub},
         Speechwave.ReactionCooldown,
         Speechwave.ParticipantPlaces,
+        Speechwave.CurrentSlides,
         Speechwave.SignInLinkCooldown,
         Speechwave.DataExportCooldown,
         Speechwave.Talks.SessionReaper,

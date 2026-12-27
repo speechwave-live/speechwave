@@ -1,7 +1,7 @@
 defmodule SpeechwaveWeb.TalkLive do
   use SpeechwaveWeb, :live_view
 
-  alias Speechwave.{ParticipantPlaces, Plans, ReactionCooldown, Reactions, Talks}
+  alias Speechwave.{CurrentSlides, ParticipantPlaces, Plans, ReactionCooldown, Reactions, Talks}
 
   @uuid_format ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
@@ -39,18 +39,20 @@ defmodule SpeechwaveWeb.TalkLive do
     limit = Plans.limit(:participant_limit, talk.user.plan)
     place = if limit == :unlimited, do: :held, else: :pending
 
-    if place == :held and connected?(socket), do: subscribe(talk)
+    socket =
+      assign(socket,
+        talk: talk,
+        participant_limit: limit,
+        place: place,
+        emojis: @emojis,
+        connection_id: socket.id,
+        client_id: nil,
+        current_slide: 0
+      )
 
-    {:ok,
-     assign(socket,
-       talk: talk,
-       participant_limit: limit,
-       place: place,
-       emojis: @emojis,
-       connection_id: socket.id,
-       client_id: nil,
-       current_slide: 0
-     )}
+    if place == :held and connected?(socket),
+      do: {:ok, subscribe(socket)},
+      else: {:ok, socket}
   end
 
   # The browser sends a random UUID kept in localStorage so a reload or a
@@ -133,8 +135,7 @@ defmodule SpeechwaveWeb.TalkLive do
 
     case ParticipantPlaces.claim(talk.id, socket.assigns.participant_limit, key, self()) do
       :ok ->
-        subscribe(talk)
-        assign(socket, :place, :held)
+        socket |> subscribe() |> assign(:place, :held)
 
       {:error, :full} ->
         # Only the first turn-away of a session is stored. Once the time is
@@ -156,10 +157,14 @@ defmodule SpeechwaveWeb.TalkLive do
   # the same key, so two tabs and reconnects still share one place.
   defp place_key(id), do: :crypto.hash(:sha256, id) |> Base.encode16(case: :lower)
 
-  defp subscribe(talk) do
+  # Subscribes first and reads the current slide second, so a slide change that
+  # lands in between arrives as a message instead of being missed.
+  defp subscribe(%{assigns: %{talk: talk}} = socket) do
     # Not `reactions:<slug>`: that topic carries one message per tap and is for
     # the speaker's extension. Participant pages get the batched stream instead.
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "audience:#{talk.slug}")
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "slides:#{talk.slug}")
+
+    assign(socket, :current_slide, CurrentSlides.get(talk.id))
   end
 end
