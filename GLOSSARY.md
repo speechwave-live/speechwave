@@ -76,6 +76,28 @@ _Avoid_: Overlay (unqualified, since other overlays will follow), float overlay,
 A burst animation the Reaction overlay plays when the Audience converges on the same emoji. A Speaker can turn it off.
 _Avoid_: Burst, Fireworks mode, Fireworks animations, Firework (singular)
 
+### Polls
+
+**Poll**:
+A question with lettered options that a Speaker attaches to a Talk, so its Participants can each pick one. It is set up once and can be used in every Session of that Talk.
+_Avoid_: Question, survey, quiz (which implies a correct answer)
+
+**Vote**:
+One Participant's chosen option in a Poll during a Session.
+_Avoid_: Response, answer, submission, Reaction (a Vote is never counted as one)
+
+**Poll slide**:
+The slide in the Speaker's presentation that shows a Poll's question and options. Its title is what ties it to the Poll.
+_Avoid_: Question slide, voting slide
+
+**Results slide**:
+The slide a Speaker places after a Poll slide and leaves mostly empty, so the Poll results overlay has room.
+_Avoid_: Answer slide, chart slide
+
+**Poll results overlay**:
+The layer the Chrome extension draws over a Results slide to show how the Votes in a Poll were split.
+_Avoid_: Overlay (unqualified), results chart, poll overlay
+
 ### Analytics
 
 **Session analytics**:
