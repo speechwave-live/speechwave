@@ -15,6 +15,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   use Phoenix.Channel
 
   alias Speechwave.Accounts
+  alias Speechwave.CurrentSlides
   alias Speechwave.Plans
   alias Speechwave.Talks
   alias SpeechwaveWeb.Presence
@@ -163,6 +164,9 @@ defmodule SpeechwaveWeb.ReactionChannel do
 
       %{talk_id: talk_id} = session when talk_id == socket.assigns.talk.id ->
         {:ok, _} = Talks.stop_session(session)
+        # The extension may stay connected without ever reporting that it left
+        # its last slide, so don't carry that slide into the next Session.
+        CurrentSlides.put(talk_id, 0)
         {:reply, :ok, socket}
 
       _session ->
@@ -172,6 +176,10 @@ defmodule SpeechwaveWeb.ReactionChannel do
 
   def handle_in("slide_changed", %{"slide" => slide}, socket)
       when is_integer(slide) and slide >= 0 do
+    # Store before broadcasting. TalkLive subscribes before it reads the stored
+    # slide, so a Participant joining right now gets the new number either way.
+    CurrentSlides.put(socket.assigns.talk.id, slide)
+
     SpeechwaveWeb.Endpoint.broadcast!(
       "slides:#{socket.assigns.talk.slug}",
       "slide_changed",

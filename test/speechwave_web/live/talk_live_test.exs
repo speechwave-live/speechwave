@@ -7,7 +7,7 @@ defmodule SpeechwaveWeb.TalkLiveTest do
   import Speechwave.DataCase, only: [hold_connection: 0]
   import Speechwave.TalksFixtures
 
-  alias Speechwave.{Accounts, ParticipantPlaces, Plans, Talks}
+  alias Speechwave.{Accounts, CurrentSlides, ParticipantPlaces, Plans, Talks}
 
   # The test database is SQLite, which hands out the same talk ids again after
   # each test's rollback. Places held by the previous test are freed
@@ -16,6 +16,9 @@ defmodule SpeechwaveWeb.TalkLiveTest do
   setup do
     :ok = Supervisor.terminate_child(Speechwave.Supervisor, ParticipantPlaces)
     {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, ParticipantPlaces)
+    # Current slides are keyed by talk id too, so they can leak the same way.
+    :ok = Supervisor.terminate_child(Speechwave.Supervisor, CurrentSlides)
+    {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, CurrentSlides)
     # Every test taps on the same slug and the batcher is shared, so emoji left
     # pending by an earlier test would join this test's batches.
     :ok = Speechwave.ReactionBatcher.flush()
