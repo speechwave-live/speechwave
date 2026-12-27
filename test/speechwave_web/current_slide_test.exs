@@ -88,8 +88,8 @@ defmodule SpeechwaveWeb.CurrentSlideTest do
     assert ctx.conn |> join_talk(ctx.talk) |> react(ctx.session) == 0
   end
 
-  # Stopping ends the presentation as far as the Session goes, even if the
-  # extension stays connected and never reports leaving its last slide.
+  # The extension can stay connected without ever reporting that it left its
+  # last slide, for example when the Speaker closes the Google Slides tab.
   test "a slide from a stopped Session isn't given to the next Session's Participants", ctx do
     channel = connect_extension(ctx.talk, ctx.user)
     report_slide(channel, 3)
@@ -99,6 +99,29 @@ defmodule SpeechwaveWeb.CurrentSlideTest do
     {:ok, next_session} = Speechwave.Talks.start_session(ctx.talk)
 
     assert ctx.conn |> join_talk(ctx.talk) |> react(next_session) == 0
+  end
+
+  test "stopping a Session that already expired also forgets its slide", ctx do
+    channel = connect_extension(ctx.talk, ctx.user)
+    report_slide(channel, 3)
+    {:ok, _} = Speechwave.Talks.stop_session(ctx.session)
+
+    ref = ChannelTest.push(channel, "stop_session", %{"session_id" => ctx.session.id})
+    ChannelTest.assert_reply(ref, :ok)
+    {:ok, next_session} = Speechwave.Talks.start_session(ctx.talk)
+
+    assert ctx.conn |> join_talk(ctx.talk) |> react(next_session) == 0
+  end
+
+  test "stopping an old Session keeps the slide of the one now running", ctx do
+    channel = connect_extension(ctx.talk, ctx.user)
+    {:ok, running} = Speechwave.Talks.start_session(ctx.talk)
+    report_slide(channel, 3)
+
+    ref = ChannelTest.push(channel, "stop_session", %{"session_id" => ctx.session.id})
+    ChannelTest.assert_reply(ref, :ok)
+
+    assert ctx.conn |> join_talk(ctx.talk) |> react(running) == 3
   end
 
   # The Pro plan has no Participant limit, so its Participants skip the Place

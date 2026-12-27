@@ -160,6 +160,10 @@ defmodule SpeechwaveWeb.ReactionChannel do
         refuse(socket, "not_found")
 
       %{ended_at: ended_at} when not is_nil(ended_at) ->
+        # It expired or was replaced. Forget the slide too, unless a newer
+        # Session is running and still needs it.
+        talk_id = socket.assigns.talk.id
+        if is_nil(Talks.get_active_session(talk_id)), do: CurrentSlides.put(talk_id, 0)
         {:reply, :ok, socket}
 
       %{talk_id: talk_id} = session when talk_id == socket.assigns.talk.id ->

@@ -8,15 +8,15 @@ defmodule Speechwave.CurrentSlides do
   asks this module instead.
 
   A slide belongs to the connection that reported it. When that connection
-  closes, the slide is forgotten, so a number left over from an earlier
-  presentation is never given to someone new. If another connection has reported
+  closes, the slide is forgotten, so its last number is never given to
+  someone who joins later. If another connection has reported
   a slide for the same Talk since, the newer one stays.
 
   The numbers live in memory only. After a restart every Talk is back to 0, the
   value for "no slide number available", until the extension reports a slide.
 
-  Writes go through the GenServer. Reads go straight to its ETS table, so a
-  crowd of Participants joining at once never queues behind one process.
+  Writes go through the GenServer. Reads go straight to its ETS table, so
+  many Participants joining at once never queue behind one process.
   """
   use GenServer
 
@@ -59,4 +59,8 @@ defmodule Speechwave.CurrentSlides do
     :ets.match_delete(@table, {:_, :_, pid})
     {:noreply, MapSet.delete(monitored, pid)}
   end
+
+  # Ignore anything else. Without this clause a stray message would crash the
+  # server and lose every Talk's slide.
+  def handle_info(_message, monitored), do: {:noreply, monitored}
 end
