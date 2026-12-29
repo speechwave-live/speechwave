@@ -87,7 +87,7 @@ One Participant's chosen option in a Poll during a Session.
 _Avoid_: Response, answer, submission, Reaction (a Vote is never counted as one)
 
 **Poll slide**:
-The slide in the Speaker's presentation that shows a Poll's question and options. Its title is what ties it to the Poll.
+The slide in the Speaker's presentation that shows a Poll's question and options. The Poll's title, written on the slide, is what ties the two together. A Poll has one Poll slide in a Session, even if other slides carry the same title.
 _Avoid_: Question slide, voting slide
 
 **Results slide**:
