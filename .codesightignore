@@ -1,0 +1,5 @@
+# codesight doesn't read .gitignore, so list ignored folders here too.
+# No trailing slashes: codesight wouldn't match them.
+docs/internal
+tmp
+priv/static/assets
