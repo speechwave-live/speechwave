@@ -27,7 +27,26 @@ defmodule SpeechwaveWeb.DashboardLive do
      )}
   end
 
-  def handle_params(_params, _uri, socket), do: {:noreply, socket}
+  # PROTOTYPE (issue #58), dev only. Never merge.
+  @prototype Application.compile_env(:speechwave, :dev_routes, false)
+  alias SpeechwaveWeb.DashboardLivePollsPrototype, as: Proto
+
+  def handle_params(params, _uri, socket) do
+    params = if @prototype, do: params, else: %{}
+    socket = Proto.apply_params(params, socket)
+
+    # Open the first Talk so the variants are visible straight away.
+    case socket.assigns do
+      %{proto: %{}, selected_talk: nil, talks: [talk | _]} ->
+        handle_event("show_qr", %{"id" => to_string(talk.id)}, socket)
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("proto:" <> event, params, %{assigns: %{proto: %{}}} = socket),
+    do: {:noreply, Proto.event(event, params, socket)}
 
   def handle_event("validate", %{"talk" => attrs}, socket) do
     slug =

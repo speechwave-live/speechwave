@@ -1,5 +1,11 @@
 <Layouts.app flash={@flash} current_scope={@current_scope}>
-  <div class="min-h-screen bg-gray-50 p-8">
+  <SpeechwaveWeb.DashboardLivePollsPrototype.controls :if={@proto} proto={@proto} />
+  <SpeechwaveWeb.DashboardLivePollsPrototype.page
+    :if={@proto && @proto.page && @selected_talk}
+    proto={@proto}
+    talk={@selected_talk}
+  />
+  <div :if={!(@proto && @proto.page && @selected_talk)} class="min-h-screen bg-gray-50 p-8 pb-40">
     <div class="max-w-4xl mx-auto">
       <div class="flex items-center justify-between mb-8">
         <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
@@ -242,6 +248,8 @@
               </div>
             </div>
 
+            <SpeechwaveWeb.DashboardLivePollsPrototype.panel :if={@proto} proto={@proto} />
+
             <%!-- Sessions Panel --%>
             <div id="sessions-panel" class="mt-4 border-t border-gray-100 pt-4">
               <h3 class="text-sm font-semibold text-gray-600 mb-3">Sessions</h3>
@@ -339,6 +347,11 @@
           </div>
         <% end %>
       </div>
+      <SpeechwaveWeb.DashboardLivePollsPrototype.wide
+        :if={@proto}
+        proto={@proto}
+        talk={@selected_talk}
+      />
     </div>
   </div>
 </Layouts.app>
