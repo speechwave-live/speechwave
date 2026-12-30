@@ -55,6 +55,17 @@ defmodule SpeechwaveWeb.TalkLive do
       else: {:ok, socket}
   end
 
+  # PROTOTYPE (issue #56), dev only. Never merge.
+  @prototype Application.compile_env(:speechwave, :dev_routes, false)
+
+  def handle_params(params, _uri, socket) do
+    params = if @prototype, do: params, else: %{}
+    {:noreply, SpeechwaveWeb.TalkLiveVotingPrototype.apply_params(params, socket)}
+  end
+
+  def handle_event("proto:" <> event, params, %{assigns: %{proto: %{}}} = socket),
+    do: {:noreply, SpeechwaveWeb.TalkLiveVotingPrototype.event(event, params, socket)}
+
   # The browser sends a random UUID kept in localStorage so a reload or a
   # reconnect is still counted as the same person. It is accepted once per
   # connection and only if it looks like a UUID. The Reaction cooldown keeps using
@@ -104,6 +115,11 @@ defmodule SpeechwaveWeb.TalkLive do
 
     {:noreply, socket}
   end
+
+  def handle_info({:proto, _}, %{assigns: %{proto: nil}} = socket), do: {:noreply, socket}
+
+  def handle_info({:proto, msg}, socket),
+    do: {:noreply, SpeechwaveWeb.TalkLiveVotingPrototype.info(msg, socket)}
 
   # Taps reach Participant pages in batches from `Speechwave.ReactionBatcher`, one
   # message per tick, not one per reaction.

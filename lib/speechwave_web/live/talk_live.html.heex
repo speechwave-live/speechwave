@@ -1,4 +1,7 @@
-<Layouts.app flash={@flash}>
+<Layouts.app :if={@proto} flash={@flash} full_width>
+  <SpeechwaveWeb.TalkLiveVotingPrototype.page proto={@proto} talk={@talk} emojis={@emojis} />
+</Layouts.app>
+<Layouts.app :if={!@proto} flash={@flash}>
   <div class="participant-page p-6 max-w-md mx-auto">
     <h1 class="text-2xl font-bold mb-2">{@talk.title}</h1>
     <%= if @place == :full do %>
