@@ -193,15 +193,15 @@ _Avoid_: Welcome message, First-login banner, Onboarding banner, Welcome flash
 ### Plans and pricing
 
 **Plan**:
-What a User's account is entitled to: how many people can be connected to their Talks at once, and how many full Sessions they can run each month. Every User is on exactly one Plan.
+What a User's account is entitled to: how many people can be connected to their Talks at once, how many full Sessions they can run each month, and how many Polls each Talk can have. Every User is on exactly one Plan.
 _Avoid_: Tier, free tier, subscription, package
 
 **Free plan**:
-The Plan every User starts on, at no cost and with no time limit. It caps the Participant limit and the number of Full sessions a User can run each month.
+The Plan every User starts on, at no cost and with no time limit. It has a Participant limit, a Monthly session limit and a Poll limit.
 _Avoid_: Free tier, Basic
 
 **Pro plan**:
-A Paid plan with no Participant limit and no cap on Full sessions.
+A Paid plan with no Participant limit, no Monthly session limit and no Poll limit.
 _Avoid_: Premium, Pro tier
 
 **Enterprise plan**:
@@ -223,6 +223,10 @@ _Avoid_: Complete session, long session, billable session
 **Monthly session limit**:
 The most Full sessions a Plan allows a User to start in a calendar month, resetting on the 1st. Once it is reached, the User can't start another until the next month.
 _Avoid_: Session limit (unqualified), monthly limit, session quota, session cap
+
+**Poll limit**:
+The most Polls a Plan allows a Talk to have set up at once. Deleting a Poll makes room for another, even if past Sessions keep its results.
+_Avoid_: Poll cap, Poll quota, max Polls
 
 **Connection limit**:
 The most Chrome extensions a User can have connected at once, across all their Talks. It is the same on every Plan and exists to stop one account being shared between people.
