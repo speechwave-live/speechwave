@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reactions from people who join in the middle of a slide, or whose page reloads or reconnects, now count toward the slide being shown. Before, session analytics listed them under General until the speaker changed slides.
 - The hourly database backup no longer fails when the connection to storage has dropped since the last one. It now tries the upload again.
 - Text on the participant page is readable again. "Tap to react", the line under the talk title and the message shown when a talk is full were pale gray on a near-white background.
+- The privacy policy now says correctly when the Chrome extension sends the current slide number. It sends it whenever it's connected to a talk, not only while a session is active. The extension itself hasn't changed.
 
 ## [0.10.0] - 2026-12-22
 
