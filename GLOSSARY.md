@@ -101,16 +101,20 @@ _Avoid_: Overlay (unqualified), results chart, poll overlay
 ### Analytics
 
 **Session analytics**:
-What a Speaker sees about one Session after the fact: reaction totals, how many Participants reacted, and a breakdown by slide. It has its own page for that Session.
+What a Speaker sees about one Session after the fact: reaction totals, how many Participants reacted or voted, the results of each Poll, and a breakdown by slide. It has its own page for that Session.
 _Avoid_: Analytics page, analytics dashboard, per-slide analytics (the slide breakdown is one part of it), stats
 
 **Reacting participants**:
 The number of distinct Participants who sent at least one Reaction in a Session. It counts people, not Reactions, and can be lower than the number of Participants who joined.
 _Avoid_: Audience count, People reacting, reactors, unique users
 
+**Voting participants**:
+The number of distinct Participants who cast at least one Vote in a Session. It counts people, not Votes, and is separate from Reacting participants: someone who did both is counted in each.
+_Avoid_: Voters, turnout (Speechwave doesn't know how many Participants could have voted), respondents
+
 **Reaction timeline**:
-The part of Session analytics that shows how many Reactions arrived over the course of a Session, with the peak and each slide's first Reaction marked.
-_Avoid_: Reactions over time, timeline chart, activity graph
+The part of Session analytics that shows how many Reactions arrived over the course of a Session, with the peak, each slide's first Reaction and each Poll's first opening marked. Votes are not drawn on it.
+_Avoid_: Engagement timeline, Reactions over time, timeline chart, activity graph
 
 **Admin stats**:
 The internal page where an Admin tracks Speechwave's own growth: users, signups, Talks and Sessions over the last 30 days. Speakers never see it.
@@ -129,7 +133,7 @@ The slide that got the most Reactions in a Session, shown in Session analytics.
 _Avoid_: Best slide, hottest slide
 
 **Session comparison**:
-A side-by-side view in Session analytics of two Sessions of the same Talk, showing each one's Reactions slide by slide.
+A side-by-side view in Session analytics of two Sessions of the same Talk, showing each one's Poll results and its Reactions slide by slide. The earlier Session always comes first.
 _Avoid_: Compare view, diff, versus view
 
 ### Accounts and auth
