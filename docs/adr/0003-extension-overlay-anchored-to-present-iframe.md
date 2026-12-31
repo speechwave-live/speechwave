@@ -2,6 +2,9 @@
 
 **Date:** 2026-07-27
 
+**Updated:** 2026-12-31. The overlay also anchors to the slide when there is no
+presentation iframe. See "Update, 2026-12-31" at the end.
+
 **Decision:** Position and stack the emoji-reaction overlay
 (`chrome-extension/content/content.js`) relative to Google Slides' own
 `.punch-present-iframe` element — the actual slide-rendering iframe —
@@ -141,3 +144,30 @@ new letterbox-math or a new selector.
   `document.elementFromPoint()` at the overlay's own coordinates, which
   named the covering element directly instead of requiring further
   inference.
+
+## Update, 2026-12-31
+
+The decision to anchor to the slide still holds, but the presentation iframe is
+no longer the only way to find it. The text above describes the original fix.
+These parts of it are out of date:
+
+- **No presentation iframe doesn't mean the slide can't be found.** The overlay
+  used to go straight to the window's corner. `syncReactionOverlayPosition()`
+  now tries, in order:
+  1. The slide label (`.punch-viewer-svgpage-a11yelement`) inside
+     `iframe.punch-present-iframe`, or the iframe itself if the label is missing.
+  2. With no such iframe, the slide label in the top document. Presenter view
+     shows the slideshow in a separate `/present` tab that works this way
+     (speechwave-live/chrome-extension#25).
+  3. `#canvas-container`, which holds the slide in edit view.
+  4. The window's corner, when none of these is found.
+- **The slide label is found by class alone.** Google translates its
+  `aria-label`, so looking for "Slide" there failed in most other languages
+  (speechwave-live/chrome-extension#24).
+- **The overlay's size is a percentage of the slide's**, set by the
+  `reaction_overlay_size_percent` setting. This replaced `overlayScale` and its
+  constants. The margin is now a fixed number of pixels
+  (`reaction_overlay_margin_px`).
+
+The extension repo's `docs/google_slides_dom_assumptions.md` lists what each
+step assumes about Google Slides and when it was last checked by hand.
