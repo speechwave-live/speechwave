@@ -175,17 +175,20 @@ defmodule SpeechwaveWeb.BrowserSessionController do
 
   defp maybe_grant_sign_in_link_consent(_user, false, _notify), do: :ok
 
-  # Returns nil for unknown providers to redirect gracefully rather than raising.
+  # Returns nil for providers that are unknown or not set up, so callers can
+  # redirect gracefully rather than raising.
   defp assent_config(provider, _conn) when provider not in @known_providers, do: nil
 
   defp assent_config(provider, _conn) do
     provider_atom = String.to_existing_atom(provider)
-    base_config = Application.get_env(:speechwave, :oauth_providers, [])[provider_atom] || []
-    redirect_uri = url(~p"/auth/#{provider}/callback")
 
-    base_config
-    |> Keyword.put(:redirect_uri, redirect_uri)
-    |> Keyword.put(:http_adapter, Assent.HTTPAdapter.Req)
+    if base_config = Application.get_env(:speechwave, :oauth_providers, [])[provider_atom] do
+      redirect_uri = url(~p"/auth/#{provider}/callback")
+
+      base_config
+      |> Keyword.put(:redirect_uri, redirect_uri)
+      |> Keyword.put(:http_adapter, Assent.HTTPAdapter.Req)
+    end
   end
 
   @doc "DEPRECATED: redirects the pre-rename `/users/log-in` path to the sign-in page."
