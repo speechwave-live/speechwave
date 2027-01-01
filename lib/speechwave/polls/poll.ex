@@ -29,7 +29,7 @@ defmodule Speechwave.Polls.Poll do
     |> cast(attrs, [:title])
     |> update_change(:title, &(&1 && String.trim(&1)))
     |> validate_required([:title])
-    |> validate_length(:title, max: @title_max)
+    |> validate_length(:title, max: @title_max, count: :graphemes)
     |> put_title_key()
     |> unique_constraint([:talk_id, :title_key],
       error_key: :title,
