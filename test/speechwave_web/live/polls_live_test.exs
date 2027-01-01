@@ -222,7 +222,7 @@ defmodule SpeechwaveWeb.PollsLiveTest do
       assert listed_titles(view) == [String.duplicate("é", 200)]
     end
 
-    test "counts an emoji as one character, however it is encoded", ctx do
+    test "counts an emoji made of several codepoints as one character", ctx do
       view = open_form_with_answers(ctx.conn, ctx.talk, ["Yes", "No", "Maybe", "Later"])
       # One visible character, but three codepoints
       emoji = "👩‍💻"
