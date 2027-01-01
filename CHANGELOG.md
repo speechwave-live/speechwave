@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Comparing two sessions now always shows the earlier one first, whichever session you opened the comparison from.
 
+### Security
+
+- Updated the packages the server is built on, including the web server, the sign-in library and the database library, to versions with the latest security fixes.
+
 ### Fixed
 
 - Comparing two sessions with exactly the same reactions no longer shows the same session label above both columns.
