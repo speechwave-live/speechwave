@@ -117,7 +117,16 @@ lock could not run and commit. Everything stopped until the waiting connection
 gave up after 2 seconds. exqlite 0.42 frees such queries later instead
 ([exqlite #360](https://github.com/elixir-sqlite/exqlite/issues/360)).
 
-**What this doesn't show.** These runs did not find the new limit. Memory or CPU
+**The whole app.** The simulated audience from the earlier sections was also run
+once for 60 s at each of two steps that used to lose Reactions, on exqlite
+0.44.0. The database stored every Reaction and nothing was logged as an error.
+
+| People | Taps/s | CPU | Memory | Delivered | Latency p50 / p95 |
+|---|---|---|---|---|---|
+| 400 | 125 | 28% | 241 MB | 100% | 2 / 16 ms |
+| 800 | 60 | 23% | 306 MB | 100% | 1 / 40 ms |
+
+**What this doesn't show.** The direct database runs did not find the new limit. Memory or CPU
 in the rest of the app will run out well before 5,000 people (see below). A
 write can still fail if something really does hold the write lock for over
 2 seconds, so callers must still handle a busy database. The container is like
