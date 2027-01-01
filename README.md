@@ -49,15 +49,16 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `lib/speechwave/qr_code.ex`                                                             | Wraps `eqrcode` to produce a base64 PNG data URI               |
 | `lib/speechwave_web/live/dashboard_live.ex`                                             | Speaker dashboard: create talks, QR codes, sessions panel      |
 | `lib/speechwave_web/live/session_analytics_live.ex`                                     | Per-session analytics: slide breakdown + comparison mode       |
-| `lib/speechwave_web/live/talk_live.ex`                                                  | Participant page: emoji buttons, stamps reactions with slide   |
+| `lib/speechwave_web/live/talk_live.ex`                                                  | Participant page: emoji buttons or the open Poll               |
 | `lib/speechwave_web/live/user_live/sign_in.ex`                                            | Sign-in link + OAuth sign-in page                           |
 | `lib/speechwave_web/live/user_live/settings.ex`                                         | User settings: connected identities                        |
-| `lib/speechwave_web/channels/reaction_channel.ex`                                       | Channel: reactions, session start/stop, slide_changed          |
+| `lib/speechwave_web/channels/reaction_channel.ex`                                       | Channel: reactions, session start/stop, slide_changed, Polls   |
 | `lib/speechwave_web/controllers/browser_session_controller.ex`                             | Sign-in link verification, OAuth initiation + callback           |
 | `lib/speechwave_web/controllers/dev_login_controller.ex`                                | Dev-only login bypass (never compiled in prod)                 |
 | `lib/speechwave_web/plugs/admin_auth.ex`                                                | HTTP Basic Auth plug for admin routes                          |
 | `assets/js/hooks/emoji_buttons.js`                                                      | Client-side 5s cooldown UI                                     |
 | `assets/js/hooks/emoji_stream.js`                                                       | Floating emoji animation on `new_reaction` event               |
+| `assets/js/hooks/participant_key.js`                                                    | Sends the browser's anonymous id, which claims a Place         |
 | [speechwave-live/chrome-extension](https://github.com/speechwave-live/chrome-extension) | Chrome Manifest V3 extension (separate repo)                   |
 
 ## Stack

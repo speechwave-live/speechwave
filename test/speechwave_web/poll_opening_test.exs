@@ -8,6 +8,7 @@ defmodule SpeechwaveWeb.PollOpeningTest do
 
   import Phoenix.LiveViewTest
   import Speechwave.AccountsFixtures
+  import Speechwave.DataCase, only: [hold_connection: 0]
   import Speechwave.TalksFixtures
 
   # Not imported: several of its names clash with Plug.Conn and LiveViewTest.
@@ -168,6 +169,26 @@ defmodule SpeechwaveWeb.PollOpeningTest do
         report(ctx.extension, 4)
       end
     end
+  end
+
+  # Every slide report reads the database, which must not cost the extension its
+  # connection: Reactions depend on it too.
+  @tag :capture_log
+  test "a busy database doesn't drop the extension, and the emoji come back", ctx do
+    start_session(ctx.extension)
+    view = join_talk(ctx.conn, ctx.talk)
+    report(ctx.extension, 3, ctx.poll.id)
+    assert_poll_open(view)
+
+    Process.unlink(ctx.extension.channel_pid)
+    release = hold_connection()
+    ref = ChannelTest.push(ctx.extension, "slide_changed", %{"slide" => 4})
+    ChannelTest.assert_reply(ref, :ok, _, 5_000)
+    release.()
+
+    assert_emoji(view)
+    report(ctx.extension, 3, ctx.poll.id)
+    assert_poll_open(view)
   end
 
   describe "the Participant page" do

@@ -78,7 +78,7 @@ defmodule SpeechwaveWeb.E2E.ParticipantReconnectTest do
     poll = poll_fixture(talk)
     # This test process stands in for the extension's connection.
     Speechwave.CurrentSlides.put(talk.id, 3, self(), poll.id)
-    assert Speechwave.Polls.open_shown_poll(talk.id)
+    assert Speechwave.Polls.ensure_open_poll(talk.id)
 
     conn =
       conn

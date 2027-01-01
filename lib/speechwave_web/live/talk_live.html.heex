@@ -37,7 +37,7 @@
       </p>
 
       <div
-        :if={!@open_poll or !typed_answers?(@open_poll)}
+        :if={!@open_poll or !Polls.typed_answers?(@open_poll.options)}
         id="emoji-stream"
         phx-hook="EmojiStream"
         phx-update="ignore"
@@ -45,7 +45,11 @@
       >
       </div>
 
-      <.poll_options :if={@open_poll} poll={@open_poll} typed?={typed_answers?(@open_poll)} />
+      <.poll_options
+        :if={@open_poll}
+        poll={@open_poll}
+        typed?={Polls.typed_answers?(@open_poll.options)}
+      />
 
       <div
         :if={!@open_poll}

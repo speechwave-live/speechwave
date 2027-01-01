@@ -183,12 +183,9 @@ defmodule SpeechwaveWeb.TalkLive do
 
     assign(socket,
       current_slide: CurrentSlides.get(talk.id),
-      open_poll: Polls.open_poll(talk.id)
+      open_poll: Polls.get_open_poll(talk.id)
     )
   end
-
-  # Either every option has text or none does.
-  defp typed_answers?(%{options: options}), do: Enum.any?(options, & &1.text)
 
   attr :poll, :map, required: true
   attr :typed?, :boolean, required: true

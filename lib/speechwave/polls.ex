@@ -16,12 +16,15 @@ defmodule Speechwave.Polls do
   """
   import Ecto.Query
 
+  require Logger
+
   alias Speechwave.Accounts.Scope
   alias Speechwave.CurrentSlides
   alias Speechwave.Plans
   alias Speechwave.Polls.Poll
   alias Speechwave.Polls.SessionPoll
   alias Speechwave.Polls.SessionPollOption
+  alias Speechwave.Reactions
   alias Speechwave.Repo
   alias Speechwave.Talks
   alias Speechwave.Talks.Session
@@ -142,57 +145,82 @@ defmodule Speechwave.Polls do
 
   defp changes_topic(talk_id), do: "polls:#{talk_id}"
 
+  @doc "True if the Speaker typed the answers. Either every option has text or none does."
+  def typed_answers?(options), do: Enum.any?(options, & &1.text)
+
   @doc """
   The open Poll of a Talk, as the Session's copy with its options, or nil.
   """
-  def open_poll(talk_id) do
-    case CurrentSlides.get(talk_id) do
-      0 -> nil
-      slide -> Repo.one(copy_on_slide(talk_id, slide))
-    end
-  end
+  def get_open_poll(talk_id), do: get_copy_on_slide(talk_id, CurrentSlides.get(talk_id))
 
   @doc """
-  Like `open_poll/1`, but first makes the Session's copy if the slide showing is
-  the first in the Session to match a Poll. Call it when the slide or the Active
-  session has changed.
-  """
-  def open_shown_poll(talk_id) do
-    case {open_poll(talk_id), CurrentSlides.get_with_poll(talk_id)} do
-      {nil, {slide, poll_id}} when slide > 0 and is_integer(poll_id) ->
-        first_opening(talk_id, slide, poll_id)
+  Like `get_open_poll/1`, but first makes the Session's copy if the slide
+  showing is the first in the Session to match a Poll. Call it when the slide or
+  the Active session has changed.
 
-      {open, _shown} ->
-        open
-    end
+  If the database is too busy to answer, it returns nil, so that Participants
+  get the emoji back. The next slide report tries again.
+  """
+  def ensure_open_poll(talk_id) do
+    {slide, poll_id} = CurrentSlides.get_with_poll(talk_id)
+    get_copy_on_slide(talk_id, slide) || open_first_time(talk_id, slide, poll_id)
+  rescue
+    error in [DBConnection.ConnectionError, Exqlite.Error] ->
+      if Reactions.busy_error?(error) do
+        first_line = error |> Exception.message() |> String.split("\n") |> hd()
+        Logger.warning("open Poll not worked out, database busy: #{first_line}")
+        nil
+      else
+        reraise error, __STACKTRACE__
+      end
   end
 
   # Once a Poll has its slide, the slide number decides, not the title match.
-  defp copy_on_slide(talk_id, slide) do
-    from c in SessionPoll,
-      join: s in assoc(c, :talk_session),
-      where: s.talk_id == ^talk_id and is_nil(s.ended_at) and c.slide_number == ^slide,
-      order_by: [asc: c.id],
-      limit: 1,
-      preload: [:options]
+  # Slide 0 means that no slide is showing.
+  defp get_copy_on_slide(_talk_id, 0), do: nil
+
+  defp get_copy_on_slide(talk_id, slide) do
+    Repo.one(
+      from c in SessionPoll,
+        join: s in assoc(c, :talk_session),
+        where: s.talk_id == ^talk_id and is_nil(s.ended_at) and c.slide_number == ^slide,
+        order_by: [asc: c.id],
+        limit: 1,
+        preload: [:options]
+    )
   end
 
-  # Returns nil if the Poll can't open here: there is no Active session, the
-  # Poll isn't this Talk's, or another slide is already its Poll slide.
-  defp first_opening(talk_id, slide, poll_id) do
-    {:ok, copy} =
-      write_transaction(fn ->
-        # Another browser may have made the copy since it was last looked for.
-        {:ok, Repo.one(copy_on_slide(talk_id, slide)) || insert_copy(talk_id, slide, poll_id)}
-      end)
+  defp open_first_time(_talk_id, slide, poll_id) when slide == 0 or is_nil(poll_id), do: nil
 
-    copy
+  defp open_first_time(talk_id, slide, poll_id) do
+    # Most matching slides have nothing to save, such as those shown without a
+    # Session. Checking first keeps them from taking the write lock.
+    if poll_to_copy(talk_id, poll_id) do
+      {:ok, copy} =
+        write_transaction(fn ->
+          # Checked again, because another browser may have made the copy since.
+          {:ok, get_copy_on_slide(talk_id, slide) || insert_copy(talk_id, slide, poll_id)}
+        end)
+
+      copy
+    end
   end
 
-  defp insert_copy(talk_id, slide, poll_id) do
+  # The Active session and the Poll to copy into it. Returns nil if there is no
+  # Active session, the Poll isn't this Talk's, or the Session already has its
+  # copy, which means that another slide is the Poll slide.
+  defp poll_to_copy(talk_id, poll_id) do
     with %Session{} = session <- Talks.get_active_session(talk_id),
          %Poll{} = poll <- Repo.get_by(Poll, id: poll_id, talk_id: talk_id),
          nil <- Repo.get_by(SessionPoll, talk_session_id: session.id, poll_id: poll.id) do
+      {session, poll}
+    else
+      _ -> nil
+    end
+  end
+
+  defp insert_copy(talk_id, slide, poll_id) do
+    with {session, poll} <- poll_to_copy(talk_id, poll_id) do
       poll = Repo.preload(poll, :options)
 
       Repo.insert!(%SessionPoll{
@@ -210,8 +238,6 @@ defmodule Speechwave.Polls do
             }
           end
       })
-    else
-      _ -> nil
     end
   end
 

@@ -2,8 +2,9 @@ defmodule SpeechwaveWeb.ReactionChannel do
   @moduledoc false
   # Phoenix Channel that gives the speaker's slide controller a WebSocket
   # connection authenticated by API key on join. Handles starting/stopping
-  # sessions, broadcasting slide-change events to the audience topic, and
-  # enforcing the monthly full-session limit.
+  # sessions, broadcasting slide-change events to the audience topic, telling
+  # Participant pages which Poll is open, sending the Talk's Polls to extensions
+  # that support them, and enforcing the monthly full-session limit.
   #
   # Audience size limits are NOT handled here (see Speechwave.ParticipantPlaces).
   # The only connection limit here is an account-sharing guardrail: one user
@@ -238,7 +239,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   # the same moment.
   defp update_open_poll(talk) do
     SpeechwaveWeb.Endpoint.broadcast!("slides:#{talk.slug}", "open_poll_changed", %{
-      poll: Polls.open_shown_poll(talk.id)
+      poll: Polls.ensure_open_poll(talk.id)
     })
   end
 end

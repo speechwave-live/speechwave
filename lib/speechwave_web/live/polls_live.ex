@@ -195,7 +195,7 @@ defmodule SpeechwaveWeb.PollsLive do
       # The Poll's id as the form sends it back: "" for a new Poll.
       poll_id_param: to_string(poll.id),
       title: poll.title || "",
-      provide_answers?: typed_answers?(options),
+      provide_answers?: Polls.typed_answers?(options),
       answers: answers,
       taken_off: [],
       next_key: length(answers)
@@ -243,8 +243,6 @@ defmodule SpeechwaveWeb.PollsLive do
 
     %{"title" => draft.title, "options" => options}
   end
-
-  defp typed_answers?(options), do: Enum.any?(options, & &1.text)
 
   defp last_letter(options), do: Polls.letter(length(options) - 1)
 
