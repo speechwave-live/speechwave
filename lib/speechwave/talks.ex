@@ -154,10 +154,13 @@ defmodule Speechwave.Talks do
   Counts completed sessions longer than 10 minutes (600 seconds) in the current
   calendar month for the scoped user across all their talks.
   Used to enforce the free plan `full_sessions_per_month` limit.
+
+  A session belongs to the month it started in. `today` decides which month is
+  the current one; tests pass it so they don't depend on the date they run.
   """
-  def count_full_sessions_this_month(%Scope{user: user}) do
+  def count_full_sessions_this_month(%Scope{user: user}, today \\ Date.utc_today()) do
     beginning_of_month =
-      Date.utc_today()
+      today
       |> Date.beginning_of_month()
       |> DateTime.new!(~T[00:00:00])
 

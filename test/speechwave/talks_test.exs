@@ -321,13 +321,16 @@ defmodule Speechwave.TalksTest do
         |> DateTime.add(-(timeout_hours + 1) * 3600, :second)
         |> DateTime.truncate(:second)
 
+      # Shortly after midnight on the 1st, this session started last month.
+      start_date = DateTime.to_date(old_start)
+
       session_fixture(talk, %{started_at: old_start})
 
-      assert Talks.count_full_sessions_this_month(scope(user)) == 0
+      assert Talks.count_full_sessions_this_month(scope(user), start_date) == 0
 
       Talks.close_stale_sessions()
 
-      assert Talks.count_full_sessions_this_month(scope(user)) == 1
+      assert Talks.count_full_sessions_this_month(scope(user), start_date) == 1
     end
   end
 end
