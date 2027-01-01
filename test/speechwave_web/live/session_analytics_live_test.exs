@@ -141,15 +141,56 @@ defmodule SpeechwaveWeb.SessionAnalyticsLiveTest do
     assert {:error, {:redirect, %{to: "/dashboard"}}} = live(conn, "/sessions/notanumber")
   end
 
-  test "renders compare section when compare_session param is present",
-       %{conn: conn, talk: talk, session: session} do
-    {:ok, _} = Speechwave.Talks.stop_session(session)
-    {:ok, s2} = Speechwave.Talks.start_session(talk)
+  describe "Session comparison order" do
+    # Asserts that `first` leads the heading and the slide columns, and that
+    # the colors follow the position: blue for the first, purple for the second.
+    defp assert_compared_in_order(view, first, second) do
+      assert has_element?(view, "#compare-heading span:nth-of-type(1).text-blue-600", first)
+      assert has_element?(view, "#compare-heading span:nth-of-type(2).text-purple-600", second)
+      assert has_element?(view, "#compare-column-1 h3.text-blue-600", first)
+      assert has_element?(view, "#compare-column-2 h3.text-purple-600", second)
+    end
 
-    {:ok, view, _html} = live(conn, "/sessions/#{session.id}/compare/#{s2.id}")
-    assert has_element?(view, "#compare-section")
-    assert render(view) =~ session.label
-    assert render(view) =~ s2.label
+    test "lists the earlier Session first from either Session", %{conn: conn, talk: talk} do
+      # Inserted in reverse, so the order has to come from the start time.
+      later = session_fixture(talk, %{label: "Evening", started_at: ~U[2026-05-02 18:00:00Z]})
+      earlier = session_fixture(talk, %{label: "Morning", started_at: ~U[2026-05-02 09:00:00Z]})
+      reaction_fixture(earlier, "🔥", 1)
+      reaction_fixture(later, "🎉", 1)
+
+      for {viewed, other} <- [{earlier, later}, {later, earlier}] do
+        {:ok, view, _html} = live(conn, "/sessions/#{viewed.id}/compare/#{other.id}")
+
+        assert_compared_in_order(view, "Morning", "Evening")
+        assert has_element?(view, "#compare-column-1", "🔥")
+        assert has_element?(view, "#compare-column-2", "🎉")
+        # The rest of the page is still about the Session being viewed.
+        assert has_element?(view, "h1", viewed.label)
+      end
+    end
+
+    test "keeps a stable order when both Sessions started in the same second",
+         %{conn: conn, talk: talk} do
+      started_at = ~U[2026-05-02 09:00:00Z]
+      one = session_fixture(talk, %{label: "Created first", started_at: started_at})
+      two = session_fixture(talk, %{label: "Created second", started_at: started_at})
+
+      for {viewed, other} <- [{one, two}, {two, one}] do
+        {:ok, view, _html} = live(conn, "/sessions/#{viewed.id}/compare/#{other.id}")
+        assert_compared_in_order(view, "Created first", "Created second")
+      end
+    end
+
+    test "labels each column with its own Session when their Reactions are the same",
+         %{conn: conn, talk: talk} do
+      earlier = session_fixture(talk, %{label: "Morning", started_at: ~U[2026-05-02 09:00:00Z]})
+      later = session_fixture(talk, %{label: "Evening", started_at: ~U[2026-05-02 18:00:00Z]})
+      for session <- [earlier, later], do: reaction_fixture(session, "🔥", 1)
+
+      {:ok, view, _html} = live(conn, "/sessions/#{earlier.id}/compare/#{later.id}")
+
+      assert_compared_in_order(view, "Morning", "Evening")
+    end
   end
 
   test "ignores a compare session that belongs to another user",

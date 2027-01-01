@@ -25,11 +25,6 @@ defmodule SpeechwaveWeb.SessionAnalyticsLive do
 
         compare_session = resolve_compare_session(params, talk)
 
-        compare_totals =
-          if compare_session,
-            do: group_by_slide(Reactions.slide_reaction_totals(compare_session.id)),
-            else: %{}
-
         {:ok,
          assign(socket,
            session: session,
@@ -42,8 +37,7 @@ defmodule SpeechwaveWeb.SessionAnalyticsLive do
            top_slide: top_slide(by_slide),
            top_emoji: top_emoji(by_slide),
            other_sessions: other_sessions,
-           compare_session: compare_session,
-           compare_by_slide: compare_totals
+           comparison: comparison(session, by_slide, compare_session)
          )}
     end
   end
@@ -86,6 +80,21 @@ defmodule SpeechwaveWeb.SessionAnalyticsLive do
   end
 
   defp resolve_compare_session(_, _talk), do: nil
+
+  # The two compared Sessions with their reactions by slide, or nil when there
+  # is nothing to compare. The earlier Session always comes first, whichever
+  # one the page was opened from. Start times are whole seconds, so the id
+  # settles a tie.
+  defp comparison(_session, _by_slide, nil), do: nil
+
+  defp comparison(session, by_slide, other) do
+    other_by_slide = group_by_slide(Reactions.slide_reaction_totals(other.id))
+
+    Enum.sort_by(
+      [%{session: session, by_slide: by_slide}, %{session: other, by_slide: other_by_slide}],
+      fn %{session: s} -> {DateTime.to_unix(s.started_at), s.id} end
+    )
+  end
 
   # Screen-reader summary of the reaction timeline, for example
   # "Reaction timeline: 14 reactions, busiest at 3:20". The busiest time is
