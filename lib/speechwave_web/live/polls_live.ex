@@ -5,16 +5,19 @@ defmodule SpeechwaveWeb.PollsLive do
   While the form is open, `draft` holds what the Speaker has entered so far. It
   can hold things a Poll can't, such as answers that are typed but hidden
   because "Provide the answers too" was unticked again. `form` is always built
-  from it.
+  from it. `draft.poll` is the Poll being edited, or an empty one for a new Poll.
 
   Each answer in the draft has a key that stays with it when it moves. The
   browser can send the form before it hears about a move or a removal, and
-  matching by place would then put the old order back.
+  matching by place would then put the old order back. An answer's `id` is that
+  of its saved option, or nil if it has none yet.
   """
   use SpeechwaveWeb, :live_view
 
+  alias Speechwave.Plans
   alias Speechwave.Polls
   alias Speechwave.Polls.Poll
+  alias Speechwave.Polls.PollOption
   alias Speechwave.Talks
 
   @starting_options 4
@@ -30,10 +33,11 @@ defmodule SpeechwaveWeb.PollsLive do
        talk: talk,
        page_title: "Polls · Speechwave",
        min_options: Polls.min_options(),
-       max_options: Polls.max_options()
+       max_options: Polls.max_options(),
+       poll_limit: Plans.limit(:polls_per_talk, scope.user.plan)
      )
      |> close_form()
-     |> stream(:polls, Polls.list_polls(scope, talk.id))}
+     |> load_polls()}
   end
 
   # The form has closed since the event was sent, for example after a double
@@ -43,14 +47,15 @@ defmodule SpeechwaveWeb.PollsLive do
       do: {:noreply, socket}
 
   def handle_event("new", _params, socket) do
-    draft = %{
-      title: "",
-      provide_answers?: false,
-      answers: for(key <- 0..(@starting_options - 1), do: %{key: key, text: ""}),
-      next_key: @starting_options
-    }
+    {:noreply,
+     put_draft(socket, new_draft(%Poll{}, List.duplicate(%PollOption{}, @starting_options)))}
+  end
 
-    {:noreply, put_draft(socket, draft)}
+  def handle_event("edit", %{"id" => id}, socket) do
+    case Polls.get_poll(socket.assigns.current_scope, id) do
+      nil -> {:noreply, poll_gone(socket, "That poll has been deleted.")}
+      poll -> {:noreply, put_draft(socket, new_draft(poll, poll.options))}
+    end
   end
 
   def handle_event("cancel", _params, socket), do: {:noreply, close_form(socket)}
@@ -67,7 +72,7 @@ defmodule SpeechwaveWeb.PollsLive do
     %{answers: answers, next_key: key} = draft = socket.assigns.draft
 
     if length(answers) < Polls.max_options() do
-      answers = answers ++ [%{key: key, text: ""}]
+      answers = answers ++ [%{key: key, id: nil, text: ""}]
       {:noreply, put_draft(socket, %{draft | answers: answers, next_key: key + 1})}
     else
       {:noreply, socket}
@@ -89,32 +94,102 @@ defmodule SpeechwaveWeb.PollsLive do
   end
 
   def handle_event("save", %{"poll" => params}, socket) do
-    %{current_scope: scope, talk: talk} = socket.assigns
     draft = merge_params(socket.assigns.draft, params)
 
-    case Polls.create_poll(scope, talk.id, attrs(draft)) do
-      {:ok, poll} ->
-        {:noreply, socket |> close_form() |> stream_insert(:polls, poll)}
+    case save_poll(socket, draft) do
+      {:ok, _poll} ->
+        {:noreply, socket |> close_form() |> load_polls()}
 
-      {:error, changeset} ->
-        {:noreply, assign(socket, draft: draft, form: to_form(changeset))}
+      # Another page added the last Poll allowed. The limit message takes the
+      # form's place, and the draft is kept for when there is room again.
+      {:error, :limit_reached} ->
+        {:noreply, socket |> put_draft(draft) |> load_polls()}
+
+      {:error, :not_found} ->
+        message = "That poll has been deleted, so your changes weren't saved."
+        {:noreply, poll_gone(socket, message)}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        {:noreply, assign(socket, draft: draft, form: poll_form(changeset))}
     end
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
     :ok = Polls.delete_poll(socket.assigns.current_scope, id)
-    {:noreply, stream_delete_by_dom_id(socket, :polls, "polls-#{id}")}
+    draft = socket.assigns.draft
+    editing_it? = draft && to_string(draft.poll.id) == to_string(id)
+
+    {:noreply, load_polls(if(editing_it?, do: close_form(socket), else: socket))}
   end
 
   def handle_event("clipboard_copy", %{"message" => message}, socket) do
     {:noreply, put_flash(socket, :info, message)}
   end
 
+  defp save_poll(socket, %{poll: %Poll{id: nil}} = draft),
+    do: Polls.create_poll(socket.assigns.current_scope, socket.assigns.talk.id, attrs(draft))
+
+  defp save_poll(socket, draft),
+    do: Polls.update_poll(socket.assigns.current_scope, draft.poll.id, attrs(draft))
+
+  defp poll_gone(socket, message),
+    do: socket |> close_form() |> load_polls() |> put_flash(:error, message)
+
+  # Reads the whole list again, so the count is right even if another page has
+  # changed it.
+  defp load_polls(socket) do
+    %{current_scope: scope, talk: talk, poll_limit: limit} = socket.assigns
+    polls = Polls.list_polls(scope, talk.id)
+    count = length(polls)
+
+    socket
+    |> assign(
+      poll_count: count,
+      limit_reached?: Plans.check(:polls_per_talk, scope.user.plan, count) != :ok,
+      heading: heading(count, limit)
+    )
+    |> stream(:polls, polls, reset: true)
+  end
+
+  defp heading(count, limit) when is_integer(limit) and count <= limit,
+    do: "#{count} of #{limit} Polls"
+
+  defp heading(1, _limit), do: "1 Poll"
+  defp heading(count, _limit), do: "#{count} Polls"
+
+  defp limit_message(count, limit) when count > limit do
+    "This talk has #{count} Polls, more than the #{limit} the Free plan allows. " <>
+      "Delete #{count - limit + 1} to add another."
+  end
+
+  defp limit_message(count, _limit) do
+    "This talk has #{count} Polls, the most the Free plan allows. Delete one to add another."
+  end
+
+  defp new_draft(%Poll{} = poll, options) do
+    answers =
+      for {option, key} <- Enum.with_index(options),
+          do: %{key: key, id: option.id, text: option.text || ""}
+
+    %{
+      poll: poll,
+      title: poll.title || "",
+      provide_answers?: Enum.any?(options, & &1.text),
+      answers: answers,
+      next_key: length(answers)
+    }
+  end
+
   defp close_form(socket), do: assign(socket, draft: nil, form: nil)
 
   defp put_draft(socket, draft) do
-    assign(socket, draft: draft, form: to_form(Polls.change_poll(%Poll{}, attrs(draft))))
+    assign(socket, draft: draft, form: poll_form(Polls.change_poll(draft.poll, attrs(draft))))
   end
+
+  # Each Poll's form has its own field ids, so going from one Poll's form
+  # straight to another's gives a new title field, which takes the focus.
+  defp poll_form(%{data: %Poll{id: nil}} = changeset), do: to_form(changeset)
+  defp poll_form(%{data: poll} = changeset), do: to_form(changeset, id: "poll-#{poll.id}")
 
   defp remove_answer(socket, key) do
     draft = socket.assigns.draft
@@ -139,7 +214,10 @@ defmodule SpeechwaveWeb.PollsLive do
   defp attrs(draft) do
     options =
       for answer <- draft.answers,
-          do: %{"text" => if(draft.provide_answers?, do: answer.text, else: "")}
+          do: %{
+            "id" => answer.id,
+            "text" => if(draft.provide_answers?, do: answer.text, else: "")
+          }
 
     %{"title" => draft.title, "options" => options}
   end

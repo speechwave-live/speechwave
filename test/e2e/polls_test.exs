@@ -33,4 +33,29 @@ defmodule SpeechwaveWeb.E2E.PollsTest do
     |> with_dialog(fn _ -> :accept end, &click(&1, "[id^=delete-poll-]"))
     |> assert_has("#no-polls")
   end
+
+  test "going from one poll's form to another's shows the other poll", %{conn: conn} do
+    user = user_fixture()
+    talk = talk_fixture(user)
+    [first, second] = for title <- ["First", "Second"], do: answers_fixture(talk, title)
+
+    conn
+    |> sign_in_as(user)
+    |> visit("/talks/#{talk.id}/polls")
+    |> click("#edit-poll-#{first.id}")
+    |> assert_has("#poll-#{first.id}_title:focus")
+    |> type("#poll-#{first.id}_title", "Unsaved")
+    |> click("#edit-poll-#{second.id}")
+    |> assert_has("#poll-#{second.id}_title:focus")
+    |> assert_has("#poll-form input[value='Second']")
+    |> click("#move-answer-up-1")
+    |> click_button("Save poll")
+    |> refute_has("#poll-form")
+    |> assert_has("#polls-#{first.id} h2", text: "First")
+    |> assert_has("#polls-#{second.id} li:first-child", text: "Second no")
+  end
+
+  defp answers_fixture(talk, title) do
+    poll_fixture(talk, %{title: title, options: [%{text: "#{title} yes"}, %{text: "#{title} no"}]})
+  end
 end

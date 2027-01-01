@@ -25,7 +25,7 @@ Changes to these files have the widest blast radius across the codebase:
 
 - `lib/speechwave/accounts_fixtures.ex` — imported by **32** files
 - `lib/speechwave_web/conn_case.ex` — imported by **25** files
-- `lib/speechwave/accounts.ex` — imported by **22** files
+- `lib/speechwave/accounts.ex` — imported by **23** files
 - `lib/speechwave/talks_fixtures.ex` — imported by **20** files
 - `lib/speechwave/repo.ex` — imported by **16** files
 - `lib/ex_unit/case.ex` — imported by **16** files

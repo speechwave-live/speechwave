@@ -5,6 +5,10 @@ defmodule SpeechwaveWeb.PollsLiveTest do
   import Speechwave.AccountsFixtures
   import Speechwave.TalksFixtures
 
+  alias Speechwave.Accounts
+  alias Speechwave.Accounts.Scope
+  alias Speechwave.Polls
+
   setup %{conn: conn} do
     user = user_fixture()
     %{conn: sign_in_user(conn, user), user: user, talk: talk_fixture(user)}
@@ -303,6 +307,292 @@ defmodule SpeechwaveWeb.PollsLiveTest do
       assert listed_titles(other_view) == ["Not yours"]
     end
   end
+
+  describe "editing a Poll" do
+    test "starts from the Poll as it is", %{conn: conn, talk: talk} do
+      poll = answers_fixture(talk, ["Yes", "No", "Maybe"])
+      view = open_edit_form(conn, talk, poll)
+
+      assert has_element?(view, "#poll-form input[value='Ready?']")
+      assert has_element?(view, "#option-count", "3")
+      assert has_element?(view, "#poll-form input[type=checkbox][checked]")
+      assert answers(view) == ["Yes", "No", "Maybe"]
+      refute has_element?(view, "#add-poll")
+    end
+
+    test "changes the title and the number of options, and keeps its place", ctx do
+      poll = poll_fixture(ctx.talk, %{title: "First"})
+      poll_fixture(ctx.talk, %{title: "Second"})
+
+      view = open_edit_form(ctx.conn, ctx.talk, poll)
+      refute has_element?(view, "#poll-form input[type=checkbox][checked]")
+      view |> element("#more-options") |> render_click()
+      view |> form("#poll-form", poll: %{title: "Renamed"}) |> render_submit()
+
+      refute has_element?(view, "#poll-form")
+      assert listed_titles(view) == ["Renamed", "Second"]
+      assert has_element?(view, "#polls-#{poll.id}", "Letters A to E")
+      assert ctx.conn |> open_page(ctx.talk) |> listed_titles() == ["Renamed", "Second"]
+    end
+
+    test "keeps the identity of answers that are moved or reworded", ctx do
+      poll = answers_fixture(ctx.talk, ["Yes", "No", "Maybe"])
+      [yes, _no, maybe] = option_ids(ctx)
+
+      view = open_edit_form(ctx.conn, ctx.talk, poll)
+      view |> element("#move-answer-up-2") |> render_click()
+      view |> element("#remove-answer-1") |> render_click()
+      view |> element("#more-options") |> render_click()
+      type(view, %{answers: %{2 => "Perhaps", 3 => "Never"}})
+      save(view)
+
+      assert listed_answers(view) == [{"A", "Yes"}, {"B", "Perhaps"}, {"C", "Never"}]
+      assert [^yes, ^maybe, new] = option_ids(ctx)
+      assert new not in Enum.map(poll.options, & &1.id)
+    end
+
+    test "keeps the identity of options when answers are added or cleared", ctx do
+      poll = poll_fixture(ctx.talk, %{title: "Ready?", options: [%{text: nil}, %{text: nil}]})
+      ids = option_ids(ctx)
+
+      view = open_edit_form(ctx.conn, ctx.talk, poll)
+      type(view, %{provide_answers: "true"})
+      type(view, %{answers: answer_params(["Yes", "No"])})
+      save(view)
+      assert listed_answers(view) == [{"A", "Yes"}, {"B", "No"}]
+      assert option_ids(ctx) == ids
+
+      view |> element("#edit-poll-#{poll.id}") |> render_click()
+      type(view, %{provide_answers: "false"})
+      save(view)
+      assert has_element?(view, "#polls", "Letters A to B")
+      assert option_ids(ctx) == ids
+    end
+
+    test "has the same checks as creating one", %{conn: conn, talk: talk} do
+      poll_fixture(talk, %{title: "Taken"})
+      poll = answers_fixture(talk, ["Yes", "No"])
+      view = open_edit_form(conn, talk, poll)
+
+      for {title, error} <- [
+            {"", "can't be blank"},
+            {"?!", "needs more than punctuation"},
+            {String.duplicate("a", 201), "should be at most 200 character(s)"},
+            {"taken!", "Another poll in this talk has the same title."}
+          ] do
+        view |> form("#poll-form", poll: %{title: title}) |> render_submit()
+        assert has_element?(view, "#poll-form", error)
+      end
+
+      type(view, %{title: "Ready?", answers: answer_params(["Yes", ""])})
+      save(view)
+      assert has_element?(view, "#poll-options-error", "1 of 2 answers are blank.")
+
+      type(view, %{answers: answer_params(["Yes", String.duplicate("a", 101)])})
+      save(view)
+      assert has_element?(view, "#poll-answers", "should be at most 100 character(s)")
+
+      assert listed_answers(open_page(conn, talk)) == [{"A", "Yes"}, {"B", "No"}]
+    end
+
+    test "allows a title that only differs in capitals from the old one", ctx do
+      poll = poll_fixture(ctx.talk, %{title: "ready"})
+      view = open_edit_form(ctx.conn, ctx.talk, poll)
+      view |> form("#poll-form", poll: %{title: "Ready?"}) |> render_submit()
+      assert listed_titles(view) == ["Ready?"]
+    end
+
+    test "can be cancelled", %{conn: conn, talk: talk} do
+      poll = poll_fixture(talk, %{title: "Ready?"})
+      view = open_edit_form(conn, talk, poll)
+      type(view, %{title: "Changed"})
+      view |> element("#cancel-poll") |> render_click()
+
+      refute has_element?(view, "#poll-form")
+      assert listed_titles(view) == ["Ready?"]
+    end
+
+    test "saves over an edit made on another page", ctx do
+      poll = answers_fixture(ctx.talk, ["Yes", "No", "Maybe"])
+      view = open_edit_form(ctx.conn, ctx.talk, poll)
+
+      other_tab = open_edit_form(ctx.conn, ctx.talk, poll)
+      other_tab |> element("#remove-answer-2") |> render_click()
+      type(other_tab, %{title: "Changed", answers: %{0 => "Yep"}})
+      save(other_tab)
+
+      save(view)
+      assert listed_titles(view) == ["Ready?"]
+      assert listed_answers(view) == [{"A", "Yes"}, {"B", "No"}, {"C", "Maybe"}]
+    end
+
+    test "says so if the Poll has been deleted", %{conn: conn, talk: talk} do
+      poll = poll_fixture(talk)
+      editing = open_edit_form(conn, talk, poll)
+      listing = open_page(conn, talk)
+      deleting = open_edit_form(conn, talk, poll)
+
+      # Deleting a Poll also closes the form it is being edited in.
+      deleting |> element("#delete-poll-#{poll.id}") |> render_click()
+      refute has_element?(deleting, "#poll-form")
+
+      save(editing)
+      listing |> element("#edit-poll-#{poll.id}") |> render_click()
+
+      for view <- [editing, listing] do
+        assert has_element?(view, "#flash-error", "deleted")
+        refute has_element?(view, "#poll-form")
+        assert listed_titles(view) == []
+      end
+    end
+
+    test "isn't possible for someone else's Poll", %{conn: conn, talk: talk} do
+      poll = poll_fixture(talk_fixture(user_fixture()), %{title: "Not yours"})
+      view = open_page(conn, talk)
+      render_click(view, "edit", %{"id" => to_string(poll.id)})
+      refute has_element?(view, "#poll-form")
+    end
+
+    test "works at and over the Poll limit", ctx do
+      [poll | _] = fill_past_limit(ctx, 6)
+      view = open_edit_form(ctx.conn, ctx.talk, poll)
+      view |> form("#poll-form", poll: %{title: "Renamed"}) |> render_submit()
+
+      assert hd(listed_titles(view)) == "Renamed"
+      assert has_element?(view, "#poll-limit-message")
+    end
+  end
+
+  describe "the Poll limit" do
+    test "is counted in the heading on the Free plan", %{conn: conn, talk: talk} do
+      poll_fixture(talk)
+      poll = poll_fixture(talk)
+      view = open_page(conn, talk)
+      assert has_element?(view, "h1", "2 of 5 Polls")
+
+      add_poll(view, "Third")
+      assert has_element?(view, "h1", "3 of 5 Polls")
+
+      view |> element("#delete-poll-#{poll.id}") |> render_click()
+      assert has_element?(view, "h1", "2 of 5 Polls")
+    end
+
+    test "counts only this Talk's Polls", %{conn: conn, user: user, talk: talk} do
+      fill(talk_fixture(user), 5)
+      assert conn |> open_page(talk) |> has_element?("h1", "0 of 5 Polls")
+    end
+
+    test "replaces the new Poll form with a message, until one is deleted", ctx do
+      [poll | _] = fill(ctx.talk, 4)
+      view = open_page(ctx.conn, ctx.talk)
+      refute has_element?(view, "#poll-limit-message")
+
+      add_poll(view, "Fifth")
+
+      assert has_element?(
+               view,
+               "#poll-limit-message",
+               "This talk has 5 Polls, the most the Free plan allows. Delete one to add another."
+             )
+
+      refute has_element?(view, "#add-poll")
+      refute has_element?(view, "#poll-form")
+
+      view |> element("#delete-poll-#{poll.id}") |> render_click()
+      refute has_element?(view, "#poll-limit-message")
+      assert has_element?(view, "#add-poll")
+    end
+
+    test "can't be passed with two open pages", %{conn: conn, talk: talk} do
+      [poll | _] = fill(talk, 4)
+      view = open_form(conn, talk)
+      other_tab = open_page(conn, talk)
+      add_poll(other_tab, "From the other tab")
+
+      view |> form("#poll-form", poll: %{title: "One too many"}) |> render_submit()
+
+      assert has_element?(view, "#poll-limit-message")
+      refute has_element?(view, "#poll-form")
+      assert List.last(listed_titles(view)) == "From the other tab"
+      assert conn |> open_page(talk) |> listed_titles() |> length() == 5
+
+      # What was typed is still there once there is room for it.
+      view |> element("#delete-poll-#{poll.id}") |> render_click()
+      assert has_element?(view, "#poll-form input[value='One too many']")
+      save(view)
+      assert List.last(listed_titles(view)) == "One too many"
+    end
+
+    test "doesn't exist on Paid plans", %{conn: conn, user: user, talk: talk} do
+      {:ok, _} = Accounts.set_user_plan(user, :pro)
+      view = open_page(conn, talk)
+      assert heading(view) == "0 Polls"
+
+      add_poll(view, "First")
+      assert heading(view) == "1 Poll"
+
+      fill(talk, 5)
+      view = open_page(conn, talk)
+      assert heading(view) == "6 Polls"
+      add_poll(view, "Seventh")
+      assert heading(view) == "7 Polls"
+    end
+
+    test "leaves a Talk over the limit with all its Polls, which can be deleted", ctx do
+      [first, second, third | _] = fill_past_limit(ctx, 7)
+      view = open_page(ctx.conn, ctx.talk)
+
+      assert heading(view) == "7 Polls"
+      assert length(listed_titles(view)) == 7
+
+      assert has_element?(
+               view,
+               "#poll-limit-message",
+               "This talk has 7 Polls, more than the 5 the Free plan allows. Delete 3 to add another."
+             )
+
+      for poll <- [first, second] do
+        view |> element("#delete-poll-#{poll.id}") |> render_click()
+        refute has_element?(view, "#add-poll")
+      end
+
+      view |> element("#delete-poll-#{third.id}") |> render_click()
+      assert heading(view) == "4 of 5 Polls"
+      assert has_element?(view, "#add-poll")
+    end
+  end
+
+  defp answers_fixture(talk, answers),
+    do: poll_fixture(talk, %{title: "Ready?", options: Enum.map(answers, &%{text: &1})})
+
+  defp open_edit_form(conn, talk, poll) do
+    view = open_page(conn, talk)
+    view |> element("#edit-poll-#{poll.id}") |> render_click()
+    view
+  end
+
+  # For a Talk with one Poll.
+  defp option_ids(%{user: user, talk: talk}) do
+    [poll] = Polls.list_polls(Scope.for_user(user), talk.id)
+    Enum.map(poll.options, & &1.id)
+  end
+
+  defp fill(talk, count), do: for(_ <- 1..count, do: poll_fixture(talk))
+
+  # A Talk keeps its Polls when its Speaker moves to a lower Plan.
+  defp fill_past_limit(%{user: user, talk: talk}, count) do
+    {:ok, user} = Accounts.set_user_plan(user, :pro)
+    polls = fill(talk, count)
+    {:ok, _} = Accounts.set_user_plan(user, :free)
+    polls
+  end
+
+  defp add_poll(view, title) do
+    view |> element("#add-poll") |> render_click()
+    view |> form("#poll-form", poll: %{title: title}) |> render_submit()
+  end
+
+  defp heading(view), do: view |> texts("h1") |> hd()
 
   defp open_form_with_answers(conn, talk, answers) do
     view = open_form(conn, talk)
