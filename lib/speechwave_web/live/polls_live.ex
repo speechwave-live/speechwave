@@ -10,7 +10,8 @@ defmodule SpeechwaveWeb.PollsLive do
   Each answer in the draft has a key that stays with it when it moves. The
   browser can send the form before it hears about a move or a removal, and
   matching by place would then put the old order back. An answer's `id` is that
-  of its saved option, or nil if it has none yet.
+  of its saved option, or nil if it has none yet. `taken_off` holds the answers
+  removed with the − button, latest first, for + to bring back.
   """
   use SpeechwaveWeb, :live_view
 
@@ -58,6 +59,11 @@ defmodule SpeechwaveWeb.PollsLive do
     end
   end
 
+  # Sent from another Poll's form, just before this one replaced it.
+  def handle_event(event, %{"poll" => %{"id" => id}}, %{assigns: %{draft: draft}} = socket)
+      when event in ~w(change save) and id != draft.poll_id_param,
+      do: {:noreply, socket}
+
   def handle_event("cancel", _params, socket), do: {:noreply, close_form(socket)}
 
   def handle_event("change", %{"poll" => params}, socket) do
@@ -65,17 +71,31 @@ defmodule SpeechwaveWeb.PollsLive do
   end
 
   def handle_event("fewer_options", _params, socket) do
-    {:noreply, remove_answer(socket, List.last(socket.assigns.draft.answers).key)}
+    %{answers: answers, taken_off: taken_off} = draft = socket.assigns.draft
+
+    if length(answers) > Polls.min_options() do
+      {answers, [last]} = Enum.split(answers, -1)
+      {:noreply, put_draft(socket, %{draft | answers: answers, taken_off: [last | taken_off]})}
+    else
+      {:noreply, socket}
+    end
   end
 
   def handle_event("more_options", _params, socket) do
     %{answers: answers, next_key: key} = draft = socket.assigns.draft
 
-    if length(answers) < Polls.max_options() do
-      answers = answers ++ [%{key: key, id: nil, text: ""}]
-      {:noreply, put_draft(socket, %{draft | answers: answers, next_key: key + 1})}
-    else
-      {:noreply, socket}
+    cond do
+      length(answers) >= Polls.max_options() ->
+        {:noreply, socket}
+
+      # Undo a click on −, so that a saved option stays the same one.
+      draft.taken_off != [] ->
+        [last | rest] = draft.taken_off
+        {:noreply, put_draft(socket, %{draft | answers: answers ++ [last], taken_off: rest})}
+
+      true ->
+        answers = answers ++ [%{key: key, id: nil, text: ""}]
+        {:noreply, put_draft(socket, %{draft | answers: answers, next_key: key + 1})}
     end
   end
 
@@ -138,15 +158,14 @@ defmodule SpeechwaveWeb.PollsLive do
   # Reads the whole list again, so the count is right even if another page has
   # changed it.
   defp load_polls(socket) do
-    %{current_scope: scope, talk: talk, poll_limit: limit} = socket.assigns
+    %{current_scope: scope, talk: talk} = socket.assigns
     polls = Polls.list_polls(scope, talk.id)
     count = length(polls)
 
     socket
     |> assign(
       poll_count: count,
-      limit_reached?: Plans.check(:polls_per_talk, scope.user.plan, count) != :ok,
-      heading: heading(count, limit)
+      limit_reached?: Plans.check(:polls_per_talk, scope.user.plan, count) != :ok
     )
     |> stream(:polls, polls, reset: true)
   end
@@ -173,9 +192,12 @@ defmodule SpeechwaveWeb.PollsLive do
 
     %{
       poll: poll,
+      # The Poll's id as the form sends it back: "" for a new Poll.
+      poll_id_param: to_string(poll.id),
       title: poll.title || "",
-      provide_answers?: Enum.any?(options, & &1.text),
+      provide_answers?: typed_answers?(options),
       answers: answers,
+      taken_off: [],
       next_key: length(answers)
     }
   end
@@ -222,7 +244,7 @@ defmodule SpeechwaveWeb.PollsLive do
     %{"title" => draft.title, "options" => options}
   end
 
-  defp typed_answers?(%Poll{options: options}), do: Enum.any?(options, & &1.text)
+  defp typed_answers?(options), do: Enum.any?(options, & &1.text)
 
   defp last_letter(options), do: Polls.letter(length(options) - 1)
 

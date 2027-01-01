@@ -369,6 +369,34 @@ defmodule SpeechwaveWeb.PollsLiveTest do
       assert option_ids(ctx) == ids
     end
 
+    test "brings back the same options when − is undone with +", ctx do
+      poll = answers_fixture(ctx.talk, ["Yes", "No", "Maybe", "Later"])
+      ids = option_ids(ctx)
+
+      view = open_edit_form(ctx.conn, ctx.talk, poll)
+      for _ <- 1..2, do: view |> element("#fewer-options") |> render_click()
+      for _ <- 1..3, do: view |> element("#more-options") |> render_click()
+      assert answers(view) == ["Yes", "No", "Maybe", "Later", ""]
+
+      view |> element("#fewer-options") |> render_click()
+      save(view)
+      assert option_ids(ctx) == ids
+    end
+
+    test "ignores what was typed for another Poll just before its form opened", ctx do
+      first = poll_fixture(ctx.talk, %{title: "First"})
+      second = poll_fixture(ctx.talk, %{title: "Second"})
+      view = open_edit_form(ctx.conn, ctx.talk, second)
+      sent_too_late = %{"poll" => %{"id" => to_string(first.id), "title" => "First!"}}
+
+      render_change(view, "change", sent_too_late)
+      render_submit(view, "save", sent_too_late)
+      assert has_element?(view, "#poll-form input[value='Second']")
+
+      save(view)
+      assert listed_titles(view) == ["First", "Second"]
+    end
+
     test "has the same checks as creating one", %{conn: conn, talk: talk} do
       poll_fixture(talk, %{title: "Taken"})
       poll = answers_fixture(talk, ["Yes", "No"])
