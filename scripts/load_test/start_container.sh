@@ -18,7 +18,7 @@ for _ in $(seq 1 60); do
 done
 curl -fs http://localhost:4000/health >/dev/null || { docker logs "$NAME" | tail -20; exit 1; }
 docker exec "$NAME" /app/bin/speechwave rpc '
-{:ok, u} = Speechwave.Accounts.register_user(%{email: "load@example.com"})
+{:ok, u} = Speechwave.Accounts.get_or_create_user_by_email("load@example.com")
 # The free plan caps a talk at 15 connected people, so the simulated audience
 # would be turned away. Load tests run as a pro user (no cap).
 u = Speechwave.Repo.update!(Ecto.Changeset.change(u, plan: :pro))
