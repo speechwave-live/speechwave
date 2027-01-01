@@ -127,18 +127,36 @@ defmodule SpeechwaveWeb.PollsLiveTest do
       view |> element("#move-answer-down-0") |> render_click()
       assert answers(view) == ["Three", "One", "Two", "Four"]
 
-      assert has_element?(view, "#move-answer-up-0[disabled]")
+      assert has_element?(view, "#move-answer-up-2[disabled]")
       assert has_element?(view, "#move-answer-down-3[disabled]")
 
-      view |> element("#remove-answer-1") |> render_click()
+      view |> element("#remove-answer-0") |> render_click()
       assert answers(view) == ["Three", "Two", "Four"]
       assert has_element?(view, "#option-count", "3")
 
-      view |> element("#remove-answer-0") |> render_click()
-      assert has_element?(view, "#remove-answer-0[disabled]")
+      view |> element("#remove-answer-2") |> render_click()
+      assert has_element?(view, "#remove-answer-1[disabled]")
 
       save(view)
       assert listed_answers(view) == [{"A", "Two"}, {"B", "Four"}]
+    end
+
+    test "keeps moves and removals when the browser saves before hearing about them", ctx do
+      view = open_form_with_answers(ctx.conn, ctx.talk, ["One", "Two", "Three", "Four"])
+      sent_too_early = answer_params(["One", "Two", "Three", "Four!"])
+
+      view |> element("#remove-answer-1") |> render_click()
+      view |> element("#move-answer-up-3") |> render_click()
+
+      render_submit(view, "save", %{
+        "poll" => %{
+          "title" => "Ready?",
+          "provide_answers" => "true",
+          "answers" => Map.new(sent_too_early, fn {key, text} -> {to_string(key), text} end)
+        }
+      })
+
+      assert listed_answers(view) == [{"A", "One"}, {"B", "Four!"}, {"C", "Three"}]
     end
 
     test "refuses a partly filled list of answers until it is completed or cleared", ctx do
@@ -153,7 +171,7 @@ defmodule SpeechwaveWeb.PollsLiveTest do
 
       assert ctx.conn |> open_page(ctx.talk) |> listed_titles() == []
 
-      type(view, %{options: options(["", "", "", ""])})
+      type(view, %{answers: answer_params(["", "", "", ""])})
       save(view)
       assert has_element?(view, "#polls", "Letters A to D")
     end
@@ -170,9 +188,13 @@ defmodule SpeechwaveWeb.PollsLiveTest do
     test "needs a title with something to match", %{conn: conn, talk: talk} do
       view = open_form(conn, talk)
 
-      for title <- ["", "   ", "?!"] do
+      for {title, error} <- [
+            {"", "can't be blank"},
+            {"   ", "can't be blank"},
+            {"?!", "needs more than punctuation"}
+          ] do
         view |> form("#poll-form", poll: %{title: title}) |> render_submit()
-        assert has_element?(view, "#poll-form .text-error")
+        assert has_element?(view, "#poll-form", error)
       end
     end
 
@@ -181,17 +203,17 @@ defmodule SpeechwaveWeb.PollsLiveTest do
 
       type(view, %{title: String.duplicate("é", 201)})
       save(view)
-      assert has_element?(view, "#poll-form .text-error", "should be at most 200 character(s)")
+      assert has_element?(view, "#poll-form", "should be at most 200 character(s)")
 
       type(view, %{
         title: String.duplicate("é", 200),
-        options: options([String.duplicate("ü", 101), "No", "Maybe", "Later"])
+        answers: answer_params([String.duplicate("ü", 101), "No", "Maybe", "Later"])
       })
 
       save(view)
-      assert has_element?(view, "#poll-answers .text-error", "should be at most 100 character(s)")
+      assert has_element?(view, "#poll-answers", "should be at most 100 character(s)")
 
-      type(view, %{options: options([String.duplicate("ü", 100), "No", "Maybe", "Later"])})
+      type(view, %{answers: answer_params([String.duplicate("ü", 100), "No", "Maybe", "Later"])})
       save(view)
       assert listed_titles(view) == [String.duplicate("é", 200)]
     end
@@ -203,7 +225,7 @@ defmodule SpeechwaveWeb.PollsLiveTest do
 
       assert has_element?(
                view,
-               "#poll-form .text-error",
+               "#poll-form",
                "Another poll in this talk has the same title."
              )
 
@@ -285,12 +307,12 @@ defmodule SpeechwaveWeb.PollsLiveTest do
   defp open_form_with_answers(conn, talk, answers) do
     view = open_form(conn, talk)
     type(view, %{title: "Ready?", provide_answers: "true"})
-    type(view, %{options: options(answers)})
+    type(view, %{answers: answer_params(answers)})
     view
   end
 
-  defp options(answers) do
-    for {text, i} <- Enum.with_index(answers), into: %{}, do: {i, %{text: text}}
+  defp answer_params(answers) do
+    for {text, i} <- Enum.with_index(answers), into: %{}, do: {i, text}
   end
 
   defp type(view, attrs), do: view |> form("#poll-form", poll: attrs) |> render_change()

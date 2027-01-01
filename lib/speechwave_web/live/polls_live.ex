@@ -6,6 +6,10 @@ defmodule SpeechwaveWeb.PollsLive do
   can hold things a Poll can't, such as answers that are typed but hidden
   because "Provide the answers too" was unticked again. `form` is always built
   from it.
+
+  Each answer in the draft has a key that stays with it when it moves. The
+  browser can send the form before it hears about a move or a removal, and
+  matching by place would then put the old order back.
   """
   use SpeechwaveWeb, :live_view
 
@@ -42,7 +46,8 @@ defmodule SpeechwaveWeb.PollsLive do
     draft = %{
       title: "",
       provide_answers?: false,
-      answers: List.duplicate("", @starting_options)
+      answers: for(key <- 0..(@starting_options - 1), do: %{key: key, text: ""}),
+      next_key: @starting_options
     }
 
     {:noreply, put_draft(socket, draft)}
@@ -55,29 +60,31 @@ defmodule SpeechwaveWeb.PollsLive do
   end
 
   def handle_event("fewer_options", _params, socket) do
-    {:noreply, remove_answer(socket, length(socket.assigns.draft.answers) - 1)}
+    {:noreply, remove_answer(socket, List.last(socket.assigns.draft.answers).key)}
   end
 
   def handle_event("more_options", _params, socket) do
-    answers = socket.assigns.draft.answers
+    %{answers: answers, next_key: key} = draft = socket.assigns.draft
 
-    if length(answers) < Polls.max_options(),
-      do: {:noreply, put_answers(socket, answers ++ [""])},
-      else: {:noreply, socket}
+    if length(answers) < Polls.max_options() do
+      answers = answers ++ [%{key: key, text: ""}]
+      {:noreply, put_draft(socket, %{draft | answers: answers, next_key: key + 1})}
+    else
+      {:noreply, socket}
+    end
   end
 
-  def handle_event("remove_answer", %{"index" => index}, socket) do
-    {:noreply, remove_answer(socket, String.to_integer(index))}
+  def handle_event("remove_answer", %{"key" => key}, socket) do
+    {:noreply, remove_answer(socket, String.to_integer(key))}
   end
 
-  def handle_event("move_answer", %{"index" => index, "by" => by}, socket) do
-    answers = socket.assigns.draft.answers
-    from = String.to_integer(index)
-    to = from + String.to_integer(by)
-    places = 0..(length(answers) - 1)
+  def handle_event("move_answer", %{"key" => key, "by" => by}, socket) do
+    draft = socket.assigns.draft
+    from = Enum.find_index(draft.answers, &(&1.key == String.to_integer(key)))
+    to = from && from + String.to_integer(by)
 
-    if from in places and to in places,
-      do: {:noreply, put_answers(socket, Enum.slide(answers, from, to))},
+    if to in 0..(length(draft.answers) - 1),
+      do: {:noreply, put_draft(socket, %{draft | answers: Enum.slide(draft.answers, from, to)})},
       else: {:noreply, socket}
   end
 
@@ -109,37 +116,30 @@ defmodule SpeechwaveWeb.PollsLive do
     assign(socket, draft: draft, form: to_form(Polls.change_poll(%Poll{}, attrs(draft))))
   end
 
-  defp put_answers(socket, answers),
-    do: put_draft(socket, %{socket.assigns.draft | answers: answers})
+  defp remove_answer(socket, key) do
+    draft = socket.assigns.draft
 
-  defp remove_answer(socket, index) do
-    answers = socket.assigns.draft.answers
-
-    if length(answers) > Polls.min_options(),
-      do: put_answers(socket, List.delete_at(answers, index)),
+    if length(draft.answers) > Polls.min_options(),
+      do: put_draft(socket, %{draft | answers: Enum.reject(draft.answers, &(&1.key == key))}),
       else: socket
   end
 
   # The answer boxes are only in the params while they are shown.
   defp merge_params(draft, params) do
-    typed = params["options"] || %{}
-
-    answers =
-      for {answer, index} <- Enum.with_index(draft.answers) do
-        get_in(typed, [to_string(index), "text"]) || answer
-      end
+    typed = params["answers"] || %{}
 
     %{
-      title: params["title"] || draft.title,
-      provide_answers?: params["provide_answers"] == "true",
-      answers: answers
+      draft
+      | title: params["title"] || draft.title,
+        provide_answers?: params["provide_answers"] == "true",
+        answers: Enum.map(draft.answers, &%{&1 | text: typed[to_string(&1.key)] || &1.text})
     }
   end
 
   defp attrs(draft) do
     options =
       for answer <- draft.answers,
-          do: %{"text" => if(draft.provide_answers?, do: answer, else: "")}
+          do: %{"text" => if(draft.provide_answers?, do: answer.text, else: "")}
 
     %{"title" => draft.title, "options" => options}
   end

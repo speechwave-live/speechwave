@@ -97,14 +97,17 @@
         </div>
 
         <div :if={@draft.provide_answers?} id="poll-answers" class="space-y-2">
-          <.inputs_for :let={option} field={@form[:options]}>
-            <div class="flex items-start gap-2">
+          <.inputs_for :let={option} field={@form[:options]} skip_hidden>
+            <% key = Enum.at(@draft.answers, option.index).key %>
+            <div id={"poll-answer-row-#{key}"} class="flex items-start gap-2">
               <span class="w-4 pt-3 text-sm font-semibold text-gray-600">
                 {Polls.letter(option.index)}
               </span>
               <div class="min-w-0 flex-1">
                 <.input
                   field={option[:text]}
+                  id={"poll-answer-#{key}"}
+                  name={"poll[answers][#{key}]"}
                   type="text"
                   aria-label={"Answer #{Polls.letter(option.index)}"}
                   autocomplete="off"
@@ -112,7 +115,7 @@
                   error_class={field_error_class()}
                 />
               </div>
-              <div class="flex gap-1 pt-1.5">
+              <div class="flex pt-1">
                 <button
                   :for={
                     {direction, by, last_place} <- [
@@ -120,26 +123,26 @@
                       {"down", 1, length(@draft.answers) - 1}
                     ]
                   }
-                  id={"move-answer-#{direction}-#{option.index}"}
+                  id={"move-answer-#{direction}-#{key}"}
                   type="button"
                   phx-click="move_answer"
-                  phx-value-index={option.index}
+                  phx-value-key={key}
                   phx-value-by={by}
                   aria-label={"Move answer #{Polls.letter(option.index)} #{direction}"}
                   disabled={option.index == last_place}
-                  class="p-1 text-gray-500 hover:text-gray-800 disabled:opacity-30"
+                  class="p-2 text-gray-500 hover:text-gray-800 disabled:opacity-30"
                 >
                   <.icon :if={direction == "up"} name="hero-chevron-up" class="h-4 w-4" />
                   <.icon :if={direction == "down"} name="hero-chevron-down" class="h-4 w-4" />
                 </button>
                 <button
-                  id={"remove-answer-#{option.index}"}
+                  id={"remove-answer-#{key}"}
                   type="button"
                   phx-click="remove_answer"
-                  phx-value-index={option.index}
+                  phx-value-key={key}
                   aria-label={"Remove answer #{Polls.letter(option.index)}"}
                   disabled={length(@draft.answers) <= @min_options}
-                  class="p-1 text-gray-500 hover:text-red-600 disabled:opacity-30"
+                  class="p-2 text-gray-500 hover:text-red-600 disabled:opacity-30"
                 >
                   <.icon name="hero-x-mark" class="h-4 w-4" />
                 </button>
@@ -156,6 +159,7 @@
 
         <div class="flex gap-2">
           <button
+            id="save-poll"
             type="submit"
             phx-disable-with="Saving..."
             class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
@@ -200,7 +204,7 @@
               data-confirm="Delete this poll?"
               aria-label={"Delete #{poll.title}"}
               title="Delete"
-              class="shrink-0 p-1 text-gray-500 hover:text-red-600"
+              class="shrink-0 p-2 text-gray-500 hover:text-red-600"
             >
               <.icon name="hero-trash" class="h-4 w-4" />
             </button>

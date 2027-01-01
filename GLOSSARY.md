@@ -251,7 +251,7 @@ The zip a User downloads from Settings with a copy of the personal data Speechwa
 _Avoid_: GDPR export, Data download, Takeout
 
 **Account deletion**:
-The permanent, immediate removal of a User and everything under them: their Talks, Sessions and Reactions. The Settings button reads "Delete account".
+The permanent, immediate removal of a User and everything under them: their Talks, Polls, Sessions and Reactions. The Settings button reads "Delete account".
 _Avoid_: Account removal, Erasure, Reaping
 
 **Self-deletion**:
