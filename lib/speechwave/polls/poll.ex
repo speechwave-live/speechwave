@@ -12,7 +12,7 @@ defmodule Speechwave.Polls.Poll do
     field :title_key, :string
 
     belongs_to :talk, Speechwave.Talks.Talk
-    has_many :options, PollOption, preload_order: [asc: :position]
+    has_many :options, PollOption, preload_order: [asc: :position], on_replace: :delete
 
     timestamps(type: :utc_datetime)
   end
