@@ -132,6 +132,51 @@ write can still fail if something really does hold the write lock for over
 2 seconds, so callers must still handle a busy database. The container is like
 production, but this was not run on Fly itself.
 
+## After updating the Hex packages (2027-01-01)
+
+Checks the package updates in issue #92 (Phoenix 1.8.19, LiveView 1.1.36, Bandit
+1.16.0, Ecto 3.15.0). "Before" is `main` at 69930d6 and "after" is the update,
+each built as a production image and run the same day on the same machine.
+
+**Many writes at once.** Only "after" was run. No Reaction or transaction
+failed. The 500 and 2,000 Participant runs went at the same time, each with its
+own CPU core and database, so compare the error counts with the earlier table
+and not the times.
+
+| Participants | Rounds | Reactions not saved | Transactions failed | Reaction p99 | Slowest write |
+|---|---|---|---|---|---|
+| 500 | 15 | 0 of 7,500 | 0 of 7,500 | 6 ms | 24 ms |
+| 2,000 | 10 | 0 of 20,000 | 0 of 20,000 | 13 ms | 99 ms |
+
+**The whole app.** At each step, one 60 s run of "before" and two of "after". Every
+Reaction was delivered and stored, and nothing was logged as an error.
+
+| People | Taps/s | Build | CPU | Memory | Latency p50 / p95 |
+|---|---|---|---|---|---|
+| 400 | 125 | before | 25% | 249 MB | 2 / 13 ms |
+| 400 | 125 | after | 27%, 23% | 263, 268 MB | 3 / 36, 1 / 31 ms |
+| 800 | 60 | before | 22% | 310 MB | 2 / 18 ms |
+| 800 | 60 | after | 19%, 24% | 357, 345 MB | 7 / 53, 3 / 8 ms |
+
+Each p95 comes from 11 probes, so those differences may be chance.
+
+**Memory went up.** A shorter run (40 s) had both builds going at once on
+separate cores, and looked at the memory inside them:
+
+| People | Build | Container | Used by the BEAM |
+|---|---|---|---|
+| 800 | before | 315 to 316 MB | 238 to 249 MB |
+| 800 | after | 352 MB | 240 to 244 MB |
+| 1,200 | before | 410 to 413 MB | 303 to 306 MB |
+| 1,200 | after | 449 to 459 MB | 301 to 317 MB |
+
+So the container needs 35 to 50 MB more at these sizes, while the BEAM counts
+about the same amount in use. At 400 people, in the 60 s runs above, the
+container needed 14 to 19 MB more. Two readings 20 s apart showed no growth, but
+the runs were too short to rule out a slow leak. The cause wasn't found. At 1,200
+people every Reaction still arrived, but only 53 to 63 MB of the 512 MB was left,
+down from about 100 MB.
+
 ## What limits it
 
 (Written before batching. Items 1 and 2 describe the build before 2026-11-19;

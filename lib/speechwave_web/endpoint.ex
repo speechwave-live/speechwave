@@ -17,8 +17,12 @@ defmodule SpeechwaveWeb.Endpoint do
   """
   def session_options, do: @session_options
 
+  # A page sends a heartbeat every 30 seconds, but browsers can slow a hidden tab's
+  # timers to once a minute. The default timeout of 60 seconds could then drop a
+  # Participant who only switched tabs. A longer timeout also means that someone
+  # who has really gone keeps their place in the talk for longer.
   socket "/live", Phoenix.LiveView.Socket,
-    websocket: [connect_info: [:x_headers, session: @session_options]],
+    websocket: [timeout: 90_000, connect_info: [:x_headers, session: @session_options]],
     longpoll: [connect_info: [:x_headers, session: @session_options]]
 
   socket "/socket", SpeechwaveWeb.UserSocket,
@@ -38,7 +42,7 @@ defmodule SpeechwaveWeb.Endpoint do
     raise_on_missing_only: code_reloading?
 
   if Mix.env() == :dev do
-    plug Tidewave
+    plug Tidewave, toolbar: false
   end
 
   # Code reloading can be explicitly enabled under the

@@ -222,6 +222,19 @@ defmodule SpeechwaveWeb.PollsLiveTest do
       assert listed_titles(view) == [String.duplicate("é", 200)]
     end
 
+    test "counts an emoji made of several codepoints as one character", ctx do
+      view = open_form_with_answers(ctx.conn, ctx.talk, ["Yes", "No", "Maybe", "Later"])
+      # One visible character, but three codepoints
+      emoji = "👩‍💻"
+      title = "Who codes? " <> String.duplicate(emoji, 189)
+
+      answers = [String.duplicate(emoji, 100), "No", "Maybe", "Later"]
+
+      type(view, %{title: title, answers: answer_params(answers)})
+      save(view)
+      assert listed_titles(view) == [title]
+    end
+
     test "refuses a title that matches another Poll in the Talk", %{conn: conn, talk: talk} do
       poll_fixture(talk, %{title: "Every one ready?"})
       view = open_form(conn, talk)

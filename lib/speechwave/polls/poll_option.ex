@@ -27,7 +27,7 @@ defmodule Speechwave.Polls.PollOption do
     option
     |> cast(attrs, [:text])
     |> update_change(:text, &(&1 && String.trim(&1)))
-    |> validate_length(:text, max: @text_max)
+    |> validate_length(:text, max: @text_max, count: :graphemes)
     |> put_change(:position, position)
   end
 end
