@@ -1,6 +1,6 @@
 # speechwave — Wiki
 
-_Generated 2026-12-31 — re-run `npx codesight --wiki` if the codebase has changed._
+_Generated 2027-01-01 — re-run `npx codesight --wiki` if the codebase has changed._
 
 Structural map compiled from source code via AST. No LLM — deterministic, 200ms.
 
@@ -18,7 +18,7 @@ Structural map compiled from source code via AST. No LLM — deterministic, 200m
 ## Quick Stats
 
 - Routes: **18**
-- Models: **7**
+- Models: **9**
 - Components: **0**
 - Env vars: **1** required, **8** with defaults
 
@@ -46,4 +46,4 @@ These exist in your codebase but are **not** reflected in wiki articles:
 When in doubt, search the source. The wiki is a starting point, not a complete inventory.
 
 ---
-_Last compiled: 2026-12-31 · 7 articles · [codesight](https://github.com/Houseofmvps/codesight)_
+_Last compiled: 2027-01-01 · 7 articles · [codesight](https://github.com/Houseofmvps/codesight)_

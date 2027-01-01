@@ -1,7 +1,7 @@
 # Test Coverage
 
-> **77%** of routes and models are covered by tests
-> 68 test files found
+> **83%** of routes and models are covered by tests
+> 71 test files found
 
 ## Covered Routes
 
@@ -15,6 +15,7 @@
 - GET:/users/log-in
 - DELETE:/users/log-out
 - WS:error
+- WS:message
 
 ## Covered Models
 
@@ -22,6 +23,8 @@
 - UserConsent
 - UserIdentity
 - UserToken
+- Poll
+- PollOption
 - Reaction
 - Session
 - Talk
