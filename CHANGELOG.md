@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Comparing two sessions now always shows the earlier one first, whichever session you opened the comparison from.
+
 ### Fixed
 
+- Comparing two sessions with exactly the same reactions no longer shows the same session label above both columns.
 - The database is now backed up as soon as a speaker stops a session. The hourly backup also catches up shortly after the server wakes from being suspended, where before it could wait up to another hour.
 - Reactions from people who join in the middle of a slide, or whose page reloads or reconnects, now count toward the slide being shown. Before, session analytics listed them under General until the speaker changed slides.
 - The hourly database backup no longer fails when the connection to storage has dropped since the last one. It now tries the upload again.

@@ -169,23 +169,22 @@
       </div>
     <% end %>
 
-    <%= if @compare_session do %>
+    <%= if @comparison do %>
+      <% [first, second] = @comparison %>
       <% all_slides =
-        (Map.keys(@by_slide) ++ Map.keys(@compare_by_slide)) |> Enum.uniq() |> Enum.sort() %>
+        (Map.keys(first.by_slide) ++ Map.keys(second.by_slide)) |> Enum.uniq() |> Enum.sort() %>
       <div id="compare-section" class="mt-10 pt-8 border-t border-hairline">
-        <h2 class="text-xl font-semibold text-ink mb-6">
-          Comparing <span class="text-blue-600">{@session.label}</span>
-          vs <span class="text-purple-600">{@compare_session.label}</span>
+        <h2 id="compare-heading" class="text-xl font-semibold text-ink mb-6">
+          Comparing <span class="text-blue-600">{first.session.label}</span>
+          vs <span class="text-purple-600">{second.session.label}</span>
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <%= for {slide_data, label_color} <- [{@by_slide, "text-blue-600"}, {@compare_by_slide, "text-purple-600"}] do %>
-            <% session_label =
-              if slide_data == @by_slide, do: @session.label, else: @compare_session.label %>
-            <div>
-              <h3 class={["font-medium mb-4", label_color]}>{session_label}</h3>
+          <%= for {compared, column, label_color} <- [{first, 1, "text-blue-600"}, {second, 2, "text-purple-600"}] do %>
+            <div id={"compare-column-#{column}"}>
+              <h3 class={["font-medium mb-4", label_color]}>{compared.session.label}</h3>
               <div class="space-y-4">
                 <%= for slide_number <- all_slides do %>
-                  <% entries = Map.get(slide_data, slide_number, []) %>
+                  <% entries = Map.get(compared.by_slide, slide_number, []) %>
                   <% max_count = entries |> Enum.map(& &1.count) |> Enum.max(fn -> 1 end) %>
                   <div class="p-3 rounded-lg bg-canvas border border-hairline shadow-[rgba(0,0,0,0.07)_0px_4px_20px]">
                     <div class="text-xs font-semibold text-steel mb-2">
