@@ -12,6 +12,9 @@ defmodule SpeechwaveWeb.PollsLive do
   matching by place would then put the old order back. An answer's `id` is that
   of its saved option, or nil if it has none yet. `taken_off` holds the answers
   removed with the − button, latest first, for + to bring back.
+
+  `new_poll_id` is the Poll added last, which shows a checklist for its two
+  slides until the page is left.
   """
   use SpeechwaveWeb, :live_view
 
@@ -19,9 +22,22 @@ defmodule SpeechwaveWeb.PollsLive do
   alias Speechwave.Polls
   alias Speechwave.Polls.Poll
   alias Speechwave.Polls.PollOption
+  alias Speechwave.Polls.ResultsDrawing
   alias Speechwave.Talks
 
   @starting_options 4
+  # For pictures of results, by the option's position: one for each option a
+  # Poll can have
+  @made_up_votes [9, 24, 5, 3, 2, 2, 1, 1]
+  # Shown in the pictures on an empty page
+  @example_poll %Poll{
+    title: "Which database do you reach for first?",
+    options: [
+      %PollOption{id: 1, position: 0, text: "PostgreSQL"},
+      %PollOption{id: 2, position: 1, text: "SQLite"},
+      %PollOption{id: 3, position: 2, text: "Something else"}
+    ]
+  }
   @form_events ~w(change save cancel fewer_options more_options move_answer remove_answer)
 
   def mount(%{"talk_id" => talk_id}, _session, socket) do
@@ -35,7 +51,9 @@ defmodule SpeechwaveWeb.PollsLive do
        page_title: "Polls · Speechwave",
        min_options: Polls.min_options(),
        max_options: Polls.max_options(),
-       poll_limit: Plans.limit(:polls_per_talk, scope.user.plan)
+       poll_limit: Plans.limit(:polls_per_talk, scope.user.plan),
+       example_poll: @example_poll,
+       new_poll_id: nil
      )
      |> close_form()
      |> load_polls()}
@@ -117,8 +135,12 @@ defmodule SpeechwaveWeb.PollsLive do
     draft = merge_params(socket.assigns.draft, params)
 
     case save_poll(socket, draft) do
-      {:ok, _poll} ->
-        {:noreply, socket |> close_form() |> load_polls()}
+      {:ok, poll} ->
+        new_poll_id = if draft.poll.id, do: socket.assigns.new_poll_id, else: poll.id
+
+        # Set before the list is read again, because a listed Poll is only drawn
+        # again when it is put back in the stream.
+        {:noreply, socket |> assign(new_poll_id: new_poll_id) |> close_form() |> load_polls()}
 
       # Another page added the last Poll allowed. The limit message takes the
       # form's place, and the draft is kept for when there is room again.
@@ -242,6 +264,48 @@ defmodule SpeechwaveWeb.PollsLive do
           }
 
     %{"title" => draft.title, "options" => options}
+  end
+
+  attr :poll, Poll, required: true
+  attr :id, :string, required: true
+
+  # A blank slide with the Poll's results as the Chrome extension would show
+  # them, if the Votes were the made-up ones.
+  defp example_results_slide(assigns) do
+    votes = assigns.poll.options |> Enum.map(& &1.id) |> Enum.zip(@made_up_votes) |> Map.new()
+    assigns = assign(assigns, :drawing, ResultsDrawing.draw(assigns.poll, votes))
+
+    ~H"""
+    <div id={@id} class="relative aspect-video rounded border border-gray-300 bg-white shadow">
+      <img
+        src={@drawing.image}
+        alt={"Example with made-up votes. #{@drawing.description}"}
+        class="absolute"
+        style={"left: #{@drawing.left}%; top: #{@drawing.top}%; width: #{@drawing.width}%; height: #{@drawing.height}%"}
+      />
+    </div>
+    """
+  end
+
+  attr :poll, Poll, required: true
+  attr :id, :string, required: true
+  attr :class, :string, default: "text-indigo-600 hover:text-indigo-800"
+
+  defp copy_title_button(assigns) do
+    ~H"""
+    <button
+      id={@id}
+      type="button"
+      phx-hook="CopyToClipboard"
+      data-clipboard-text={@poll.title}
+      data-flash-message="Poll title copied to clipboard"
+      class={["inline-flex items-center gap-1 text-xs font-medium", @class]}
+    >
+      <.icon name="hero-clipboard-document" class="copy-icon-idle h-4 w-4" />
+      <.icon name="hero-clipboard-document-check" class="copy-icon-copied hidden h-4 w-4" />
+      Copy title
+    </button>
+    """
   end
 
   defp last_letter(options), do: Polls.letter(length(options) - 1)
