@@ -266,9 +266,75 @@ defmodule SpeechwaveWeb.PollsLiveTest do
     end
   end
 
+  describe "an empty page" do
+    test "shows pictures of a Poll slide and a Results slide", %{conn: conn, talk: talk} do
+      view = open_page(conn, talk)
+      assert has_element?(view, "#no-polls #example-poll-slide")
+      assert has_element?(view, "#no-polls #example-results-slide img[alt]")
+    end
+
+    test "loses its pictures when there is a Poll, until the last is deleted", ctx do
+      view = open_page(ctx.conn, ctx.talk)
+      add_poll(view, "Ready?")
+      refute has_element?(view, "#no-polls")
+
+      view |> element("#polls [id^=delete-poll-]") |> render_click()
+      assert has_element?(view, "#no-polls")
+    end
+  end
+
+  describe "the checklist for the two slides" do
+    test "appears with a new Poll, and can copy its title", ctx do
+      poll_fixture(ctx.talk, %{title: "Older"})
+      view = open_page(ctx.conn, ctx.talk)
+      refute has_element?(view, "[id^=poll-checklist-]")
+
+      add_poll(view, "Ready?")
+      assert has_element?(view, "#poll-checklist-#{poll_id(ctx, "Ready?")}")
+      assert has_element?(view, "[id^=poll-checklist-]", "lettered A to D")
+
+      assert has_element?(
+               view,
+               "[id^=poll-checklist-] [data-clipboard-text='Ready?']",
+               "Copy title"
+             )
+
+      add_poll(view, "Steady?")
+      assert has_element?(view, "#poll-checklist-#{poll_id(ctx, "Steady?")}")
+      refute has_element?(view, "#poll-checklist-#{poll_id(ctx, "Ready?")}")
+
+      refute ctx.conn |> open_page(ctx.talk) |> has_element?("[id^=poll-checklist-]")
+    end
+
+    test "follows an edit of the new Poll, but doesn't appear for other edits", ctx do
+      older = poll_fixture(ctx.talk, %{title: "Older"})
+      view = open_edit_form(ctx.conn, ctx.talk, older)
+      save(view)
+      refute has_element?(view, "[id^=poll-checklist-]")
+
+      add_poll(view, "Redy?")
+      view |> element("#edit-poll-#{poll_id(ctx, "Redy?")}") |> render_click()
+      view |> form("#poll-form", poll: %{title: "Ready?"}) |> render_submit()
+      assert has_element?(view, "[id^=poll-checklist-] [data-clipboard-text='Ready?']")
+    end
+  end
+
   describe "the list" do
-    test "says so when there are no Polls", %{conn: conn, talk: talk} do
-      assert conn |> open_page(talk) |> has_element?("#no-polls")
+    test "previews each Poll's results with made-up Votes", %{conn: conn, talk: talk} do
+      answers = answers_fixture(talk, ["Yes", "No & never"])
+      letters = poll_fixture(talk, %{title: "Letters"})
+      view = open_page(conn, talk)
+
+      # The made-up Votes are 9, 24, 5 and 3.
+      assert has_element?(view, "#poll-preview-#{answers.id}", "made-up votes")
+      assert view |> preview_texts(answers) |> Enum.take(3) == ["A", "Yes", "27%"]
+      assert "No & never" in preview_texts(view, answers)
+      assert ["A", "22%", "B", "59%", "C", "12%", "D", "7%" | _] = preview_texts(view, letters)
+
+      view |> element("#edit-poll-#{answers.id}") |> render_click()
+      type(view, %{answers: %{0 => "Yep"}})
+      save(view)
+      assert "Yep" in preview_texts(view, answers)
     end
 
     test "shows this Talk's Polls, oldest first", %{conn: conn, user: user, talk: talk} do
@@ -612,6 +678,10 @@ defmodule SpeechwaveWeb.PollsLiveTest do
     view
   end
 
+  defp poll_id(%{user: user, talk: talk}, title) do
+    Enum.find(Polls.list_polls(Scope.for_user(user), talk.id), &(&1.title == title)).id
+  end
+
   # For a Talk with one Poll.
   defp option_ids(%{user: user, talk: talk}) do
     [poll] = Polls.list_polls(Scope.for_user(user), talk.id)
@@ -651,6 +721,14 @@ defmodule SpeechwaveWeb.PollsLiveTest do
 
   defp answers(view) do
     view |> find("#poll-answers input[type=text]") |> LazyHTML.attribute("value")
+  end
+
+  defp preview_texts(view, poll) do
+    ["data:image/svg+xml;base64," <> svg] =
+      view |> find("#poll-preview-#{poll.id} img") |> LazyHTML.attribute("src")
+
+    for node <- svg |> Base.decode64!() |> LazyHTML.from_fragment() |> LazyHTML.query("text"),
+        do: LazyHTML.text(node)
   end
 
   defp listed_titles(view), do: texts(view, "#polls h2")

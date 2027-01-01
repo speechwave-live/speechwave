@@ -187,18 +187,40 @@
         </div>
       </.form>
 
+      <section :if={@poll_count == 0} id="no-polls">
+        <p class="mb-4 text-sm text-gray-700">
+          Each poll uses two slides in a row. Show the first and voting opens. Move to the second
+          and the results appear.
+        </p>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <figure>
+            <div
+              id="example-poll-slide"
+              class="aspect-video overflow-hidden rounded border border-gray-300 bg-white p-4 text-sm text-gray-900 shadow"
+            >
+              <p class="mb-2 font-semibold">{@example_poll.title}</p>
+              <p :for={option <- @example_poll.options}>
+                <b class="mr-2">{Polls.letter(option.position)}</b>{option.text}
+              </p>
+            </div>
+            <figcaption class="mt-2 text-sm text-gray-700">
+              1. The Poll slide, with your question and its lettered options
+            </figcaption>
+          </figure>
+          <figure>
+            <.example_results_slide id="example-results-slide" poll={@example_poll} />
+            <figcaption class="mt-2 text-sm text-gray-700">
+              2. The Results slide, left empty so the results have room
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
       <div
         id="polls"
         phx-update="stream"
-        class="border-t border-gray-200"
+        class={@poll_count > 0 && "border-t border-gray-200"}
       >
-        <%!-- Shown by CSS only while the stream has nothing else in it. --%>
-        <p
-          id="no-polls"
-          class="hidden border-b border-gray-200 py-5 text-sm text-gray-600 only:block"
-        >
-          No polls yet.
-        </p>
         <div
           :for={{dom_id, poll} <- @streams.polls}
           id={dom_id}
@@ -232,28 +254,55 @@
               </button>
             </div>
           </div>
-          <%= if Polls.typed_answers?(poll.options) do %>
-            <ol class="mt-2 space-y-1 text-sm text-gray-700">
-              <li :for={option <- poll.options} class="flex gap-2">
-                <b class="w-4 shrink-0">{Polls.letter(option.position)}</b>
-                <span class="min-w-0 break-words">{option.text}</span>
-              </li>
-            </ol>
-          <% else %>
-            <p class="mt-2 text-sm text-gray-700">Letters A to {last_letter(poll.options)}</p>
-          <% end %>
-          <button
-            id={"copy-poll-title-#{poll.id}"}
-            type="button"
-            phx-hook="CopyToClipboard"
-            data-clipboard-text={poll.title}
-            data-flash-message="Poll title copied to clipboard"
-            class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
+          <div class="mt-2 flex flex-col gap-4 sm:flex-row sm:justify-between">
+            <div class="min-w-0 flex-1">
+              <%= if Polls.typed_answers?(poll.options) do %>
+                <ol class="space-y-1 text-sm text-gray-700">
+                  <li :for={option <- poll.options} class="flex gap-2">
+                    <b class="w-4 shrink-0">{Polls.letter(option.position)}</b>
+                    <span class="min-w-0 break-words">{option.text}</span>
+                  </li>
+                </ol>
+              <% else %>
+                <p class="text-sm text-gray-700">Letters A to {last_letter(poll.options)}</p>
+              <% end %>
+              <div class="mt-3">
+                <.copy_title_button id={"copy-poll-title-#{poll.id}"} poll={poll} />
+              </div>
+            </div>
+            <figure id={"poll-preview-#{poll.id}"} class="w-full shrink-0 sm:w-64">
+              <.example_results_slide id={"poll-preview-slide-#{poll.id}"} poll={poll} />
+              <figcaption class="mt-1 text-xs text-gray-600">
+                Results preview with made-up votes
+              </figcaption>
+            </figure>
+          </div>
+          <div
+            :if={poll.id == @new_poll_id}
+            id={"poll-checklist-#{poll.id}"}
+            role="group"
+            aria-labelledby={"poll-checklist-heading-#{poll.id}"}
+            tabindex="-1"
+            phx-mounted={JS.focus()}
+            class="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900"
           >
-            <.icon name="hero-clipboard-document" class="copy-icon-idle h-4 w-4" />
-            <.icon name="hero-clipboard-document-check" class="copy-icon-copied hidden h-4 w-4" />
-            Copy title
-          </button>
+            <p id={"poll-checklist-heading-#{poll.id}"} class="font-medium">
+              Now add two slides to your deck
+            </p>
+            <ol class="mt-1 list-decimal space-y-1 pl-5">
+              <li>
+                The Poll slide, with exactly this title and your options lettered A to {last_letter(
+                  poll.options
+                )}.
+                <.copy_title_button
+                  id={"copy-new-poll-title-#{poll.id}"}
+                  poll={poll}
+                  class="text-green-900 underline"
+                />
+              </li>
+              <li>Right after it, the Results slide, with room for the results.</li>
+            </ol>
+          </div>
         </div>
       </div>
     </div>
