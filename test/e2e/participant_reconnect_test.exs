@@ -67,6 +67,43 @@ defmodule SpeechwaveWeb.E2E.ParticipantReconnectTest do
     assert place_keys(talk) == [key_before]
   end
 
+  # An open Poll takes the place of the emoji buttons, so the id can't depend
+  # on them being on the page.
+  test "a browser that blocks storage keeps its place when it reconnects during a Poll",
+       %{conn: conn} do
+    :ok = Supervisor.terminate_child(Speechwave.Supervisor, Speechwave.ParticipantPlaces)
+    {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, Speechwave.ParticipantPlaces)
+
+    %{talk: talk} = talk_with_active_session_fixture(user_fixture())
+    poll = poll_fixture(talk)
+    # This test process stands in for the extension's connection.
+    Speechwave.CurrentSlides.put(talk.id, 3, self(), poll.id)
+    assert Speechwave.Polls.open_shown_poll(talk.id)
+
+    conn =
+      conn
+      |> visit("/t/#{talk.slug}")
+      |> assert_has("#poll-title", text: poll.title)
+      |> refute_has("#emoji-buttons")
+
+    [key_before] = place_keys(talk)
+
+    conn
+    |> evaluate("""
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() { throw new DOMException("blocked", "SecurityError") }
+    })
+    """)
+    |> evaluate("window.liveSocket.disconnect()")
+    |> refute_has("[data-phx-main].phx-connected")
+    |> evaluate("window.liveSocket.connect()")
+    |> assert_has("[data-phx-main].phx-connected")
+    |> assert_has("#poll-title", text: poll.title)
+
+    assert place_keys(talk) == [key_before]
+  end
+
   defp place_keys(talk) do
     :sys.get_state(Speechwave.ParticipantPlaces).talks |> Map.get(talk.id, %{}) |> Map.keys()
   end

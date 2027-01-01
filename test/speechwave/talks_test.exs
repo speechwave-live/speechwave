@@ -2,7 +2,7 @@ defmodule Speechwave.TalksTest do
   use Speechwave.DataCase
 
   alias Speechwave.Accounts.Scope
-  alias Speechwave.Polls.{Poll, PollOption}
+  alias Speechwave.Polls.{Poll, PollOption, SessionPoll, SessionPollOption}
   alias Speechwave.Talks
   alias Speechwave.Talks.Talk
 
@@ -98,17 +98,23 @@ defmodule Speechwave.TalksTest do
   end
 
   describe "delete_talk/1" do
-    test "deletes the Talk's Polls and their options, and no others" do
+    test "deletes the Talk's Polls and its Sessions' copies, with their options, and no others" do
       user = user_fixture()
       talk = talk_fixture(user)
       other_talk = talk_fixture(user)
-      poll_fixture(talk)
+      poll = poll_fixture(talk)
       kept = poll_fixture(other_talk)
+      talk |> session_fixture() |> session_poll_fixture(poll)
+      kept_copy = other_talk |> session_fixture() |> session_poll_fixture(kept)
 
       assert {:ok, _} = Talks.delete_talk(talk)
 
       assert Repo.all(from p in Poll, select: p.id) == [kept.id]
       assert Repo.all(from o in PollOption, distinct: true, select: o.poll_id) == [kept.id]
+      assert Repo.all(from c in SessionPoll, select: c.id) == [kept_copy.id]
+
+      assert Repo.all(from o in SessionPollOption, distinct: true, select: o.session_poll_id) ==
+               [kept_copy.id]
     end
   end
 

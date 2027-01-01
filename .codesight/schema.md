@@ -48,6 +48,21 @@
 - poll_id: integer (fk)
 - _relations_: poll: belongs_to(Speechwave.Polls.Poll)
 
+### SessionPoll
+- poll_id: integer (fk)
+- title: string
+- slide_number: integer
+- opened_at: timestamp
+- talk_session_id: integer (fk)
+- _relations_: talk_session: belongs_to(Speechwave.Talks.Session), options: has_many(SessionPollOption)
+
+### SessionPollOption
+- poll_option_id: integer (fk)
+- position: integer
+- text: string
+- session_poll_id: integer (fk)
+- _relations_: session_poll: belongs_to(Speechwave.Polls.SessionPoll)
+
 ### Reaction
 - emoji: string
 - slide_number: integer

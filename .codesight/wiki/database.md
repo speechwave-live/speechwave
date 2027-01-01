@@ -2,7 +2,7 @@
 
 > **Navigation aid.** Schema shapes and field types extracted via AST. Read the actual schema source files before writing migrations or query logic.
 
-**ecto** — 9 models
+**ecto** — 11 models
 
 ### User
 
@@ -67,6 +67,27 @@ fk: poll_id
 - `text`: string
 - `poll_id`: integer _(fk)_
 - _relations_: poll: belongs_to(Speechwave.Polls.Poll)
+
+### SessionPoll
+
+fk: poll_id, talk_session_id
+
+- `poll_id`: integer _(fk)_
+- `title`: string
+- `slide_number`: integer
+- `opened_at`: timestamp
+- `talk_session_id`: integer _(fk)_
+- _relations_: talk_session: belongs_to(Speechwave.Talks.Session), options: has_many(SessionPollOption)
+
+### SessionPollOption
+
+fk: poll_option_id, session_poll_id
+
+- `poll_option_id`: integer _(fk)_
+- `position`: integer
+- `text`: string
+- `session_poll_id`: integer _(fk)_
+- _relations_: session_poll: belongs_to(Speechwave.Polls.SessionPoll)
 
 ### Reaction
 

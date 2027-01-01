@@ -6,6 +6,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
   import Speechwave.AccountsFixtures
   import Speechwave.TalksFixtures
 
+  alias Speechwave.Accounts.Scope
   alias Speechwave.Plans
 
   setup do
@@ -467,6 +468,83 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
       ref = push(joined, "slide_changed", %{"slide" => 0})
       assert_reply ref, :ok
       assert_receive %Phoenix.Socket.Broadcast{event: "slide_changed", payload: %{slide: 0}}, 500
+    end
+  end
+
+  describe "Polls" do
+    setup %{user: user, talk: talk} do
+      {:ok, scope: Scope.for_user(user), poll: poll_fixture(talk)}
+    end
+
+    defp join_with(ctx, params) do
+      {:ok, reply, channel} =
+        subscribe_and_join(
+          ctx.socket,
+          "reactions:#{ctx.talk.slug}",
+          Map.put(params, "api_key", ctx.user.api_key)
+        )
+
+      {reply, channel}
+    end
+
+    test "an extension that supports them gets the Talk's Polls when it joins", ctx do
+      second = poll_fixture(ctx.talk)
+      poll_fixture(talk_fixture(ctx.user))
+
+      {reply, _} = join_with(ctx, %{"api_version" => 2, "supports" => ["polls"]})
+
+      assert reply.polls == [
+               %{id: ctx.poll.id, title: ctx.poll.title},
+               %{id: second.id, title: second.title}
+             ]
+    end
+
+    test "it gets the full list again after every change", ctx do
+      %{poll: %{id: id} = poll, scope: scope} = ctx
+      join_with(ctx, %{"api_version" => 2, "supports" => ["polls"]})
+
+      %{id: added_id} = poll_fixture(ctx.talk, %{title: "Added"})
+      title = poll.title
+
+      assert_push "polls_changed", %{
+        polls: [%{id: ^id, title: ^title}, %{id: ^added_id, title: "Added"}]
+      }
+
+      options = Enum.map(poll.options, &%{"id" => &1.id})
+
+      {:ok, _} =
+        Speechwave.Polls.update_poll(scope, id, %{"title" => "Renamed", "options" => options})
+
+      assert_push "polls_changed", %{
+        polls: [%{id: ^id, title: "Renamed"}, %{id: ^added_id, title: "Added"}]
+      }
+
+      :ok = Speechwave.Polls.delete_poll(scope, id)
+      assert_push "polls_changed", %{polls: [%{id: ^added_id, title: "Added"}]}
+    end
+
+    test "changes to another Talk's Polls aren't sent", ctx do
+      join_with(ctx, %{"api_version" => 2, "supports" => ["polls"]})
+      poll_fixture(talk_fixture(ctx.user))
+      refute_push "polls_changed", _
+    end
+
+    for version <- [1, 2], supports <- [nil, [], "polls", ["other"]] do
+      test "version #{version} declaring #{inspect(supports)} gets no Poll messages", ctx do
+        supports = unquote(supports)
+        params = %{"api_version" => unquote(version)}
+        params = if supports, do: Map.put(params, "supports", supports), else: params
+
+        {reply, channel} = join_with(ctx, params)
+        refute Map.has_key?(reply, :polls)
+
+        poll_fixture(ctx.talk)
+        refute_push "polls_changed", _
+
+        # Reactions still reach it.
+        SpeechwaveWeb.Endpoint.broadcast!(channel.topic, "new_reaction", %{emoji: "❤️"})
+        assert_push "new_reaction", %{emoji: "❤️"}
+      end
     end
   end
 end

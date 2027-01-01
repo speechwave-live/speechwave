@@ -1,6 +1,18 @@
 <Layouts.app flash={@flash}>
-  <div class="participant-page p-6 max-w-md mx-auto">
-    <h1 class="text-2xl font-bold mb-2">{@talk.title}</h1>
+  <div
+    id="participant-page"
+    phx-hook="ParticipantKey"
+    data-talk-slug={@talk.slug}
+    class="participant-page p-6 max-w-md mx-auto"
+  >
+    <%= if @open_poll do %>
+      <p id="poll-talk-title" class="mb-1 text-sm text-steel">{@talk.title}</p>
+      <h1 id="poll-title" class="mb-5 text-2xl font-bold leading-tight break-words">
+        {@open_poll.title}
+      </h1>
+    <% else %>
+      <h1 class="text-2xl font-bold mb-2">{@talk.title}</h1>
+    <% end %>
     <%= if @place == :full do %>
       <div
         id="talk-full"
@@ -20,9 +32,12 @@
         </a>
       </div>
     <% else %>
-      <p class="text-steel mb-6">React live! Your emoji appears on the speaker's screen</p>
+      <p :if={!@open_poll} class="text-steel mb-6">
+        React live! Your emoji appears on the speaker's screen
+      </p>
 
       <div
+        :if={!@open_poll or !typed_answers?(@open_poll)}
         id="emoji-stream"
         phx-hook="EmojiStream"
         phx-update="ignore"
@@ -30,10 +45,12 @@
       >
       </div>
 
+      <.poll_options :if={@open_poll} poll={@open_poll} typed?={typed_answers?(@open_poll)} />
+
       <div
+        :if={!@open_poll}
         id="emoji-buttons"
         phx-hook="EmojiButtons"
-        data-talk-slug={@talk.slug}
         class="flex flex-col gap-2"
       >
         <div class="flex gap-3 flex-wrap">
