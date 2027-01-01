@@ -3,7 +3,9 @@
 namespace = "speechwave"
 
 [daemons.web]
-run = "exec mix phx.server"
+# Loads .env if there is one: it holds the Google, Microsoft and GitHub sign-in
+# settings. Without them, the sign-in page shows only the email form.
+run = "set -a; [ -f .env ] && . ./.env; set +a; exec mix phx.server"
 port = { expect = [4000], bump = false }
 ready_http = { url = "http://localhost:4000/health", status = [200] }
 mise = true
