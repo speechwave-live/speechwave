@@ -21,3 +21,7 @@ Results and caveats: see docs/load_test_results.md.
 a saturated database (pool exhausted, or SQLite's write lock held) makes
 `Reactions.record_reaction/4` return `{:error, :db_busy}` instead of raising.
 The command to run it is at the top of the file.
+
+`db_write_load.exs` checks that many Participants writing within a few seconds
+doesn't cause "database is locked" errors. It needs the image, but not
+`start_container.sh`. The command to run it is at the top of the file.
