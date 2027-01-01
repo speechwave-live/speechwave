@@ -2,7 +2,7 @@ defmodule Speechwave.Polls.SessionPoll do
   @moduledoc """
   A Session's own copy of a Poll, made when the Poll first opens in it.
 
-  Participants see the copy, and Votes will belong to its options, so that past
+  Participants see the copy, and Votes belong to its options, so that past
   results keep the wording the Audience saw (see ADR-0013). `poll_id` is the
   identity of the original, which may have been deleted since.
 

@@ -8,7 +8,7 @@
 
 ## Scale
 
-18 API routes · 11 database models · 1 library files · 1 middleware layers · 9 environment variables
+18 API routes · 12 database models · 1 library files · 1 middleware layers · 9 environment variables
 
 ## Subsystems
 
@@ -17,7 +17,7 @@
 - **[Router.ex](./router.ex.md)** — 10 routes — touches: auth
 - **[Infra](./infra.md)** — 2 routes — touches: auth
 
-**Database:** ecto, 11 models — see [database.md](./database.md)
+**Database:** ecto, 12 models — see [database.md](./database.md)
 
 ## High-Impact Files
 
@@ -26,9 +26,9 @@ Changes to these files have the widest blast radius across the codebase:
 - `lib/speechwave/accounts_fixtures.ex` — imported by **33** files
 - `lib/speechwave_web/conn_case.ex` — imported by **28** files
 - `lib/speechwave/accounts.ex` — imported by **23** files
-- `lib/speechwave/talks_fixtures.ex` — imported by **21** files
-- `lib/speechwave/repo.ex` — imported by **18** files
-- `lib/ex_unit/case.ex` — imported by **18** files
+- `lib/speechwave/talks_fixtures.ex` — imported by **23** files
+- `lib/speechwave/repo.ex` — imported by **19** files
+- `lib/ex_unit/case.ex` — imported by **19** files
 
 ## Required Environment Variables
 

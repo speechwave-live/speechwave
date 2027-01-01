@@ -67,6 +67,15 @@ defmodule Speechwave.TalksFixtures do
     })
   end
 
+  # A Vote for the first option of a Session's copy of a Poll.
+  def vote_fixture(session_poll) do
+    Speechwave.Repo.insert!(%Speechwave.Polls.Vote{
+      session_poll_id: session_poll.id,
+      session_poll_option_id: hd(session_poll.options).id,
+      participant_key: "key-#{System.unique_integer([:positive])}"
+    })
+  end
+
   def reaction_fixture(session, emoji, slide_number \\ 0, participant_key \\ nil) do
     {:ok, reaction} =
       Speechwave.Reactions.create_reaction(session, emoji, slide_number, participant_key)

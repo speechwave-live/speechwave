@@ -1,7 +1,7 @@
 # Test Coverage
 
 > **85%** of routes and models are covered by tests
-> 76 test files found
+> 80 test files found
 
 ## Covered Routes
 
@@ -27,6 +27,7 @@
 - PollOption
 - SessionPoll
 - SessionPollOption
+- Vote
 - Reaction
 - Session
 - Talk

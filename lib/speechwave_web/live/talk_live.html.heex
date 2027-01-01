@@ -49,6 +49,8 @@
         :if={@open_poll}
         poll={@open_poll}
         typed?={Polls.typed_answers?(@open_poll.options)}
+        voted_option_id={@voted_option_id}
+        vote_failed?={@vote_failed?}
       />
 
       <div

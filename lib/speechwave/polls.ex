@@ -16,15 +16,15 @@ defmodule Speechwave.Polls do
   """
   import Ecto.Query
 
-  require Logger
-
   alias Speechwave.Accounts.Scope
   alias Speechwave.CurrentSlides
+  alias Speechwave.DatabaseBusy
+  alias Speechwave.ParticipantKey
   alias Speechwave.Plans
   alias Speechwave.Polls.Poll
   alias Speechwave.Polls.SessionPoll
   alias Speechwave.Polls.SessionPollOption
-  alias Speechwave.Reactions
+  alias Speechwave.Polls.Vote
   alias Speechwave.Repo
   alias Speechwave.Talks
   alias Speechwave.Talks.Session
@@ -163,16 +163,13 @@ defmodule Speechwave.Polls do
   """
   def ensure_open_poll(talk_id) do
     {slide, poll_id} = CurrentSlides.get_with_poll(talk_id)
-    get_copy_on_slide(talk_id, slide) || open_first_time(talk_id, slide, poll_id)
-  rescue
-    error in [DBConnection.ConnectionError, Exqlite.Error] ->
-      if Reactions.busy_error?(error) do
-        first_line = error |> Exception.message() |> String.split("\n") |> hd()
-        Logger.warning("open Poll not worked out, database busy: #{first_line}")
-        nil
-      else
-        reraise error, __STACKTRACE__
-      end
+
+    result =
+      DatabaseBusy.rescue_busy("open Poll not worked out", fn ->
+        get_copy_on_slide(talk_id, slide) || open_first_time(talk_id, slide, poll_id)
+      end)
+
+    if result == {:error, :db_busy}, do: nil, else: result
   end
 
   # Once a Poll has its slide, the slide number decides, not the title match.
@@ -240,6 +237,59 @@ defmodule Speechwave.Polls do
       })
     end
   end
+
+  @doc """
+  Saves a Participant's Vote for an option of a Talk's open Poll, or changes the
+  one they have. `option_id` is an option in the Session's copy, and `client_id`
+  identifies the Participant, as in `Speechwave.ParticipantKey.derive/2`.
+
+  Returns `{:error, :not_open}` if the option isn't in the Poll that is open, and
+  `{:error, :db_busy}` if the database was too busy to save the Vote.
+  """
+  def cast_vote(talk_id, option_id, client_id) do
+    DatabaseBusy.rescue_busy("Vote not saved", fn ->
+      # The Poll is read under the write lock, so the Session can't end or the
+      # options change between the check and the write.
+      write_transaction(fn ->
+        talk_id |> get_open_poll() |> save_vote(option_id, client_id)
+      end)
+    end)
+  end
+
+  defp save_vote(nil, _option_id, _client_id), do: {:error, :not_open}
+
+  defp save_vote(copy, option_id, client_id) do
+    if Enum.any?(copy.options, &(&1.id == option_id)) do
+      key = ParticipantKey.derive(copy.talk_session_id, client_id)
+
+      # Choosing the same option again changes nothing, so nothing is written.
+      (get_vote(copy, key) || %Vote{session_poll_id: copy.id, participant_key: key})
+      |> Ecto.Changeset.change(session_poll_option_id: option_id)
+      |> Repo.insert_or_update()
+    else
+      {:error, :not_open}
+    end
+  end
+
+  @doc """
+  The id of the option a Participant has voted for in a Session's copy of a Poll,
+  as `{:ok, id}`, or `{:ok, nil}` without a Vote. `client_id` is as in
+  `cast_vote/3`.
+
+  Returns `{:error, :db_busy}` if the database was too busy to answer, which says
+  nothing about whether there is a Vote.
+  """
+  def fetch_voted_option_id(%SessionPoll{} = copy, client_id) do
+    key = ParticipantKey.derive(copy.talk_session_id, client_id)
+
+    DatabaseBusy.rescue_busy("Vote not read", fn ->
+      vote = get_vote(copy, key)
+      {:ok, vote && vote.session_poll_option_id}
+    end)
+  end
+
+  defp get_vote(copy, key),
+    do: Repo.get_by(Vote, session_poll_id: copy.id, participant_key: key)
 
   # For writes that depend on what was just read. By default SQLite only takes
   # the write lock at the first write, so two saves could both read first and
