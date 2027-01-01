@@ -3,7 +3,7 @@
 ## Most Imported Files (change these carefully)
 
 - `lib/speechwave/accounts_fixtures.ex` — imported by **32** files
-- `lib/speechwave_web/conn_case.ex` — imported by **25** files
+- `lib/speechwave_web/conn_case.ex` — imported by **26** files
 - `lib/speechwave/accounts.ex` — imported by **23** files
 - `lib/speechwave/talks_fixtures.ex` — imported by **20** files
 - `lib/speechwave/repo.ex` — imported by **17** files
@@ -26,7 +26,7 @@
 ## Import Map (who imports what)
 
 - `lib/speechwave/accounts_fixtures.ex` ← `test/speechwave/accounts/suspicious_user_reaper_test.exs`, `test/speechwave/accounts_delete_test.exs`, `test/speechwave/accounts_test.exs`, `test/speechwave/admin/consent_export_test.exs`, `test/speechwave/admin/stats_test.exs` +27 more
-- `lib/speechwave_web/conn_case.ex` ← `test/speechwave_web/components/layouts_test.exs`, `test/speechwave_web/controllers/admin/consent_export_controller_test.exs`, `test/speechwave_web/controllers/browser_session_controller_test.exs`, `test/speechwave_web/controllers/error_html_test.exs`, `test/speechwave_web/controllers/error_json_test.exs` +20 more
+- `lib/speechwave_web/conn_case.ex` ← `test/speechwave_web/canonical_host_test.exs`, `test/speechwave_web/components/layouts_test.exs`, `test/speechwave_web/controllers/admin/consent_export_controller_test.exs`, `test/speechwave_web/controllers/browser_session_controller_test.exs`, `test/speechwave_web/controllers/error_html_test.exs` +21 more
 - `lib/speechwave/accounts.ex` ← `lib/speechwave/accounts/suspicious_user_reaper.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave_web/channels/reaction_channel.ex`, `lib/speechwave_web/controllers/browser_session_controller.ex`, `lib/speechwave_web/controllers/dev_login_controller.ex` +18 more
 - `lib/speechwave/talks_fixtures.ex` ← `test/e2e/participant_reconnect_test.exs`, `test/e2e/polls_test.exs`, `test/e2e/reaction_flow_test.exs`, `test/e2e/session_analytics_test.exs`, `test/speechwave/accounts_delete_test.exs` +15 more
 - `lib/speechwave/repo.ex` ← `lib/speechwave/accounts.ex`, `lib/speechwave/admin/consent_export.ex`, `lib/speechwave/admin/stats.ex`, `lib/speechwave/data_export.ex`, `lib/speechwave/polls.ex` +12 more
