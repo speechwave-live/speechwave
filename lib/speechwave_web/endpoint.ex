@@ -29,6 +29,9 @@ defmodule SpeechwaveWeb.Endpoint do
     websocket: [check_origin: false],
     longpoll: false
 
+  # Before Plug.Static, so that nothing is served from the www address.
+  plug SpeechwaveWeb.CanonicalHost
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),

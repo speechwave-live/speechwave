@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Links that start with www.speechwave.live now take you to the same page on speechwave.live. Before, the page loaded at the www address, but the server refused its live connection.
 - Comparing two sessions with exactly the same reactions no longer shows the same session label above both columns.
 - The database is now backed up as soon as a speaker stops a session. The hourly backup also catches up shortly after the server wakes from being suspended, where before it could wait up to another hour.
 - Reactions from people who join in the middle of a slide, or whose page reloads or reconnects, now count toward the slide being shown. Before, session analytics listed them under General until the speaker changed slides.
