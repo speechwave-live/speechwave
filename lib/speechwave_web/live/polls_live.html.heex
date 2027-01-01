@@ -232,7 +232,7 @@
               </button>
             </div>
           </div>
-          <%= if typed_answers?(poll.options) do %>
+          <%= if Polls.typed_answers?(poll.options) do %>
             <ol class="mt-2 space-y-1 text-sm text-gray-700">
               <li :for={option <- poll.options} class="flex gap-2">
                 <b class="w-4 shrink-0">{Polls.letter(option.position)}</b>

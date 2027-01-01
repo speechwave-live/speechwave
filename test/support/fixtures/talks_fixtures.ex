@@ -47,6 +47,26 @@ defmodule Speechwave.TalksFixtures do
     })
   end
 
+  # A Session's copy of a Poll, as made when the Poll first opens. Inserted
+  # directly, because opening a Poll for real needs a slide report.
+  def session_poll_fixture(session, poll, slide_number \\ 1) do
+    Speechwave.Repo.insert!(%Speechwave.Polls.SessionPoll{
+      talk_session_id: session.id,
+      poll_id: poll.id,
+      title: poll.title,
+      slide_number: slide_number,
+      opened_at: DateTime.utc_now(:second),
+      options:
+        for option <- poll.options do
+          %Speechwave.Polls.SessionPollOption{
+            poll_option_id: option.id,
+            position: option.position,
+            text: option.text
+          }
+        end
+    })
+  end
+
   def reaction_fixture(session, emoji, slide_number \\ 0, participant_key \\ nil) do
     {:ok, reaction} =
       Speechwave.Reactions.create_reaction(session, emoji, slide_number, participant_key)

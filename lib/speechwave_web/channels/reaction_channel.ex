@@ -2,8 +2,9 @@ defmodule SpeechwaveWeb.ReactionChannel do
   @moduledoc false
   # Phoenix Channel that gives the speaker's slide controller a WebSocket
   # connection authenticated by API key on join. Handles starting/stopping
-  # sessions, broadcasting slide-change events to the audience topic, and
-  # enforcing the monthly full-session limit.
+  # sessions, broadcasting slide-change events to the audience topic, telling
+  # Participant pages which Poll is open, sending the Talk's Polls to extensions
+  # that support them, and enforcing the monthly full-session limit.
   #
   # Audience size limits are NOT handled here (see Speechwave.ParticipantPlaces).
   # The only connection limit here is an account-sharing guardrail: one user
@@ -17,6 +18,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   alias Speechwave.Accounts
   alias Speechwave.CurrentSlides
   alias Speechwave.Plans
+  alias Speechwave.Polls
   alias Speechwave.Talks
   alias SpeechwaveWeb.Presence
 
@@ -40,7 +42,9 @@ defmodule SpeechwaveWeb.ReactionChannel do
 
             send(self(), :after_join)
 
-            {:ok, Speechwave.ApiVersion.join_reply(join_payload(user), api_version),
+            reply = user |> join_payload() |> put_polls(talk, params)
+
+            {:ok, Speechwave.ApiVersion.join_reply(reply, api_version),
              assign(socket, talk: talk, user: user, api_version: api_version)}
 
           {:error, reason} ->
@@ -112,6 +116,25 @@ defmodule SpeechwaveWeb.ReactionChannel do
     }
   end
 
+  # Only an extension that says it supports Polls is told about them. Others
+  # keep working for Reactions.
+  defp put_polls(reply, talk, %{"supports" => supports}) when is_list(supports) do
+    if "polls" in supports do
+      # Subscribes before reading, so a change in between isn't missed.
+      Polls.subscribe_to_changes(talk.id)
+      Map.put(reply, :polls, Polls.list_poll_titles(talk.id))
+    else
+      reply
+    end
+  end
+
+  defp put_polls(reply, _talk, _params), do: reply
+
+  def handle_info(:polls_changed, socket) do
+    push(socket, "polls_changed", %{polls: Polls.list_poll_titles(socket.assigns.talk.id)})
+    {:noreply, socket}
+  end
+
   def handle_info(:after_join, socket) do
     {:ok, _} =
       Presence.track(socket, "anon:#{inspect(self())}", %{
@@ -143,6 +166,8 @@ defmodule SpeechwaveWeb.ReactionChannel do
       :ok ->
         case Talks.start_session(talk) do
           {:ok, session} ->
+            # The slide already showing may be a Poll slide.
+            update_open_poll(talk)
             {:reply, {:ok, %{session_id: session.id, label: session.label}}, socket}
 
           {:error, _changeset} ->
@@ -162,8 +187,9 @@ defmodule SpeechwaveWeb.ReactionChannel do
       %{ended_at: ended_at} when not is_nil(ended_at) ->
         # It expired or was replaced. Forget the slide too, unless a newer
         # Session is running and still needs it.
-        talk_id = socket.assigns.talk.id
-        if is_nil(Talks.get_active_session(talk_id)), do: CurrentSlides.put(talk_id, 0)
+        talk = socket.assigns.talk
+        if is_nil(Talks.get_active_session(talk.id)), do: CurrentSlides.put(talk.id, 0)
+        update_open_poll(talk)
         {:reply, :ok, socket}
 
       %{talk_id: talk_id} = session when talk_id == socket.assigns.talk.id ->
@@ -171,6 +197,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
         # The extension may stay connected without ever reporting that it left
         # its last slide, so don't carry that slide into the next Session.
         CurrentSlides.put(talk_id, 0)
+        update_open_poll(socket.assigns.talk)
         {:reply, :ok, socket}
 
       _session ->
@@ -178,22 +205,41 @@ defmodule SpeechwaveWeb.ReactionChannel do
     end
   end
 
-  def handle_in("slide_changed", %{"slide" => slide}, socket)
+  # An extension that supports Polls also sends `slide_aspect`, the slide's
+  # shape. Nothing uses it until Poll results are drawn.
+  def handle_in("slide_changed", %{"slide" => slide} = payload, socket)
       when is_integer(slide) and slide >= 0 do
+    talk = socket.assigns.talk
+
     # Store before broadcasting. TalkLive subscribes before it reads the stored
     # slide, so a Participant joining right now gets the new number either way.
-    CurrentSlides.put(socket.assigns.talk.id, slide)
+    CurrentSlides.put(talk.id, slide, self(), matching_poll_id(payload))
 
     SpeechwaveWeb.Endpoint.broadcast!(
-      "slides:#{socket.assigns.talk.slug}",
+      "slides:#{talk.slug}",
       "slide_changed",
       %{slide: slide}
     )
 
+    update_open_poll(talk)
     {:reply, :ok, socket}
   end
 
   def handle_in("slide_changed", _payload, socket) do
     {:reply, :ok, socket}
+  end
+
+  # Anything but a whole number that fits in the database counts as no match.
+  # Whether the Poll belongs to the Talk is checked when it would open.
+  defp matching_poll_id(%{"poll_id" => id}) when id in 1..0x7FFFFFFFFFFFFFFF, do: id
+  defp matching_poll_id(_payload), do: nil
+
+  # Tells Participant pages which Poll is open now, or that none is. The message
+  # carries the Poll, so that a full room doesn't read it from the database at
+  # the same moment.
+  defp update_open_poll(talk) do
+    SpeechwaveWeb.Endpoint.broadcast!("slides:#{talk.slug}", "open_poll_changed", %{
+      poll: Polls.ensure_open_poll(talk.id)
+    })
   end
 end

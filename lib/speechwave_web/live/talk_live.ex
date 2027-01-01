@@ -1,7 +1,15 @@
 defmodule SpeechwaveWeb.TalkLive do
   use SpeechwaveWeb, :live_view
 
-  alias Speechwave.{CurrentSlides, ParticipantPlaces, Plans, ReactionCooldown, Reactions, Talks}
+  alias Speechwave.{
+    CurrentSlides,
+    ParticipantPlaces,
+    Plans,
+    Polls,
+    ReactionCooldown,
+    Reactions,
+    Talks
+  }
 
   @uuid_format ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
@@ -47,7 +55,8 @@ defmodule SpeechwaveWeb.TalkLive do
         emojis: @emojis,
         connection_id: socket.id,
         client_id: nil,
-        current_slide: 0
+        current_slide: 0,
+        open_poll: nil
       )
 
     if place == :held and connected?(socket),
@@ -121,6 +130,13 @@ defmodule SpeechwaveWeb.TalkLive do
     {:noreply, assign(socket, :current_slide, slide)}
   end
 
+  def handle_info(
+        %Phoenix.Socket.Broadcast{event: "open_poll_changed", payload: %{poll: poll}},
+        socket
+      ) do
+    {:noreply, assign(socket, :open_poll, poll)}
+  end
+
   defp put_client_id(%{assigns: %{client_id: nil}} = socket, %{"id" => id})
        when is_binary(id) do
     if Regex.match?(@uuid_format, id),
@@ -157,14 +173,54 @@ defmodule SpeechwaveWeb.TalkLive do
   # the same key, so two tabs and reconnects still share one place.
   defp place_key(id), do: :crypto.hash(:sha256, id) |> Base.encode16(case: :lower)
 
-  # Subscribes first and reads the current slide second, so a slide change that
-  # lands in between arrives as a message instead of being missed.
+  # Subscribes first and reads the current slide and open Poll second, so a
+  # change that lands in between arrives as a message instead of being missed.
   defp subscribe(%{assigns: %{talk: talk}} = socket) do
     # Not `reactions:<slug>`: that topic carries one message per tap and is for
     # the speaker's extension. Participant pages get the batched stream instead.
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "audience:#{talk.slug}")
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "slides:#{talk.slug}")
 
-    assign(socket, :current_slide, CurrentSlides.get(talk.id))
+    assign(socket,
+      current_slide: CurrentSlides.get(talk.id),
+      open_poll: Polls.get_open_poll(talk.id)
+    )
+  end
+
+  attr :poll, :map, required: true
+  attr :typed?, :boolean, required: true
+
+  # Typed answers get a full-width row each. Without them there is one tile per
+  # letter, and the answers are only on the slide.
+  defp poll_options(assigns) do
+    ~H"""
+    <div
+      id="poll-options"
+      role="group"
+      aria-labelledby="poll-title"
+      class={if(@typed?, do: "flex flex-col gap-2", else: "flex flex-wrap gap-3")}
+    >
+      <button
+        :for={option <- @poll.options}
+        id={"poll-option-#{option.id}"}
+        type="button"
+        class={[
+          "rounded-lg border-2 border-hairline bg-canvas text-ink",
+          if(@typed?,
+            do: "flex min-h-14 items-center gap-4 px-4 py-2 text-left",
+            else: "h-14 w-14 text-2xl font-semibold"
+          )
+        ]}
+      >
+        <span class={@typed? && "w-5 shrink-0 text-xl font-bold"}>
+          {Polls.letter(option.position)}
+        </span>
+        <span :if={@typed?} class="min-w-0 flex-1 leading-snug break-words">{option.text}</span>
+      </button>
+    </div>
+    <p id="poll-hint" class="mt-4 text-sm text-steel">
+      {if @typed?, do: "Tap your answer", else: "Tap the letter of your answer on the slide"}
+    </p>
+    """
   end
 end
