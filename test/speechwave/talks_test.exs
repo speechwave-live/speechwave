@@ -2,6 +2,7 @@ defmodule Speechwave.TalksTest do
   use Speechwave.DataCase
 
   alias Speechwave.Accounts.Scope
+  alias Speechwave.Polls.{Poll, PollOption}
   alias Speechwave.Talks
   alias Speechwave.Talks.Talk
 
@@ -93,6 +94,21 @@ defmodule Speechwave.TalksTest do
       assert_raise Ecto.NoResultsError, fn ->
         Talks.get_talk!(scope(user_b), talk.id)
       end
+    end
+  end
+
+  describe "delete_talk/1" do
+    test "deletes the Talk's Polls and their options, and no others" do
+      user = user_fixture()
+      talk = talk_fixture(user)
+      other_talk = talk_fixture(user)
+      poll_fixture(talk)
+      kept = poll_fixture(other_talk)
+
+      assert {:ok, _} = Talks.delete_talk(talk)
+
+      assert Repo.all(from p in Poll, select: p.id) == [kept.id]
+      assert Repo.all(from o in PollOption, distinct: true, select: o.poll_id) == [kept.id]
     end
   end
 

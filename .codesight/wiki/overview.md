@@ -8,7 +8,7 @@
 
 ## Scale
 
-18 API routes · 7 database models · 1 library files · 1 middleware layers · 9 environment variables
+18 API routes · 9 database models · 1 library files · 1 middleware layers · 9 environment variables
 
 ## Subsystems
 
@@ -17,22 +17,22 @@
 - **[Router.ex](./router.ex.md)** — 10 routes — touches: auth
 - **[Infra](./infra.md)** — 2 routes — touches: auth
 
-**Database:** ecto, 7 models — see [database.md](./database.md)
+**Database:** ecto, 9 models — see [database.md](./database.md)
 
 ## High-Impact Files
 
 Changes to these files have the widest blast radius across the codebase:
 
-- `lib/speechwave/accounts_fixtures.ex` — imported by **31** files
-- `lib/speechwave_web/conn_case.ex` — imported by **24** files
+- `lib/speechwave/accounts_fixtures.ex` — imported by **32** files
+- `lib/speechwave_web/conn_case.ex` — imported by **25** files
 - `lib/speechwave/accounts.ex` — imported by **22** files
-- `lib/speechwave/talks_fixtures.ex` — imported by **18** files
-- `lib/speechwave/repo.ex` — imported by **15** files
-- `lib/speechwave/data_case.ex` — imported by **15** files
+- `lib/speechwave/talks_fixtures.ex` — imported by **20** files
+- `lib/speechwave/repo.ex` — imported by **16** files
+- `lib/ex_unit/case.ex` — imported by **16** files
 
 ## Required Environment Variables
 
 - `NODE_ENV` — `assets/js/app.js`
 
 ---
-_Back to [index.md](./index.md) · Generated 2026-12-31_
+_Back to [index.md](./index.md) · Generated 2027-01-01_

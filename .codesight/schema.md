@@ -36,6 +36,18 @@
 - user_id: integer (fk)
 - _relations_: user: belongs_to(Speechwave.Accounts.User)
 
+### Poll
+- title: string
+- title_key: string
+- talk_id: integer (fk)
+- _relations_: talk: belongs_to(Speechwave.Talks.Talk), options: has_many(PollOption)
+
+### PollOption
+- position: integer
+- text: string
+- poll_id: integer (fk)
+- _relations_: poll: belongs_to(Speechwave.Polls.Poll)
+
 ### Reaction
 - emoji: string
 - slide_number: integer

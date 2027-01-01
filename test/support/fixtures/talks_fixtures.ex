@@ -21,6 +21,21 @@ defmodule Speechwave.TalksFixtures do
     talk
   end
 
+  # A Poll with 4 options and no typed answers unless attrs say otherwise.
+  def poll_fixture(talk, attrs \\ %{}) do
+    n = System.unique_integer([:positive])
+    scope = Scope.for_user(Speechwave.Repo.preload(talk, :user).user)
+
+    {:ok, poll} =
+      Speechwave.Polls.create_poll(
+        scope,
+        talk.id,
+        Enum.into(attrs, %{title: "Test Poll #{n}", options: List.duplicate(%{text: nil}, 4)})
+      )
+
+    poll
+  end
+
   def session_fixture(talk, attrs \\ %{}) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 

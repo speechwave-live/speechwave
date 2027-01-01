@@ -41,6 +41,7 @@ defmodule SpeechwaveWeb.Router do
     live_session :require_authenticated_user,
       on_mount: [{SpeechwaveWeb.UserAuth, :require_authenticated}] do
       live "/dashboard", DashboardLive
+      live "/talks/:talk_id/polls", PollsLive
       live "/sessions/:id", SessionAnalyticsLive, :show
       live "/sessions/:id/compare/:other_id", SessionAnalyticsLive, :compare
       live "/users/settings", UserLive.Settings, :edit
