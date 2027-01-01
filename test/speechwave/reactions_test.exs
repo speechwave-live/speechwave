@@ -72,6 +72,13 @@ defmodule Speechwave.ReactionsTest do
       assert Reactions.busy_error?(%DBConnection.ConnectionError{message: "queue timeout"})
     end
 
+    test "is true when a transaction can't start because another writer holds the lock" do
+      assert Reactions.busy_error?(%Exqlite.Error{
+               message: "database is locked",
+               statement: "BEGIN IMMEDIATE TRANSACTION"
+             })
+    end
+
     test "is true for SQLite reporting the database busy (another writer holds the lock)" do
       assert Reactions.busy_error?(%Exqlite.Error{message: "Database busy", statement: "INSERT"})
     end

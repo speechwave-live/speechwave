@@ -57,6 +57,9 @@ defmodule Speechwave.MixProject do
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},
       {:ecto_sqlite3, "~> 0.18"},
+      # Comes with ecto_sqlite3. Listed to keep out versions before 0.42, which
+      # cause "database is locked" errors when writes overlap (issue #91).
+      {:exqlite, "~> 0.42"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.1.0"},
@@ -65,7 +68,7 @@ defmodule Speechwave.MixProject do
       {:phoenix_test_playwright, "~> 0.19.0", only: :test, runtime: false},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
-      {:tailwind, "~> 0.3", runtime: Mix.env() == :dev},
+      {:tailwind, "~> 0.5.3", runtime: Mix.env() == :dev},
       {:heroicons,
        github: "tailwindlabs/heroicons",
        tag: "v2.2.0",

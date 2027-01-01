@@ -58,7 +58,8 @@ defmodule Speechwave.Reactions do
       (`DBConnection.ConnectionError`);
     * SQLite allows one writer at a time, and another connection held the
       write lock for longer than SQLite's busy timeout (`Exqlite.Error` with
-      "Database busy"). Both were reproduced in the release image.
+      "Database busy", or "database is locked" when it was a transaction that
+      couldn't start or commit). Both were reproduced in the release image.
 
   Any other exception, a real bug, is re-raised.
 
@@ -99,6 +100,7 @@ defmodule Speechwave.Reactions do
   # everything else.
   def busy_error?(%DBConnection.ConnectionError{}), do: true
   def busy_error?(%Exqlite.Error{message: "Database busy" <> _}), do: true
+  def busy_error?(%Exqlite.Error{message: "database is locked" <> _}), do: true
   def busy_error?(_other), do: false
 
   # What we store is a keyed hash of the session and the browser's UUID, never

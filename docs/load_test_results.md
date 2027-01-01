@@ -92,6 +92,46 @@ but these steps did not find where. Finding the new edge needs higher steps
 Memory is unchanged and is now the nearer ceiling: the 1,200-person run used
 about 417 MB of 512 MB.
 
+## Many writes at once (2026-12-31)
+
+Checks the "database is locked" errors in issue #91. Each simulated Participant
+picks a random moment in a 3 second window, then sends one Reaction and does one
+insert in an immediate transaction. These stand in for Votes, which don't exist
+yet. Same container limits as above, but
+`scripts/load_test/db_write_load.exs` calls the database code directly, with no
+browsers or LiveViews. "Before" is exqlite 0.36.0 and "after" is 0.44.0.
+
+| Participants | Build | Rounds | Reactions not saved | Transactions failed | Reaction p99 | Slowest write |
+|---|---|---|---|---|---|---|
+| 500 | before | 8 | 769 of 4,000 | 2,105 of 4,000 | 4,122 ms | 4,303 ms |
+| 500 | after | 15 | 0 of 7,500 | 0 of 7,500 | 4 ms | 22 ms |
+| 2,000 | before | 6 | 10,815 of 12,000 | 7,900 of 12,000 | 2,285 ms | 4,376 ms |
+| 2,000 | after | 10 | 0 of 20,000 | 0 of 20,000 | 7 ms | 79 ms |
+| 5,000 | after | 8 | 0 of 40,000 | 0 of 40,000 | 97 ms | 226 ms |
+
+**Cause.** exqlite frees a finished query when the BEAM garbage-collects it, and
+before 0.42 that had to wait until the query's connection was free. A connection
+waiting for SQLite's write lock isn't free until the wait ends, so the freeing
+blocked a whole BEAM scheduler. Production has one scheduler, so the process holding the write
+lock could not run and commit. Everything stopped until the waiting connection
+gave up after 2 seconds. exqlite 0.42 frees such queries later instead
+([exqlite #360](https://github.com/elixir-sqlite/exqlite/issues/360)).
+
+**The whole app.** The simulated audience from the earlier sections was also run
+once for 60 s at each of two steps that used to lose Reactions, on exqlite
+0.44.0. The database stored every Reaction and nothing was logged as an error.
+
+| People | Taps/s | CPU | Memory | Delivered | Latency p50 / p95 |
+|---|---|---|---|---|---|
+| 400 | 125 | 28% | 241 MB | 100% | 2 / 16 ms |
+| 800 | 60 | 23% | 306 MB | 100% | 1 / 40 ms |
+
+**What this doesn't show.** The direct database runs did not find the new limit. Memory or CPU
+in the rest of the app will run out well before 5,000 people (see below). A
+write can still fail if something really does hold the write lock for over
+2 seconds, so callers must still handle a busy database. The container is like
+production, but this was not run on Fly itself.
+
 ## What limits it
 
 (Written before batching. Items 1 and 2 describe the build before 2026-11-19;
