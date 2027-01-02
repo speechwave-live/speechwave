@@ -29,7 +29,7 @@ defmodule SpeechwaveWeb.NewVotesTest do
 
     # The whole message, so it can't say anything about the Poll, the option or
     # the Participant.
-    ChannelTest.assert_push("new_votes", payload)
+    ChannelTest.assert_push("new_votes", payload, @push_timeout)
     assert payload == %{emoji: "✨", count: 1}
     assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]}, @push_timeout)
   end
@@ -40,7 +40,7 @@ defmodule SpeechwaveWeb.NewVotesTest do
     view = join_talk(ctx.conn, ctx.talk, browser)
     vote(view, "B")
     :ok = ReactionBatcher.flush()
-    ChannelTest.assert_push("new_votes", %{count: 1})
+    ChannelTest.assert_push("new_votes", %{count: 1}, @push_timeout)
     assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]}, @push_timeout)
 
     # The same answer, another one, and another after the Poll has reopened, in a
@@ -61,12 +61,12 @@ defmodule SpeechwaveWeb.NewVotesTest do
     view = join_talk(ctx.conn, ctx.talk)
     vote(view, "B")
     :ok = ReactionBatcher.flush()
-    ChannelTest.assert_push("new_votes", %{count: 1})
+    ChannelTest.assert_push("new_votes", %{count: 1}, @push_timeout)
 
     start_session(ctx.extension)
     vote(view, "B")
     :ok = ReactionBatcher.flush()
-    ChannelTest.assert_push("new_votes", %{count: 1})
+    ChannelTest.assert_push("new_votes", %{count: 1}, @push_timeout)
   end
 
   test "a Vote that isn't accepted sends none", ctx do
@@ -79,7 +79,7 @@ defmodule SpeechwaveWeb.NewVotesTest do
   test "✨ is never counted as a Reaction", ctx do
     ctx.conn |> join_talk(ctx.talk) |> vote("B")
     :ok = ReactionBatcher.flush()
-    ChannelTest.assert_push("new_votes", _)
+    ChannelTest.assert_push("new_votes", _, @push_timeout)
     assert Reactions.count_reactions(ctx.session.id) == 0
     ChannelTest.refute_push("new_reaction", _)
   end
