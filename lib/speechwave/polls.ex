@@ -210,8 +210,8 @@ defmodule Speechwave.Polls do
   defp showing_slide(talk_id), do: talk_id |> CurrentSlides.get_report() |> elem(0)
 
   # Once a Poll has its slide, the slide number decides, not the title match.
-  # Slide 0 means that no slide is showing.
-  defp get_copy_on_slide(_talk_id, 0), do: nil
+  # Slide 0 means that no slide is showing, and there is none before it.
+  defp get_copy_on_slide(_talk_id, slide) when slide <= 0, do: nil
 
   defp get_copy_on_slide(talk_id, slide) do
     Repo.one(
@@ -312,16 +312,35 @@ defmodule Speechwave.Polls do
 
   Returns `{:error, :not_open}` if the option isn't in the Poll that is open, and
   `{:error, :db_busy}` if the database was too busy to save the Vote.
+
+  Once a Vote is saved, it tells the processes that called `subscribe_to_votes/1`.
   """
   def cast_vote(talk_id, option_id, client_id) do
-    DatabaseBusy.rescue_busy("Vote not saved", fn ->
-      # The Poll is read under the write lock, so the Session can't end or the
-      # options change between the check and the write.
-      write_transaction(fn ->
-        talk_id |> get_open_poll() |> save_vote(option_id, client_id)
+    result =
+      DatabaseBusy.rescue_busy("Vote not saved", fn ->
+        # The Poll is read under the write lock, so the Session can't end or the
+        # options change between the check and the write.
+        write_transaction(fn ->
+          talk_id |> get_open_poll() |> save_vote(option_id, client_id)
+        end)
       end)
-    end)
+
+    with {:ok, _first_or_again} <- result do
+      Phoenix.PubSub.broadcast!(Speechwave.PubSub, votes_topic(talk_id), :votes_changed)
+      result
+    end
   end
+
+  @doc """
+  Sends the calling process `:votes_changed` after every Vote for a Poll of the
+  Talk. That can be after the Poll has closed, if the Vote was being saved at the
+  time. In a full room there are many, so a receiver should wait for more before
+  it reads the results.
+  """
+  def subscribe_to_votes(talk_id),
+    do: Phoenix.PubSub.subscribe(Speechwave.PubSub, votes_topic(talk_id))
+
+  defp votes_topic(talk_id), do: "votes:#{talk_id}"
 
   defp save_vote(nil, _option_id, _client_id), do: {:error, :not_open}
 
@@ -368,6 +387,75 @@ defmodule Speechwave.Polls do
 
   defp get_vote(copy, key),
     do: Repo.get_by(Vote, session_poll_id: copy.id, participant_key: key)
+
+  @doc """
+  Decides what a browser should show over `slide` of a Talk, which is a Results
+  slide if the one before it is the Poll slide of a Poll in the Active session.
+
+  `poll_id` is the Poll whose title the browser matched on the slide, or nil.
+  `drawn` is the Session's copy of the Poll whose results the browser has there,
+  nil if it has none, or `:unknown`.
+
+  Returns one of:
+
+    * `{:draw, poll, votes}`, with the Session's copy of the Poll and a map of its
+      options' ids to their number of Votes.
+    * `:remove`, if the slide belongs to another Poll or the results are gone from
+      the Active session.
+    * `:keep`, to leave the slide as it is. Results outlast their Session: once it
+      has ended, they stay until the Speaker leaves the slide.
+
+  Takes no scope, because the channel has already checked who owns the Talk.
+  """
+  def results_to_show(talk_id, slide, poll_id, drawn) do
+    results = get_results(talk_id, slide - 1)
+
+    cond do
+      # Without results from the slide before, there can't be any to remove.
+      poll_slide?(talk_id, slide, poll_id) ->
+        if drawn == :unknown and is_nil(results), do: :keep, else: :remove
+
+      results ->
+        results
+
+      in_active_session?(talk_id, drawn) ->
+        :remove
+
+      true ->
+        :keep
+    end
+  end
+
+  defp get_results(talk_id, poll_slide) do
+    with %SessionPoll{} = copy <- get_copy_on_slide(talk_id, poll_slide),
+         votes when votes != %{} <- count_votes(copy) do
+      {:draw, copy, votes}
+    else
+      _ -> nil
+    end
+  end
+
+  # A Poll that matches may not have opened yet, for instance because another
+  # browser has reported a slide since. The slide shows its question all the same.
+  defp poll_slide?(talk_id, slide, poll_id) do
+    get_copy_on_slide(talk_id, slide) != nil or
+      (poll_id != nil and poll_slide_change(talk_id, slide, poll_id) != nil)
+  end
+
+  defp in_active_session?(talk_id, %SessionPoll{talk_session_id: session_id}),
+    do: match?(%Session{id: ^session_id}, Talks.get_active_session(talk_id))
+
+  defp in_active_session?(_talk_id, _none_or_unknown), do: false
+
+  defp count_votes(copy) do
+    Repo.all(
+      from v in Vote,
+        where: v.session_poll_id == ^copy.id,
+        group_by: v.session_poll_option_id,
+        select: {v.session_poll_option_id, count(v.id)}
+    )
+    |> Map.new()
+  end
 
   # For writes that depend on what was just read. By default SQLite only takes
   # the write lock at the first write, so two saves could both read first and

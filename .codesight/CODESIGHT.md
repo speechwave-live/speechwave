@@ -5,7 +5,7 @@
 
 > 15 routes (3 inferred) + 3 ws | 12 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 6 events | 85% test coverage
 > **Token savings:** this file is ~2,800 tokens. Without it, AI exploration would cost ~25,000 tokens. **Saves ~22,200 tokens per conversation.**
-> **Last scanned:** 2027-01-02 04:29 — re-run after significant changes
+> **Last scanned:** 2027-01-02 05:09 — re-run after significant changes
 
 ---
 
@@ -177,11 +177,11 @@
 - `lib/speechwave/data_case.ex` — imported by **16** files
 - `lib/speechwave/.ex` — imported by **15** files
 - `lib/speechwave_web/e2_e_case.ex` — imported by **13** files
-- `lib/speechwave/talks.ex` — imported by **11** files
+- `lib/speechwave/talks.ex` — imported by **12** files
 - `lib/speechwave/deletion_log.ex` — imported by **9** files
+- `lib/speechwave_web/poll_case.ex` — imported by **9** files
 - `lib/speechwave/polls.ex` — imported by **8** files
 - `lib/speechwave/plans.ex` — imported by **8** files
-- `lib/speechwave_web/poll_case.ex` — imported by **8** files
 - `lib/speechwave/accounts/user.ex` — imported by **7** files
 - `lib/speechwave/talks/talk.ex` — imported by **6** files
 - `lib/speechwave/accounts/.ex` — imported by **5** files
@@ -217,7 +217,7 @@
 # Test Coverage
 
 > **85%** of routes and models are covered by tests
-> 85 test files found
+> 86 test files found
 
 ## Covered Routes
 

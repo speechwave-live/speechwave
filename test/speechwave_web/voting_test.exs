@@ -18,8 +18,6 @@ defmodule SpeechwaveWeb.VotingTest do
     {:ok, session: session}
   end
 
-  defp vote(view, letter), do: view |> element("#poll-options button", letter) |> render_click()
-
   # A tap that was already on its way, or a made-up one: it doesn't depend on the
   # button still being on the page.
   defp send_vote(view, option_id),
