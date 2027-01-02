@@ -19,11 +19,15 @@ defmodule SpeechwaveWeb.TalkLive do
   # How long to wait before asking a busy database again.
   @retry_ms 1_000
 
+  # How long "Poll closed" stays below the emoji.
+  @poll_closed_ms 6_000
+
   # A place in the audience (the `:place` assign) is what entitles a visitor to the
   # reaction stream and to react. It moves through three states:
   #
   #   * `:pending` - a limited (free) plan, waiting for the browser's audience
-  #     id. Nothing is subscribed yet, so the visitor receives nothing.
+  #     id. Nothing is subscribed yet, so the visitor receives nothing. The page
+  #     does show an open Poll, which can't be voted in yet.
   #   * `:held` - the visitor has a place: subscribed and allowed to react.
   #     Unlimited plans start here and never touch ParticipantPlaces.
   #   * `:full` - the talk was full when the id arrived. The page shows the
@@ -67,12 +71,31 @@ defmodule SpeechwaveWeb.TalkLive do
         vote_failed?: false,
         # An option the browser voted for without hearing back, until it's known
         # whether that Vote was saved.
-        unsaved_vote: nil
+        unsaved_vote: nil,
+        # What a screen reader is told about the Poll and this Participant's own Vote.
+        announcement: "",
+        # The id of the Poll whose opening the Participant knows about, as text.
+        announced_poll: nil,
+        # "Poll closed", and with which Vote, for a while after it closes.
+        poll_closed: nil,
+        poll_closed_timer: nil
       )
 
-    if place == :held and connected?(socket),
-      do: {:ok, subscribe(socket)},
-      else: {:ok, socket}
+    cond do
+      not connected?(socket) -> {:ok, socket}
+      place == :held -> {:ok, subscribe(socket)}
+      true -> {:ok, preview_open_poll(socket)}
+    end
+  end
+
+  # After a reconnect, the page would otherwise go back to the emoji until the
+  # browser has sent its id, and take the Participant's focus with it. If the
+  # database is busy, the Poll is read again once there is a Place.
+  defp preview_open_poll(%{assigns: %{talk: talk}} = socket) do
+    case DatabaseBusy.rescue_busy("open Poll not read", fn -> Polls.get_open_poll(talk.id) end) do
+      {:error, :db_busy} -> socket
+      poll -> show_poll(socket, poll)
+    end
   end
 
   # The browser sends a random UUID kept in localStorage so a reload or a
@@ -88,12 +111,15 @@ defmodule SpeechwaveWeb.TalkLive do
   #
   # Only now is it known whose Vote to show. If the connection dropped before the
   # browser heard that a Vote was saved, it sends that option as `unsaved_vote`.
+  # It also sends the Poll it was showing as `shown_poll`, so that a reconnect
+  # doesn't announce the same Poll again.
   def handle_event("participant_key", params, socket) do
     socket =
       socket
       |> put_client_id(params)
       |> claim_place()
       |> assign(:unsaved_vote, params["unsaved_vote"])
+      |> put_shown_poll(params["shown_poll"])
       |> load_vote()
 
     {:noreply, socket}
@@ -139,7 +165,7 @@ defmodule SpeechwaveWeb.TalkLive do
       ) do
     case find_option(poll, id) do
       nil -> {:noreply, socket}
-      option -> {:noreply, cast_vote(socket, option.id)}
+      option -> {:noreply, cast_vote(socket, option)}
     end
   end
 
@@ -168,39 +194,111 @@ defmodule SpeechwaveWeb.TalkLive do
   def handle_info(:retry_open_poll, socket),
     do: {:noreply, socket |> load_open_poll() |> load_vote()}
 
+  def handle_info(:hide_poll_closed, socket), do: {:noreply, hide_poll_closed(socket)}
+
   # Every slide report sends this, so often it's the Poll already on the page.
   defp put_open_poll(%{assigns: %{open_poll: %{id: id}}} = socket, %{id: id} = poll),
     do: assign(socket, :open_poll, poll)
 
   # A reopened Poll has this Participant's earlier Vote. Every page in the room
   # reads its own, but that is one small read, less than the Vote that follows.
-  defp put_open_poll(socket, poll) do
+  defp put_open_poll(socket, poll), do: socket |> show_poll(poll) |> load_vote()
+
+  # Puts the Poll on the page without reading the Participant's Vote.
+  defp show_poll(%{assigns: %{open_poll: nil}} = socket, nil), do: socket
+
+  defp show_poll(%{assigns: %{open_poll: %{id: id}}} = socket, %{id: id} = poll),
+    do: assign(socket, :open_poll, poll)
+
+  defp show_poll(%{assigns: assigns} = socket, nil) do
+    text =
+      case find_option(assigns.open_poll, to_string(assigns.voted_option_id)) do
+        nil -> "Poll closed"
+        option -> "Poll closed. #{you_voted(option)}"
+      end
+
     socket
-    |> assign(open_poll: poll, voted_option_id: nil, vote_failed?: false)
-    |> load_vote()
+    |> reset_poll(nil)
+    |> assign(
+      announcement: text,
+      announced_poll: nil,
+      poll_closed: text,
+      poll_closed_timer: Process.send_after(self(), :hide_poll_closed, @poll_closed_ms)
+    )
   end
+
+  defp show_poll(socket, poll), do: socket |> hide_poll_closed() |> reset_poll(poll)
+
+  defp reset_poll(socket, poll),
+    do: assign(socket, open_poll: poll, voted_option_id: nil, vote_failed?: false)
+
+  # The announcement goes too, or a screen reader would still find it on the page.
+  defp hide_poll_closed(%{assigns: %{poll_closed: nil}} = socket), do: socket
+
+  defp hide_poll_closed(socket) do
+    Process.cancel_timer(socket.assigns.poll_closed_timer)
+    assign(socket, poll_closed: nil, poll_closed_timer: nil, announcement: "")
+  end
+
+  # Waits for the Participant's Vote to be known, because it is part of the message.
+  defp announce_opening(%{assigns: %{open_poll: poll} = assigns} = socket) do
+    id = to_string(poll.id)
+
+    if assigns.announced_poll == id do
+      socket
+    else
+      assign(socket, announcement: opening_text(assigns), announced_poll: id)
+    end
+  end
+
+  defp opening_text(%{open_poll: poll, voted_option_id: voted_option_id}) do
+    last = poll.options |> Enum.map(& &1.position) |> Enum.max() |> Polls.letter()
+    # A full stop makes a screen reader pause after a title that has none.
+    stop = if poll.title =~ ~r/[[:punct:]]\s*$/u, do: "", else: "."
+    text = "Poll open: #{poll.title}#{stop} Choose from A to #{last}."
+
+    case find_option(poll, to_string(voted_option_id)) do
+      nil -> text
+      option -> "#{text} #{you_voted(option)}"
+    end
+  end
+
+  defp you_voted(option), do: "You voted #{Polls.letter(option.position)}."
 
   defp load_vote(%{assigns: %{open_poll: nil}} = socket), do: socket
 
   defp load_vote(%{assigns: %{open_poll: poll}} = socket) do
     case Polls.fetch_voted_option_id(poll, participant_id(socket)) do
-      {:ok, id} -> socket |> assign(:voted_option_id, id) |> check_unsaved_vote()
-      {:error, :db_busy} -> retry_later(socket)
+      {:ok, id} ->
+        socket |> assign(:voted_option_id, id) |> announce_opening() |> check_unsaved_vote()
+
+      {:error, :db_busy} ->
+        retry_later(socket)
     end
   end
 
   defp check_unsaved_vote(%{assigns: %{unsaved_vote: nil}} = socket), do: socket
 
   defp check_unsaved_vote(%{assigns: assigns} = socket) do
-    option = find_option(assigns.open_poll, assigns.unsaved_vote)
-    failed? = option != nil and option.id != assigns.voted_option_id
-    assign(socket, vote_failed?: failed?, unsaved_vote: nil)
+    socket = assign(socket, :unsaved_vote, nil)
+
+    case find_option(assigns.open_poll, assigns.unsaved_vote) do
+      nil ->
+        socket
+
+      # The page had said that it wasn't saved.
+      %{id: id} = option when id == assigns.voted_option_id ->
+        assign(socket, vote_failed?: false, announcement: "Vote saved. #{you_voted(option)}")
+
+      _not_saved ->
+        assign(socket, :vote_failed?, true)
+    end
   end
 
   defp load_open_poll(%{assigns: %{talk: talk}} = socket) do
     case DatabaseBusy.rescue_busy("open Poll not read", fn -> Polls.get_open_poll(talk.id) end) do
       {:error, :db_busy} -> retry_later(socket)
-      poll -> assign(socket, :open_poll, poll)
+      poll -> show_poll(socket, poll)
     end
   end
 
@@ -211,21 +309,45 @@ defmodule SpeechwaveWeb.TalkLive do
 
   defp find_option(poll, id), do: Enum.find(poll.options, &(to_string(&1.id) == id))
 
-  defp cast_vote(socket, option_id) do
-    case Polls.cast_vote(socket.assigns.talk.id, option_id, participant_id(socket)) do
+  defp cast_vote(socket, option) do
+    case Polls.cast_vote(socket.assigns.talk.id, option.id, participant_id(socket)) do
       {:ok, _vote} ->
-        assign(socket, voted_option_id: option_id, vote_failed?: false, unsaved_vote: nil)
+        socket
+        |> announce_vote(option)
+        |> assign(voted_option_id: option.id, vote_failed?: false, unsaved_vote: nil)
 
       {:error, :not_open} ->
         socket
 
+      # Without the announcement, so that the next one is heard even if it's the same.
       {:error, :db_busy} ->
-        assign(socket, :vote_failed?, true)
+        socket |> assign(vote_failed?: true, announcement: "") |> push_event("vote_failed", %{})
+    end
+  end
+
+  # Tapping the chosen option again changes nothing, so there is nothing to say,
+  # unless the page last said that a Vote wasn't saved.
+  defp announce_vote(%{assigns: assigns} = socket, %{id: id} = option) do
+    case assigns do
+      %{voted_option_id: ^id, vote_failed?: false} ->
+        socket
+
+      %{voted_option_id: voted} when voted in [nil, id] ->
+        assign(socket, :announcement, "Vote saved. #{you_voted(option)}")
+
+      _another_option ->
+        assign(socket, :announcement, "Vote changed. #{you_voted(option)}")
     end
   end
 
   # The same fallback as for a Place, so that every Vote has a key.
   defp participant_id(%{assigns: assigns}), do: assigns.client_id || assigns.connection_id
+
+  # Only while that Poll is still open. If it closed, its next opening is news.
+  defp put_shown_poll(%{assigns: %{open_poll: poll}} = socket, id) do
+    shown? = poll != nil and to_string(poll.id) == id
+    assign(socket, :announced_poll, if(shown?, do: id))
+  end
 
   defp put_client_id(%{assigns: %{client_id: nil}} = socket, %{"id" => id})
        when is_binary(id) do
@@ -251,7 +373,7 @@ defmodule SpeechwaveWeb.TalkLive do
         if session && is_nil(session.participant_limit_hit_at),
           do: Talks.record_participant_limit_hit(session)
 
-        assign(socket, :place, :full)
+        assign(socket, place: :full, open_poll: nil)
     end
   end
 
@@ -343,5 +465,5 @@ defmodule SpeechwaveWeb.TalkLive do
   defp poll_hint(nil, false), do: "Tap the letter of your answer on the slide"
 
   defp poll_hint(voted, _typed?),
-    do: "You voted #{Polls.letter(voted.position)}. You can change it while the poll is open."
+    do: "#{you_voted(voted)} You can change it while the poll is open."
 end
