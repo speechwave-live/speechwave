@@ -6,8 +6,8 @@ defmodule Speechwave.Polls.SessionPoll do
   results keep the wording the Audience saw (see ADR-0013). `poll_id` is the
   identity of the original, which may have been deleted since.
 
-  `slide_number` is the Poll slide in this Session, and `opened_at` is when the
-  Poll first opened.
+  `slide_number` is the Poll slide in this Session, which can change until the
+  Poll has a Vote, and `opened_at` is when the Poll first opened.
   """
   use Ecto.Schema
 

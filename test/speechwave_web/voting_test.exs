@@ -11,7 +11,6 @@ defmodule SpeechwaveWeb.VotingTest do
   alias Speechwave.Reactions
   alias Speechwave.Reactions.Reaction
   alias Speechwave.Repo
-  alias Speechwave.Talks
 
   setup ctx do
     session = start_session(ctx.extension)
@@ -131,7 +130,11 @@ defmodule SpeechwaveWeb.VotingTest do
     # The page still shows the Poll, because the news hasn't reached it.
     test "if the Poll has closed but the page doesn't know yet", ctx do
       view = join_talk(ctx.conn, ctx.talk)
-      {:ok, _} = Talks.stop_session(ctx.session)
+
+      ctx.session
+      |> Ecto.Changeset.change(ended_at: DateTime.utc_now(:second))
+      |> Repo.update!()
+
       vote(view, "B")
       assert saved_votes() == []
       assert_none_chosen(view)
@@ -277,8 +280,7 @@ defmodule SpeechwaveWeb.VotingTest do
       Speechwave.CurrentSlides.put(ctx.talk.id, 3, self(), ctx.poll.id)
 
       release = hold_connection()
-      message = %Phoenix.Socket.Broadcast{event: "open_poll_changed", payload: %{poll: copy}}
-      send(ctx.view.pid, message)
+      send(ctx.view.pid, {:open_poll_changed, copy})
       assert_poll_open(ctx.view)
       release.()
 

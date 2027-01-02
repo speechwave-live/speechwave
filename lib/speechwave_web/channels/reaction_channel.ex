@@ -2,9 +2,9 @@ defmodule SpeechwaveWeb.ReactionChannel do
   @moduledoc false
   # Phoenix Channel that gives the speaker's slide controller a WebSocket
   # connection authenticated by API key on join. Handles starting/stopping
-  # sessions, broadcasting slide-change events to the audience topic, telling
-  # Participant pages which Poll is open, sending the Talk's Polls to extensions
-  # that support them, and enforcing the monthly full-session limit.
+  # sessions, broadcasting slide-change events to the audience topic, reporting
+  # them to Speechwave.Polls, sending the Talk's Polls to extensions that support
+  # them, and enforcing the monthly full-session limit.
   #
   # Audience size limits are NOT handled here (see Speechwave.ParticipantPlaces).
   # The only connection limit here is an account-sharing guardrail: one user
@@ -168,8 +168,6 @@ defmodule SpeechwaveWeb.ReactionChannel do
       :ok ->
         case Talks.start_session(talk) do
           {:ok, session} ->
-            # The slide already showing may be a Poll slide.
-            update_open_poll(talk)
             {:reply, {:ok, %{session_id: session.id, label: session.label}}, socket}
 
           {:error, _changeset} ->
@@ -187,19 +185,18 @@ defmodule SpeechwaveWeb.ReactionChannel do
         refuse(socket, "not_found")
 
       %{ended_at: ended_at} when not is_nil(ended_at) ->
-        # It expired or was replaced. Forget the slide too, unless a newer
-        # Session is running and still needs it.
+        # It expired or was replaced. Forget the slide for Reactions too, unless
+        # a newer Session is running and still needs it.
         talk = socket.assigns.talk
-        if is_nil(Talks.get_active_session(talk.id)), do: CurrentSlides.put(talk.id, 0)
-        update_open_poll(talk)
+        if is_nil(Talks.get_active_session(talk.id)), do: CurrentSlides.clear(talk.id)
         {:reply, :ok, socket}
 
       %{talk_id: talk_id} = session when talk_id == socket.assigns.talk.id ->
         {:ok, _} = Talks.stop_session(session)
         # The extension may stay connected without ever reporting that it left
-        # its last slide, so don't carry that slide into the next Session.
-        CurrentSlides.put(talk_id, 0)
-        update_open_poll(socket.assigns.talk)
+        # its last slide, so don't carry that slide into the next Session's
+        # Reactions.
+        CurrentSlides.clear(talk_id)
         {:reply, :ok, socket}
 
       _session ->
@@ -223,7 +220,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
       %{slide: slide}
     )
 
-    update_open_poll(talk)
+    Polls.update_open_poll(talk.id)
     {:reply, :ok, socket}
   end
 
@@ -235,13 +232,4 @@ defmodule SpeechwaveWeb.ReactionChannel do
   # Whether the Poll belongs to the Talk is checked when it would open.
   defp matching_poll_id(%{"poll_id" => id}) when id in 1..0x7FFFFFFFFFFFFFFF, do: id
   defp matching_poll_id(_payload), do: nil
-
-  # Tells Participant pages which Poll is open now, or that none is. The message
-  # carries the Poll, so that a full room doesn't read it from the database at
-  # the same moment.
-  defp update_open_poll(talk) do
-    SpeechwaveWeb.Endpoint.broadcast!("slides:#{talk.slug}", "open_poll_changed", %{
-      poll: Polls.ensure_open_poll(talk.id)
-    })
-  end
 end

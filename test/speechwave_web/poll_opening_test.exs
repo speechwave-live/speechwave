@@ -66,15 +66,6 @@ defmodule SpeechwaveWeb.PollOpeningTest do
       assert_poll_open(view, "And now?")
     end
 
-    test "only the first matching slide opens it", ctx do
-      start_session(ctx.extension)
-      view = join_talk(ctx.conn, ctx.talk)
-      report(ctx.extension, 3, ctx.poll.id)
-
-      report(ctx.extension, 4, ctx.poll.id)
-      assert_emoji(view)
-    end
-
     test "a Poll from another Talk, or a made-up one, counts as no match", ctx do
       other = poll_fixture(talk_fixture(ctx.user))
       start_session(ctx.extension)
