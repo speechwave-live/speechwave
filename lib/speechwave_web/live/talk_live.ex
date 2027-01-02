@@ -161,12 +161,7 @@ defmodule SpeechwaveWeb.TalkLive do
     {:noreply, assign(socket, :current_slide, slide)}
   end
 
-  def handle_info(
-        %Phoenix.Socket.Broadcast{event: "open_poll_changed", payload: %{poll: poll}},
-        socket
-      ) do
-    {:noreply, put_open_poll(socket, poll)}
-  end
+  def handle_info({:open_poll_changed, poll}, socket), do: {:noreply, put_open_poll(socket, poll)}
 
   # The database was too busy to say which Poll is open or what the Participant
   # voted.
@@ -275,6 +270,7 @@ defmodule SpeechwaveWeb.TalkLive do
     # the speaker's extension. Participant pages get the batched stream instead.
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "audience:#{talk.slug}")
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "slides:#{talk.slug}")
+    Polls.subscribe_to_open_poll(talk.id)
 
     socket |> assign(:current_slide, CurrentSlides.get(talk.id)) |> load_open_poll()
   end

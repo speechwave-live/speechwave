@@ -96,6 +96,22 @@ defmodule SpeechwaveWeb.PollCase do
     ChannelTest.assert_reply(ref, :ok, _, @reply_timeout)
   end
 
+  # Closes the extension's connection and waits until the server has dealt with
+  # it. Nothing is forgotten yet: see `end_grace_period/1`.
+  def disconnect_extension(channel) do
+    Process.unlink(channel.channel_pid)
+    ref = Process.monitor(channel.channel_pid)
+    ChannelTest.close(channel)
+    assert_receive {:DOWN, ^ref, :process, _, _}, @reply_timeout
+    :sys.get_state(Speechwave.CurrentSlides)
+  end
+
+  # What the server's own timer does 30 seconds after an extension disconnects.
+  def end_grace_period(channel) do
+    send(Speechwave.CurrentSlides, {:forget_report, channel.channel_pid})
+    :sys.get_state(Speechwave.CurrentSlides)
+  end
+
   # Opens the Participant page and claims a Place, as a real browser does.
   # The same `id` is the same browser coming back.
   def join_talk(conn, talk, id \\ Ecto.UUID.generate()) do

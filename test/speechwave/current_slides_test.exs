@@ -46,4 +46,33 @@ defmodule Speechwave.CurrentSlidesTest do
 
     assert CurrentSlides.get(talk_id) == 0
   end
+
+  describe "the last report, which decides the open Poll" do
+    test "outlives clearing the slide for Reactions" do
+      talk_id = unique_talk_id()
+      CurrentSlides.put(talk_id, 3, conn_pid(), 7)
+      CurrentSlides.clear(talk_id)
+
+      assert CurrentSlides.get(talk_id) == 0
+      assert CurrentSlides.get_report(talk_id) == {3, 7}
+    end
+
+    test "is forgotten, and the open Poll updated, when the grace period ends" do
+      set_grace_ms(0)
+      talk_id = unique_talk_id()
+      conn = conn_pid()
+      CurrentSlides.put(talk_id, 3, conn, 7)
+      Speechwave.Polls.subscribe_to_open_poll(talk_id)
+
+      end_conn(conn)
+
+      assert_receive {:open_poll_changed, nil}, 1_000
+      assert CurrentSlides.get_report(talk_id) == {0, nil}
+    end
+  end
+
+  defp set_grace_ms(ms) do
+    Application.put_env(:speechwave, :slide_report_grace_ms, ms)
+    on_exit(fn -> Application.delete_env(:speechwave, :slide_report_grace_ms) end)
+  end
 end

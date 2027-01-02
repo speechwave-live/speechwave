@@ -11,11 +11,15 @@ defmodule Speechwave.Talks do
   the audience can send reactions. A session is started with `start_session/1`
   and closed with `stop_session/1`. Analytics queries in `Speechwave.Reactions`
   operate on a session's ID.
+
+  Starting or ending a Session, in any way, can open or close a Poll, so each
+  function here that does either also calls `Speechwave.Polls.update_open_poll/1`.
   """
   import Ecto.Query
 
   alias Speechwave.Accounts.Scope
   alias Speechwave.DbBackup
+  alias Speechwave.Polls
   alias Speechwave.Repo
   alias Speechwave.Talks.Session
   alias Speechwave.Talks.Talk
@@ -38,7 +42,12 @@ defmodule Speechwave.Talks do
     |> Repo.insert()
   end
 
-  def delete_talk(%Talk{} = talk), do: Repo.delete(talk)
+  def delete_talk(%Talk{} = talk) do
+    with {:ok, deleted} <- Repo.delete(talk) do
+      Polls.update_open_poll(talk.id)
+      {:ok, deleted}
+    end
+  end
 
   # ---------------------------------------------------------------------------
   # Talks — public (no auth required, used by channel and audience views)
@@ -90,6 +99,7 @@ defmodule Speechwave.Talks do
 
     with {:ok, stopped} <- Repo.update(changeset) do
       DbBackup.session_ended()
+      Polls.update_open_poll(stopped.talk_id)
       {:ok, stopped}
     end
   end
@@ -122,7 +132,12 @@ defmodule Speechwave.Talks do
     |> Repo.update()
   end
 
-  def delete_session(%Session{} = session), do: Repo.delete(session)
+  def delete_session(%Session{} = session) do
+    with {:ok, deleted} <- Repo.delete(session) do
+      Polls.update_open_poll(deleted.talk_id)
+      {:ok, deleted}
+    end
+  end
 
   @doc """
   Closes any session left open past `:session_timeout_hours` (config,
@@ -143,6 +158,8 @@ defmodule Speechwave.Talks do
       session
       |> Session.changeset(%{ended_at: expired_at})
       |> Repo.update()
+
+      Polls.update_open_poll(session.talk_id)
     end)
 
     if expired != [], do: DbBackup.session_ended()
@@ -195,11 +212,16 @@ defmodule Speechwave.Talks do
   defp insert_session(talk) do
     n = count_sessions(talk.id)
 
-    %Session{talk_id: talk.id}
-    |> Session.changeset(%{
-      label: "Session #{n + 1}",
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
-    |> Repo.insert()
+    changeset =
+      Session.changeset(%Session{talk_id: talk.id}, %{
+        label: "Session #{n + 1}",
+        started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+
+    with {:ok, session} <- Repo.insert(changeset) do
+      # The slide already showing may be a Poll slide.
+      Polls.update_open_poll(talk.id)
+      {:ok, session}
+    end
   end
 end

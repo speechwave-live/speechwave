@@ -7,7 +7,9 @@ defmodule Speechwave.Accounts do
   require Logger
 
   alias Speechwave.DeletionLog
+  alias Speechwave.Polls
   alias Speechwave.Repo
+  alias Speechwave.Talks.Talk
 
   alias Speechwave.Accounts.{User, UserConsent, UserIdentity, UserNotifier, UserToken}
 
@@ -216,7 +218,11 @@ defmodule Speechwave.Accounts do
               from t in UserToken, where: t.user_id == ^user.id and t.context == "browser_session"
             )
 
+          talk_ids = Repo.all(from t in Talk, where: t.user_id == ^user.id, select: t.id)
+
           Repo.delete_all(from u in User, where: u.id == ^user.id)
+          # Their Sessions are gone, so Participants' pages must close any Poll.
+          Enum.each(talk_ids, &Polls.update_open_poll/1)
           {:ok, %{user: user, browser_sessions: tokens}}
 
         {:error, reason} ->
