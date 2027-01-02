@@ -273,10 +273,11 @@ defmodule Speechwave.Polls do
 
   defp save_copy(nil, _slide), do: nil
 
-  # `opened_at` stays the time the Poll first opened.
+  # The earlier slide, such as an agenda, turned out not to be the Poll slide, so
+  # the time the Poll first opened starts again too.
   defp save_copy({:move, copy}, slide) do
     copy
-    |> Ecto.Changeset.change(slide_number: slide)
+    |> Ecto.Changeset.change(slide_number: slide, opened_at: DateTime.utc_now(:second))
     |> Repo.update!()
     |> Repo.preload(:options)
   end

@@ -7,7 +7,7 @@ defmodule Speechwave.Polls.SessionPoll do
   identity of the original, which may have been deleted since.
 
   `slide_number` is the Poll slide in this Session, which can change until the
-  Poll has a Vote, and `opened_at` is when the Poll first opened.
+  Poll has a Vote, and `opened_at` is when the Poll first opened on that slide.
   """
   use Ecto.Schema
 

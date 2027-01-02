@@ -160,6 +160,13 @@ defmodule SpeechwaveWeb.PollOpeningTest do
       Repo.all(from p in SessionPoll, where: p.talk_session_id == ^session.id, preload: :options)
     end
 
+    defp backdate_opening(session) do
+      earlier = DateTime.add(session.started_at, -10, :minute)
+      [copy] = copies(session)
+      copy |> Ecto.Changeset.change(opened_at: earlier) |> Repo.update!()
+      earlier
+    end
+
     test "is made once, with the title, options, order, time and slide number", ctx do
       session = start_session(ctx.extension)
       assert copies(session) == []
@@ -181,6 +188,23 @@ defmodule SpeechwaveWeb.PollOpeningTest do
              ] = copy.options
 
       assert {a_id, b_id} == {a.id, b.id}
+    end
+
+    test "has the time its Poll slide first appeared, not an agenda slide with the title", ctx do
+      session = start_session(ctx.extension)
+      report(ctx.extension, 2, ctx.poll.id)
+      earlier = backdate_opening(session)
+      report(ctx.extension, 3)
+
+      report(ctx.extension, 12, ctx.poll.id)
+      assert [%{slide_number: 12, opened_at: opened_at}] = copies(session)
+      assert DateTime.diff(DateTime.utc_now(), opened_at) in 0..5
+
+      # Coming back to the same Poll slide doesn't count as opening first.
+      backdate_opening(session)
+      report(ctx.extension, 13)
+      report(ctx.extension, 12, ctx.poll.id)
+      assert [%{opened_at: ^earlier}] = copies(session)
     end
 
     test "belongs to one Session, so the next one makes its own", ctx do
