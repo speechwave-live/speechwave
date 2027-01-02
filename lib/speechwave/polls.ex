@@ -307,6 +307,9 @@ defmodule Speechwave.Polls do
   one they have. `option_id` is an option in the Session's copy, and `client_id`
   identifies the Participant, as in `Speechwave.ParticipantKey.derive/2`.
 
+  Returns `{:ok, :first}` for the Participant's first Vote in this Poll during the
+  Session, and `{:ok, :again}` if they already had one.
+
   Returns `{:error, :not_open}` if the option isn't in the Poll that is open, and
   `{:error, :db_busy}` if the database was too busy to save the Vote.
   """
@@ -326,10 +329,21 @@ defmodule Speechwave.Polls do
     if Enum.any?(copy.options, &(&1.id == option_id)) do
       key = ParticipantKey.derive(copy.talk_session_id, client_id)
 
-      # Choosing the same option again changes nothing, so nothing is written.
-      (get_vote(copy, key) || %Vote{session_poll_id: copy.id, participant_key: key})
-      |> Ecto.Changeset.change(session_poll_option_id: option_id)
-      |> Repo.insert_or_update()
+      case get_vote(copy, key) do
+        nil ->
+          Repo.insert!(%Vote{
+            session_poll_id: copy.id,
+            participant_key: key,
+            session_poll_option_id: option_id
+          })
+
+          {:ok, :first}
+
+        # Choosing the same option again changes nothing, so nothing is written.
+        vote ->
+          vote |> Ecto.Changeset.change(session_poll_option_id: option_id) |> Repo.update!()
+          {:ok, :again}
+      end
     else
       {:error, :not_open}
     end
