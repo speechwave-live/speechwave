@@ -8,6 +8,9 @@ defmodule SpeechwaveWeb.NewVotesTest do
   alias Speechwave.ReactionBatcher
   alias Speechwave.Reactions
 
+  # The default of 100 ms is too short when test partitions share the computer.
+  @push_timeout 1_000
+
   setup ctx do
     # The batcher is shared, so ✨ left pending by an earlier test would join
     # this test's batches.
@@ -28,7 +31,7 @@ defmodule SpeechwaveWeb.NewVotesTest do
     # the Participant.
     ChannelTest.assert_push("new_votes", payload)
     assert payload == %{emoji: "✨", count: 1}
-    assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]})
+    assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]}, @push_timeout)
   end
 
   test "only a Participant's first Vote in the Poll sends one", ctx do
@@ -38,7 +41,7 @@ defmodule SpeechwaveWeb.NewVotesTest do
     vote(view, "B")
     :ok = ReactionBatcher.flush()
     ChannelTest.assert_push("new_votes", %{count: 1})
-    assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]})
+    assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]}, @push_timeout)
 
     # The same answer, another one, and another after the Poll has reopened, in a
     # new tab.
@@ -110,7 +113,7 @@ defmodule SpeechwaveWeb.NewVotesTest do
       ctx.conn |> join_talk(ctx.talk) |> vote("B")
       :ok = ReactionBatcher.flush()
 
-      assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]})
+      assert_push_event(watcher, "reactions_batch", %{emojis: ["✨"]}, @push_timeout)
       ChannelTest.refute_push("new_votes", _)
     end
   end

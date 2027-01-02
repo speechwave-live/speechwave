@@ -1,6 +1,7 @@
 defmodule Speechwave.ReactionBatcher do
   @moduledoc """
-  Collects Participant taps and pushes them to Participant pages in batches.
+  Collects Participant taps and pushes them to Participant pages in batches,
+  along with a ✨ for each Participant's first Vote in a Poll.
 
   Without batching, every accepted tap was broadcast to every Participant page,
   so the work per second grew with `people x taps per second`. Here the tap
@@ -17,17 +18,18 @@ defmodule Speechwave.ReactionBatcher do
   tap never waits on the batcher.
 
   Nothing held here is durable. If the process crashes, its supervisor
-  restarts it empty and at most one tick of floating emoji is lost. The
-  taps themselves are stored by `Speechwave.Reactions.record_reaction/4`.
+  restarts it empty and at most one tick of floating emoji is lost, ✨
+  included. Reactions are stored by `Speechwave.Reactions.record_reaction/4` and
+  Votes by `Speechwave.Polls.cast_vote/3`.
 
-  Participant pages listen on the PubSub topic `audience:<slug>`. The extension
-  gets every Reaction on its own on `reactions:<slug>`, which this module
+  Participant pages listen on the PubSub topic `audience:<slug>`. The Chrome
+  extension gets every Reaction on its own on `reactions:<slug>`, which this module
   doesn't serve.
 
   ## First Votes
 
-  `add_first_vote/2` queues a ✨ for a Participant's first Vote in a Poll. Phones
-  get it among the other emoji. Extensions that support Polls also get one
+  `add_first_vote/2` queues a ✨ for a Participant's first Vote in a Poll.
+  Participant pages get it among the other emoji. Extensions that support Polls also get one
   `new_votes` message per tick with the number of ✨, which `max_batch` doesn't
   limit. Neither says anything about the Poll, the option or the Participant.
 
