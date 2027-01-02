@@ -3,6 +3,7 @@ defmodule SpeechwaveWeb.TalkLive do
 
   alias Speechwave.{
     CurrentSlides,
+    DatabaseBusy,
     ParticipantPlaces,
     Plans,
     Polls,
@@ -14,6 +15,9 @@ defmodule SpeechwaveWeb.TalkLive do
   @uuid_format ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
   @emojis ["❤️", "😂", "👏", "🤯", "🎉", "😮", "🎯", "🔥", "💡"]
+
+  # How long to wait before asking a busy database again.
+  @retry_ms 1_000
 
   # A place in the audience (the `:place` assign) is what entitles a visitor to the
   # reaction stream and to react. It moves through three states:
@@ -56,7 +60,14 @@ defmodule SpeechwaveWeb.TalkLive do
         connection_id: socket.id,
         client_id: nil,
         current_slide: 0,
-        open_poll: nil
+        open_poll: nil,
+        # The id of the option this Participant has voted for in the open Poll.
+        voted_option_id: nil,
+        # True while the page asks the Participant to tap their answer again.
+        vote_failed?: false,
+        # An option the browser voted for without hearing back, until it's known
+        # whether that Vote was saved.
+        unsaved_vote: nil
       )
 
     if place == :held and connected?(socket),
@@ -74,11 +85,16 @@ defmodule SpeechwaveWeb.TalkLive do
   # a reconnect share one place. A missing or malformed id still claims, keyed
   # by a hash of `socket.id`, so the visitor holds exactly one place rather
   # than being stuck in `:pending`.
+  #
+  # Only now is it known whose Vote to show. If the connection dropped before the
+  # browser heard that a Vote was saved, it sends that option as `unsaved_vote`.
   def handle_event("participant_key", params, socket) do
     socket =
       socket
       |> put_client_id(params)
       |> claim_place()
+      |> assign(:unsaved_vote, params["unsaved_vote"])
+      |> load_vote()
 
     {:noreply, socket}
   end
@@ -114,6 +130,21 @@ defmodule SpeechwaveWeb.TalkLive do
     {:noreply, socket}
   end
 
+  # Only an option of the Poll on the page can be meant. Whether that Poll is
+  # still open is checked as the Vote is saved.
+  def handle_event(
+        "vote",
+        %{"option-id" => id},
+        %{assigns: %{place: :held, open_poll: %{} = poll}} = socket
+      ) do
+    case find_option(poll, id) do
+      nil -> {:noreply, socket}
+      option -> {:noreply, cast_vote(socket, option.id)}
+    end
+  end
+
+  def handle_event("vote", _params, socket), do: {:noreply, socket}
+
   # Taps reach Participant pages in batches from `Speechwave.ReactionBatcher`, one
   # message per tick, not one per reaction.
   def handle_info(
@@ -134,8 +165,72 @@ defmodule SpeechwaveWeb.TalkLive do
         %Phoenix.Socket.Broadcast{event: "open_poll_changed", payload: %{poll: poll}},
         socket
       ) do
-    {:noreply, assign(socket, :open_poll, poll)}
+    {:noreply, put_open_poll(socket, poll)}
   end
+
+  # The database was too busy to say which Poll is open or what the Participant
+  # voted.
+  def handle_info(:retry_open_poll, socket),
+    do: {:noreply, socket |> load_open_poll() |> load_vote()}
+
+  # Every slide report sends this, so often it's the Poll already on the page.
+  defp put_open_poll(%{assigns: %{open_poll: %{id: id}}} = socket, %{id: id} = poll),
+    do: assign(socket, :open_poll, poll)
+
+  # A reopened Poll has this Participant's earlier Vote. Every page in the room
+  # reads its own, but that is one small read, less than the Vote that follows.
+  defp put_open_poll(socket, poll) do
+    socket
+    |> assign(open_poll: poll, voted_option_id: nil, vote_failed?: false)
+    |> load_vote()
+  end
+
+  defp load_vote(%{assigns: %{open_poll: nil}} = socket), do: socket
+
+  defp load_vote(%{assigns: %{open_poll: poll}} = socket) do
+    case Polls.fetch_voted_option_id(poll, participant_id(socket)) do
+      {:ok, id} -> socket |> assign(:voted_option_id, id) |> check_unsaved_vote()
+      {:error, :db_busy} -> retry_later(socket)
+    end
+  end
+
+  defp check_unsaved_vote(%{assigns: %{unsaved_vote: nil}} = socket), do: socket
+
+  defp check_unsaved_vote(%{assigns: assigns} = socket) do
+    option = find_option(assigns.open_poll, assigns.unsaved_vote)
+    failed? = option != nil and option.id != assigns.voted_option_id
+    assign(socket, vote_failed?: failed?, unsaved_vote: nil)
+  end
+
+  defp load_open_poll(%{assigns: %{talk: talk}} = socket) do
+    case DatabaseBusy.rescue_busy("open Poll not read", fn -> Polls.get_open_poll(talk.id) end) do
+      {:error, :db_busy} -> retry_later(socket)
+      poll -> assign(socket, :open_poll, poll)
+    end
+  end
+
+  defp retry_later(socket) do
+    Process.send_after(self(), :retry_open_poll, @retry_ms)
+    socket
+  end
+
+  defp find_option(poll, id), do: Enum.find(poll.options, &(to_string(&1.id) == id))
+
+  defp cast_vote(socket, option_id) do
+    case Polls.cast_vote(socket.assigns.talk.id, option_id, participant_id(socket)) do
+      {:ok, _vote} ->
+        assign(socket, voted_option_id: option_id, vote_failed?: false, unsaved_vote: nil)
+
+      {:error, :not_open} ->
+        socket
+
+      {:error, :db_busy} ->
+        assign(socket, :vote_failed?, true)
+    end
+  end
+
+  # The same fallback as for a Place, so that every Vote has a key.
+  defp participant_id(%{assigns: assigns}), do: assigns.client_id || assigns.connection_id
 
   defp put_client_id(%{assigns: %{client_id: nil}} = socket, %{"id" => id})
        when is_binary(id) do
@@ -181,17 +276,19 @@ defmodule SpeechwaveWeb.TalkLive do
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "audience:#{talk.slug}")
     Phoenix.PubSub.subscribe(Speechwave.PubSub, "slides:#{talk.slug}")
 
-    assign(socket,
-      current_slide: CurrentSlides.get(talk.id),
-      open_poll: Polls.get_open_poll(talk.id)
-    )
+    socket |> assign(:current_slide, CurrentSlides.get(talk.id)) |> load_open_poll()
   end
 
   attr :poll, :map, required: true
   attr :typed?, :boolean, required: true
+  attr :voted_option_id, :integer, required: true
+  attr :vote_failed?, :boolean, required: true
 
   # Typed answers get a full-width row each. Without them there is one tile per
   # letter, and the answers are only on the slide.
+  #
+  # LiveView marks a tapped button with a class until the server answers, which
+  # is what shows an option as waiting.
   defp poll_options(assigns) do
     ~H"""
     <div
@@ -204,8 +301,16 @@ defmodule SpeechwaveWeb.TalkLive do
         :for={option <- @poll.options}
         id={"poll-option-#{option.id}"}
         type="button"
+        phx-click="vote"
+        phx-value-option-id={option.id}
+        aria-pressed={to_string(option.id == @voted_option_id)}
         class={[
-          "rounded-lg border-2 border-hairline bg-canvas text-ink",
+          "rounded-lg border-2 transition-colors",
+          "phx-click-loading:border-dashed phx-click-loading:border-ink motion-safe:phx-click-loading:animate-pulse",
+          if(option.id == @voted_option_id,
+            do: "border-ink bg-ink text-canvas",
+            else: "border-hairline bg-canvas text-ink"
+          ),
           if(@typed?,
             do: "flex min-h-14 items-center gap-4 px-4 py-2 text-left",
             else: "h-14 w-14 text-2xl font-semibold"
@@ -216,11 +321,31 @@ defmodule SpeechwaveWeb.TalkLive do
           {Polls.letter(option.position)}
         </span>
         <span :if={@typed?} class="min-w-0 flex-1 leading-snug break-words">{option.text}</span>
+        <.icon
+          :if={@typed? and option.id == @voted_option_id}
+          name="hero-check"
+          class="size-5 shrink-0"
+        />
       </button>
     </div>
     <p id="poll-hint" class="mt-4 text-sm text-steel">
-      {if @typed?, do: "Tap your answer", else: "Tap the letter of your answer on the slide"}
+      {poll_hint(Enum.find(@poll.options, &(&1.id == @voted_option_id)), @typed?)}
+    </p>
+    <%!-- The ParticipantKey hook also shows this, while there is no connection. --%>
+    <p
+      id="vote-failed"
+      role="alert"
+      hidden={!@vote_failed?}
+      class="mt-2 text-sm font-medium text-red-700"
+    >
+      Your vote didn't go through. Tap your answer again.
     </p>
     """
   end
+
+  defp poll_hint(nil, true), do: "Tap your answer"
+  defp poll_hint(nil, false), do: "Tap the letter of your answer on the slide"
+
+  defp poll_hint(voted, _typed?),
+    do: "You voted #{Polls.letter(voted.position)}. You can change it while the poll is open."
 end

@@ -12,12 +12,47 @@ import {participantKey} from "../participant_key"
 // held for its grace period. On a full talk that person would be turned away.
 function sendParticipantKey(hook) {
   hook.participantKey ??= participantKey(hook.el.dataset.talkSlug)
-  hook.pushEvent("participant_key", {id: hook.participantKey})
+  const params = {id: hook.participantKey}
+  if (hook.unsavedVote) params.unsaved_vote = hook.unsavedVote
+  hook.pushEvent("participant_key", params)
+    // Kept until the server has it, in case the connection drops again first.
+    .then(() => {
+      if (hook.unsavedVote === params.unsaved_vote) hook.unsavedVote = null
+    })
+    .catch(() => {})
+}
+
+const isChosen = option => option.getAttribute("aria-pressed") === "true"
+
+// Without a connection the server can't say that a Vote wasn't saved, so the
+// page says so itself. The option goes with the id after the reconnect, because
+// the Vote may have been saved with only the answer lost.
+function voteFailed(hook) {
+  hook.unsavedVote = hook.tappedOption
+  hook.el.querySelector("#vote-failed")?.removeAttribute("hidden")
 }
 
 const ParticipantKey = {
   mounted() {
     sendParticipantKey(this)
+
+    this.el.addEventListener("click", e => {
+      const option = e.target.closest("#poll-options button")
+      if (!option) return
+      // Tapping the chosen option again does nothing, so nothing can fail.
+      if (this.offline && isChosen(option)) return
+      this.tappedOption = option.getAttribute("phx-value-option-id")
+      // LiveView drops taps made while there is no connection.
+      if (this.offline) voteFailed(this)
+    })
+  },
+
+  // Called again each time an attempt to reconnect fails.
+  disconnected() {
+    this.offline = true
+    const waiting = [...this.el.querySelectorAll("#poll-options .phx-click-loading")]
+    waiting.forEach(option => option.classList.remove("phx-click-loading"))
+    if (waiting.some(option => !isChosen(option))) voteFailed(this)
   },
 
   // A reconnect (network blip, server restart) starts a fresh LiveView
@@ -25,6 +60,7 @@ const ParticipantKey = {
   // instead of mounted(). Send the id again so the new process recognises
   // the same person and picks up their place.
   reconnected() {
+    this.offline = false
     sendParticipantKey(this)
   }
 }

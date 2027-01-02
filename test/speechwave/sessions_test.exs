@@ -152,5 +152,12 @@ defmodule Speechwave.SessionsTest do
       Talks.delete_session(session)
       assert Speechwave.Repo.get(Speechwave.Reactions.Reaction, reaction.id) == nil
     end
+
+    test "cascade-deletes its Votes", %{talk: talk} do
+      {:ok, session} = Talks.start_session(talk)
+      vote = session |> session_poll_fixture(poll_fixture(talk)) |> vote_fixture()
+      Talks.delete_session(session)
+      assert Speechwave.Repo.get(Speechwave.Polls.Vote, vote.id) == nil
+    end
   end
 end

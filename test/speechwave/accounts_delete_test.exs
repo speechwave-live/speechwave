@@ -9,7 +9,7 @@ defmodule Speechwave.AccountsDeleteTest do
   alias Speechwave.Accounts
   alias Speechwave.Accounts.{User, UserConsent, UserIdentity, UserToken}
   alias Speechwave.DeletionLog
-  alias Speechwave.Polls.{Poll, PollOption, SessionPoll, SessionPollOption}
+  alias Speechwave.Polls.{Poll, PollOption, SessionPoll, SessionPollOption, Vote}
   alias Speechwave.Reactions.Reaction
   alias Speechwave.Talks.{Session, Talk}
 
@@ -25,7 +25,7 @@ defmodule Speechwave.AccountsDeleteTest do
     talk = talk_fixture(user)
     poll = poll_fixture(talk)
     session = session_fixture(talk)
-    session_poll_fixture(session, poll)
+    session |> session_poll_fixture(poll) |> vote_fixture()
     Repo.insert!(%Reaction{talk_session_id: session.id, emoji: "👍"})
     :ok
   end
@@ -64,6 +64,16 @@ defmodule Speechwave.AccountsDeleteTest do
         Repo.aggregate(
           from(o in SessionPollOption,
             join: c in assoc(o, :session_poll),
+            join: s in assoc(c, :talk_session),
+            join: t in assoc(s, :talk),
+            where: t.user_id == ^user_id
+          ),
+          :count
+        ),
+      votes:
+        Repo.aggregate(
+          from(v in Vote,
+            join: c in assoc(v, :session_poll),
             join: s in assoc(c, :talk_session),
             join: t in assoc(s, :talk),
             where: t.user_id == ^user_id

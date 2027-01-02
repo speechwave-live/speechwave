@@ -63,6 +63,12 @@
 - session_poll_id: integer (fk)
 - _relations_: session_poll: belongs_to(Speechwave.Polls.SessionPoll)
 
+### Vote
+- participant_key: string
+- session_poll_id: integer (fk)
+- session_poll_option_id: integer (fk)
+- _relations_: session_poll: belongs_to(Speechwave.Polls.SessionPoll), session_poll_option: belongs_to(Speechwave.Polls.SessionPollOption)
+
 ### Reaction
 - emoji: string
 - slide_number: integer

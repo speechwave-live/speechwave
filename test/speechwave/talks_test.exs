@@ -98,14 +98,15 @@ defmodule Speechwave.TalksTest do
   end
 
   describe "delete_talk/1" do
-    test "deletes the Talk's Polls and its Sessions' copies, with their options, and no others" do
+    test "deletes the Talk's Polls and its Sessions' copies, with their options and Votes, and no others" do
       user = user_fixture()
       talk = talk_fixture(user)
       other_talk = talk_fixture(user)
       poll = poll_fixture(talk)
       kept = poll_fixture(other_talk)
-      talk |> session_fixture() |> session_poll_fixture(poll)
+      talk |> session_fixture() |> session_poll_fixture(poll) |> vote_fixture()
       kept_copy = other_talk |> session_fixture() |> session_poll_fixture(kept)
+      kept_vote = vote_fixture(kept_copy)
 
       assert {:ok, _} = Talks.delete_talk(talk)
 
@@ -115,6 +116,8 @@ defmodule Speechwave.TalksTest do
 
       assert Repo.all(from o in SessionPollOption, distinct: true, select: o.session_poll_id) ==
                [kept_copy.id]
+
+      assert Repo.all(from v in Speechwave.Polls.Vote, select: v.id) == [kept_vote.id]
     end
   end
 
