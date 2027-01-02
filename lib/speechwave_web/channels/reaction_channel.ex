@@ -31,7 +31,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
 
   # How long to collect Votes before sending changed results, and how long to
   # wait before trying again when the database is busy.
-  @votes_ms 250
+  @collect_votes_ms 250
   @retry_ms 1_000
 
   def join("reactions:" <> slug, %{"api_key" => api_key} = params, socket) do
@@ -61,11 +61,14 @@ defmodule SpeechwaveWeb.ReactionChannel do
                supports_polls?: supports_polls?,
                # What this browser is showing, which needn't be the slide last
                # reported for the Talk: another browser may be presenting too.
-               slide: 0,
+               # It is nil until the first report.
+               slide: nil,
                slide_aspect: nil,
-               # The Poll whose results this browser has on that slide, and the
-               # message last sent, or nil.
-               drawn_poll: nil,
+               matching_poll_id: nil,
+               # The Poll whose results this browser has on that slide, or nil. It
+               # may still have some from before it lost an earlier connection.
+               drawn_poll: :unknown,
+               # Results equal to these aren't sent again.
                sent_results: nil,
                results_timer: nil
              )}
@@ -173,7 +176,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   def handle_info({:open_poll_changed, _poll}, socket), do: {:noreply, update_results(socket)}
 
   def handle_info(:votes_changed, socket),
-    do: {:noreply, update_results_later(socket, @votes_ms)}
+    do: {:noreply, update_results_later(socket, @collect_votes_ms)}
 
   def handle_info(:update_results, socket),
     do: {:noreply, socket |> assign(:results_timer, nil) |> update_results()}
@@ -249,11 +252,20 @@ defmodule SpeechwaveWeb.ReactionChannel do
       when is_integer(slide) and slide >= 0 do
     talk = socket.assigns.talk
 
-    socket = put_slide(socket, slide, payload["slide_aspect"])
+    socket =
+      socket
+      |> put_slide(slide)
+      |> assign(
+        slide_aspect: payload["slide_aspect"],
+        matching_poll_id: matching_poll_id(payload),
+        # Sends the results again even if the slide is the same. Another tab may
+        # be reporting it, with nothing drawn yet.
+        sent_results: nil
+      )
 
     # Store before broadcasting. TalkLive subscribes before it reads the stored
     # slide, so a Participant joining right now gets the new number either way.
-    CurrentSlides.put(talk.id, slide, self(), matching_poll_id(payload))
+    CurrentSlides.put(talk.id, slide, self(), socket.assigns.matching_poll_id)
 
     SpeechwaveWeb.Endpoint.broadcast!(
       "slides:#{talk.slug}",
@@ -269,36 +281,31 @@ defmodule SpeechwaveWeb.ReactionChannel do
     {:reply, :ok, socket}
   end
 
-  # Forgets the message last sent even if the slide is the same, so that results
-  # are sent again. Another tab may be reporting it, with nothing drawn yet.
-  defp put_slide(%{assigns: %{slide: slide}} = socket, slide, aspect),
-    do: assign(socket, slide_aspect: aspect, sent_results: nil)
+  defp put_slide(%{assigns: %{slide: slide}} = socket, slide), do: socket
+  defp put_slide(%{assigns: %{slide: nil}} = socket, slide), do: assign(socket, :slide, slide)
 
   # The extension removes the results itself when the Speaker leaves the slide.
-  defp put_slide(socket, slide, aspect),
-    do: assign(socket, slide: slide, slide_aspect: aspect, drawn_poll: nil, sent_results: nil)
+  defp put_slide(socket, slide), do: assign(socket, slide: slide, drawn_poll: nil)
 
-  defp update_results(%{assigns: %{slide: 0}} = socket), do: socket
+  defp update_results(%{assigns: %{slide: slide}} = socket) when slide in [nil, 0], do: socket
 
   # If the database is busy, the slide stays as it is until it can answer.
-  defp update_results(socket) do
-    case DatabaseBusy.rescue_busy("Poll results not read", fn -> read_results(socket) end) do
+  defp update_results(%{assigns: assigns} = socket) do
+    result =
+      DatabaseBusy.rescue_busy("Poll results not read", fn ->
+        Polls.results_to_show(
+          assigns.talk.id,
+          assigns.slide,
+          assigns.matching_poll_id,
+          assigns.drawn_poll
+        )
+      end)
+
+    case result do
       {:error, :db_busy} -> update_results_later(socket, @retry_ms)
       {:draw, poll, votes} -> draw_results(socket, poll, votes)
       :remove -> remove_results(socket)
       :keep -> socket
-    end
-  end
-
-  defp read_results(%{assigns: %{talk: talk, slide: slide, drawn_poll: drawn_poll}}) do
-    case Polls.get_results(talk.id, slide) do
-      {:ok, poll, votes} ->
-        {:draw, poll, votes}
-
-      nil ->
-        if drawn_poll && Polls.remove_results?(talk.id, slide, drawn_poll),
-          do: :remove,
-          else: :keep
     end
   end
 
@@ -307,6 +314,8 @@ defmodule SpeechwaveWeb.ReactionChannel do
     if results != socket.assigns.sent_results, do: push(socket, "poll_results", results)
     assign(socket, drawn_poll: poll, sent_results: results)
   end
+
+  defp remove_results(%{assigns: %{drawn_poll: nil}} = socket), do: socket
 
   defp remove_results(socket) do
     push(socket, "poll_results", %{slide: socket.assigns.slide, image: nil})

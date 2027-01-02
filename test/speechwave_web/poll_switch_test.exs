@@ -10,8 +10,6 @@ defmodule SpeechwaveWeb.PollSwitchTest do
     {:ok, session: session, browser: Ecto.UUID.generate()}
   end
 
-  defp vote(view, letter), do: view |> element("#poll-options button", letter) |> render_click()
-
   defp assert_said(view, text),
     do: assert(has_element?(view, "#poll-status[role=status]", ~r/^\s*#{Regex.escape(text)}\s*$/))
 

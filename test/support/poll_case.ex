@@ -120,6 +120,9 @@ defmodule SpeechwaveWeb.PollCase do
     view
   end
 
+  def vote(view, letter),
+    do: view |> element("#poll-options button", letter) |> render_click()
+
   def assert_poll_open(view, title \\ "Which one?") do
     assert has_element?(view, "h1#poll-title", title)
     refute has_element?(view, "#emoji-buttons")

@@ -20,8 +20,6 @@ defmodule SpeechwaveWeb.NewVotesTest do
     {:ok, session: session}
   end
 
-  defp vote(view, letter), do: view |> element("#poll-options button", letter) |> render_click()
-
   test "a first Vote sends one ✨ to the extension and the phones", ctx do
     watcher = join_talk(ctx.conn, ctx.talk)
     ctx.conn |> join_talk(ctx.talk) |> vote("B")

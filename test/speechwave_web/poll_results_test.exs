@@ -10,8 +10,6 @@ defmodule SpeechwaveWeb.PollResultsTest do
   # Long enough for the second that the server waits when the database is busy.
   @push_timeout 5_000
 
-  defp vote(view, letter), do: view |> element("#poll-options button", letter) |> render_click()
-
   # The test process gets the messages to every extension it connects. This
   # returns the next results sent to one of them.
   defp receive_results(%{join_ref: join_ref}) do
@@ -25,9 +23,10 @@ defmodule SpeechwaveWeb.PollResultsTest do
     payload
   end
 
-  # The channel has dealt with everything a report or a Session led to once it
-  # answers this, so there is nothing to wait for.
+  # Sends what the channel's own timer does a moment after a Vote. Once it then
+  # answers, it has dealt with everything that happened before.
   defp refute_results(%{join_ref: join_ref, channel_pid: pid}) do
+    send(pid, :update_results)
     :sys.get_state(pid)
     refute_received %Phoenix.Socket.Message{event: "poll_results", join_ref: ^join_ref}
   end
@@ -119,6 +118,29 @@ defmodule SpeechwaveWeb.PollResultsTest do
     end
   end
 
+  # The second Poll has never opened, because another browser's report was the
+  # latest when the Session started. Its question is on this slide all the same.
+  test "a slide that matches another Poll gets none, even if that hasn't opened", ctx do
+    second = poll_fixture(ctx.talk, %{title: "And now?"})
+    stop_session(ctx.extension, ctx.session)
+    other = connect_extension(ctx.talk, ctx.user)
+    report(ctx.extension, 1)
+    report(ctx.extension, 4, second.id)
+    report(other, 8)
+
+    start_session(other)
+    report(other, 3, ctx.poll.id)
+    vote(ctx.view, "B")
+    refute_results(ctx.extension)
+  end
+
+  test "a Results slide that repeats the Poll's title gets them", ctx do
+    report(ctx.extension, 3, ctx.poll.id)
+    vote(ctx.view, "B")
+    report(ctx.extension, 4, ctx.poll.id)
+    assert %{slide: 4, image: "data:image/" <> _} = receive_results(ctx.extension)
+  end
+
   test "only the browser showing the Results slide gets them", ctx do
     other = connect_extension(ctx.talk, ctx.user)
     report(other, 8)
@@ -132,7 +154,8 @@ defmodule SpeechwaveWeb.PollResultsTest do
       old = connect_extension(ctx.talk, ctx.user, %{"api_version" => unquote(version)})
       show_results(ctx)
       report(old, 4)
-      refute_results(old)
+      :sys.get_state(old.channel_pid)
+      refute_received %Phoenix.Socket.Message{event: "poll_results"}
     end
   end
 
@@ -198,6 +221,23 @@ defmodule SpeechwaveWeb.PollResultsTest do
       {:ok, _} = ctx.session.id |> Talks.get_session!() |> Talks.delete_session()
       report(ctx.extension, 4)
       refute_results(ctx.extension)
+    end
+
+    test "the Session expiring leaves them", ctx do
+      long_ago = DateTime.add(DateTime.utc_now(:second), -5, :hour)
+      ctx.session |> Ecto.Changeset.change(started_at: long_ago) |> Speechwave.Repo.update!()
+      :ok = Talks.close_stale_sessions()
+      refute_results(ctx.extension)
+    end
+
+    # The browser may still have them from before it lost the connection.
+    test "returning to find another Poll open there removes them", ctx do
+      disconnect_extension(ctx.extension)
+      second = poll_fixture(ctx.talk, %{title: "And now?"})
+
+      returned = connect_extension(ctx.talk, ctx.user)
+      report(returned, 4, second.id)
+      assert receive_results(returned) == %{slide: 4, image: nil}
     end
 
     test "losing the connection leaves them, and returning sends them again", ctx do
