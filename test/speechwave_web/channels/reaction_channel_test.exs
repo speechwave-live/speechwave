@@ -499,6 +499,14 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
              ]
     end
 
+    for version <- [1, 2] do
+      test "on version #{version} it is told how often ✨ for first Votes can arrive", ctx do
+        params = %{"api_version" => unquote(version), "supports" => ["polls"]}
+        {reply, _} = join_with(ctx, params)
+        assert reply.tuning.votes_interval_ms == 250
+      end
+    end
+
     test "it gets the full list again after every change", ctx do
       %{poll: %{id: id} = poll, scope: scope} = ctx
       join_with(ctx, %{"api_version" => 2, "supports" => ["polls"]})
@@ -537,6 +545,7 @@ defmodule SpeechwaveWeb.ReactionChannelTest do
 
         {reply, channel} = join_with(ctx, params)
         refute Map.has_key?(reply, :polls)
+        refute Map.has_key?(reply.tuning, :votes_interval_ms)
 
         poll_fixture(ctx.talk)
         refute_push "polls_changed", _

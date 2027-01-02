@@ -39,6 +39,31 @@ defmodule Speechwave.ReactionBatcherTest do
     }
   end
 
+  test "first Votes are sent as one count per slug, which max_batch doesn't limit",
+       %{batcher: batcher, a: a, b: b} do
+    for slug <- [a, b], do: ReactionBatcher.subscribe_to_new_votes(slug)
+    for _ <- 1..7, do: ReactionBatcher.add_first_vote(batcher, a)
+    ReactionBatcher.add_first_vote(batcher, b)
+    refute_received %Phoenix.Socket.Broadcast{}
+    :ok = ReactionBatcher.flush(batcher)
+
+    assert_receive %Phoenix.Socket.Broadcast{event: "new_votes", payload: %{count: 7} = payload}
+    assert payload == %{emoji: "✨", count: 7}
+    assert_receive %Phoenix.Socket.Broadcast{event: "new_votes", payload: %{count: 1}}
+
+    assert_receive %Phoenix.Socket.Broadcast{
+      topic: "audience:" <> ^a,
+      event: "reactions_batch",
+      payload: %{emojis: ["✨", "✨", "✨"]}
+    }
+
+    assert_receive %Phoenix.Socket.Broadcast{event: "reactions_batch", payload: %{emojis: ["✨"]}}
+
+    # Nothing is sent twice.
+    :ok = ReactionBatcher.flush(batcher)
+    refute_receive %Phoenix.Socket.Broadcast{}, 50
+  end
+
   test "flush with nothing pending broadcasts nothing", %{batcher: batcher} do
     :ok = ReactionBatcher.flush(batcher)
     refute_receive %Phoenix.Socket.Broadcast{}, 50

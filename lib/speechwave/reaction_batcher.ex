@@ -21,7 +21,15 @@ defmodule Speechwave.ReactionBatcher do
   taps themselves are stored by `Speechwave.Reactions.record_reaction/4`.
 
   Participant pages listen on the PubSub topic `audience:<slug>`. The extension
-  listens on `reactions:<slug>` and is not served by this module.
+  gets every Reaction on its own on `reactions:<slug>`, which this module
+  doesn't serve.
+
+  ## First Votes
+
+  `add_first_vote/2` queues a ✨ for a Participant's first Vote in a Poll. Phones
+  get it among the other emoji. Extensions that support Polls also get one
+  `new_votes` message per tick with the number of ✨, which `max_batch` doesn't
+  limit. Neither says anything about the Poll, the option or the Participant.
 
   ## Options
 
@@ -38,6 +46,8 @@ defmodule Speechwave.ReactionBatcher do
   @default_tick_ms 250
   @default_max_batch 50
 
+  @vote_emoji "✨"
+
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: Keyword.get(opts, :name, __MODULE__))
   end
@@ -45,6 +55,27 @@ defmodule Speechwave.ReactionBatcher do
   @doc "Queues one emoji for the next batch to the talk with this slug."
   def add(server \\ __MODULE__, slug, emoji) do
     GenServer.cast(server, {:add, slug, emoji})
+  end
+
+  @doc "Queues a ✨ for a Participant's first Vote in a Poll of the talk with this slug."
+  def add_first_vote(server \\ __MODULE__, slug) do
+    GenServer.cast(server, {:add_first_vote, slug})
+  end
+
+  @doc """
+  Sends the calling process a `new_votes` broadcast, at most one per tick, when
+  Participants of the talk with this slug cast their first Votes.
+  """
+  def subscribe_to_new_votes(slug),
+    do: Phoenix.PubSub.subscribe(Speechwave.PubSub, new_votes_topic(slug))
+
+  defp new_votes_topic(slug), do: "new_votes:#{slug}"
+
+  @doc "Milliseconds between batches, unless a batcher was started with its own `:tick_ms`."
+  def tick_ms do
+    :speechwave
+    |> Application.get_env(__MODULE__, [])
+    |> Keyword.get(:tick_ms, @default_tick_ms)
   end
 
   @doc """
@@ -61,7 +92,9 @@ defmodule Speechwave.ReactionBatcher do
 
     state = %{
       pending: %{},
-      tick_ms: Keyword.get(opts, :tick_ms, Keyword.get(config, :tick_ms, @default_tick_ms)),
+      # The number of first Votes since the last tick, by slug.
+      first_votes: %{},
+      tick_ms: Keyword.get(opts, :tick_ms, tick_ms()),
       max_batch:
         Keyword.get(opts, :max_batch, Keyword.get(config, :max_batch, @default_max_batch))
     }
@@ -71,10 +104,11 @@ defmodule Speechwave.ReactionBatcher do
   end
 
   @impl true
-  def handle_cast({:add, slug, emoji}, state) do
-    # Newest first, because prepending to a list is cheap. Reversed on send.
-    pending = Map.update(state.pending, slug, [emoji], &[emoji | &1])
-    {:noreply, %{state | pending: pending}}
+  def handle_cast({:add, slug, emoji}, state), do: {:noreply, put_emoji(state, slug, emoji)}
+
+  def handle_cast({:add_first_vote, slug}, state) do
+    state = put_emoji(state, slug, @vote_emoji)
+    {:noreply, %{state | first_votes: Map.update(state.first_votes, slug, 1, &(&1 + 1))}}
   end
 
   @impl true
@@ -92,6 +126,10 @@ defmodule Speechwave.ReactionBatcher do
   defp schedule_tick(%{tick_ms: :infinity}), do: :ok
   defp schedule_tick(%{tick_ms: tick_ms}), do: Process.send_after(self(), :tick, tick_ms)
 
+  # Newest first, because prepending to a list is cheap. Reversed on send.
+  defp put_emoji(state, slug, emoji),
+    do: %{state | pending: Map.update(state.pending, slug, [emoji], &[emoji | &1])}
+
   defp send_batches(%{pending: pending, max_batch: max_batch} = state) do
     for {slug, newest_first} <- pending do
       emojis = newest_first |> Enum.reverse() |> cap(max_batch)
@@ -99,7 +137,14 @@ defmodule Speechwave.ReactionBatcher do
       SpeechwaveWeb.Endpoint.broadcast("audience:#{slug}", "reactions_batch", %{emojis: emojis})
     end
 
-    %{state | pending: %{}}
+    for {slug, count} <- state.first_votes do
+      SpeechwaveWeb.Endpoint.broadcast(new_votes_topic(slug), "new_votes", %{
+        emoji: @vote_emoji,
+        count: count
+      })
+    end
+
+    %{state | pending: %{}, first_votes: %{}}
   end
 
   defp cap(emojis, max_batch) when length(emojis) <= max_batch, do: emojis

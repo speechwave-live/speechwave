@@ -3,8 +3,8 @@ defmodule SpeechwaveWeb.ReactionChannel do
   # Phoenix Channel that gives the speaker's slide controller a WebSocket
   # connection authenticated by API key on join. Handles starting/stopping
   # sessions, broadcasting slide-change events to the audience topic, reporting
-  # them to Speechwave.Polls, sending the Talk's Polls to extensions that support
-  # them, and enforcing the monthly full-session limit.
+  # them to Speechwave.Polls, sending the Talk's Polls and ✨ for first Votes to
+  # extensions that support Polls, and enforcing the monthly full-session limit.
   #
   # Audience size limits are NOT handled here (see Speechwave.ParticipantPlaces).
   # The only connection limit here is an account-sharing guardrail: one user
@@ -17,6 +17,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   alias Speechwave.CurrentSlides
   alias Speechwave.Plans
   alias Speechwave.Polls
+  alias Speechwave.ReactionBatcher
   alias Speechwave.Talks
   alias SpeechwaveWeb.ExtensionConnections
   alias SpeechwaveWeb.Presence
@@ -129,13 +130,22 @@ defmodule SpeechwaveWeb.ReactionChannel do
   defp put_polls(reply, talk, true) do
     # Subscribes before reading, so a change in between isn't missed.
     Polls.subscribe_to_changes(talk.id)
-    Map.put(reply, :polls, Polls.list_poll_titles(talk.id))
+    ReactionBatcher.subscribe_to_new_votes(talk.slug)
+
+    reply
+    |> Map.put(:polls, Polls.list_poll_titles(talk.id))
+    |> put_in([:tuning, :votes_interval_ms], ReactionBatcher.tick_ms())
   end
 
   defp put_polls(reply, _talk, false), do: reply
 
   def handle_info(:polls_changed, socket) do
     push(socket, "polls_changed", %{polls: Polls.list_poll_titles(socket.assigns.talk.id)})
+    {:noreply, socket}
+  end
+
+  def handle_info(%Phoenix.Socket.Broadcast{event: "new_votes", payload: payload}, socket) do
+    push(socket, "new_votes", payload)
     {:noreply, socket}
   end
 

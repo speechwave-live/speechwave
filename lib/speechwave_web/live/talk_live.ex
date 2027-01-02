@@ -311,7 +311,11 @@ defmodule SpeechwaveWeb.TalkLive do
 
   defp cast_vote(socket, option) do
     case Polls.cast_vote(socket.assigns.talk.id, option.id, participant_id(socket)) do
-      {:ok, _vote} ->
+      {:ok, first_or_again} ->
+        # Only now that the Vote is saved.
+        if first_or_again == :first,
+          do: Speechwave.ReactionBatcher.add_first_vote(socket.assigns.talk.slug)
+
         socket
         |> announce_vote(option)
         |> assign(voted_option_id: option.id, vote_failed?: false, unsaved_vote: nil)
