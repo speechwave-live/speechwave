@@ -117,8 +117,9 @@ defmodule SpeechwaveWeb.TalkLive do
     socket =
       socket
       |> put_client_id(params)
-      |> assign(unsaved_vote: params["unsaved_vote"], announced_poll: params["shown_poll"])
       |> claim_place()
+      |> assign(:unsaved_vote, params["unsaved_vote"])
+      |> put_shown_poll(params["shown_poll"])
       |> load_vote()
 
     {:noreply, socket}
@@ -341,6 +342,12 @@ defmodule SpeechwaveWeb.TalkLive do
 
   # The same fallback as for a Place, so that every Vote has a key.
   defp participant_id(%{assigns: assigns}), do: assigns.client_id || assigns.connection_id
+
+  # Only while that Poll is still open. If it closed, its next opening is news.
+  defp put_shown_poll(%{assigns: %{open_poll: poll}} = socket, id) do
+    shown? = poll != nil and to_string(poll.id) == id
+    assign(socket, :announced_poll, if(shown?, do: id))
+  end
 
   defp put_client_id(%{assigns: %{client_id: nil}} = socket, %{"id" => id})
        when is_binary(id) do

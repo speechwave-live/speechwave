@@ -42,13 +42,13 @@ defmodule SpeechwaveWeb.E2E.PollSwitchTest do
   # seconds later, so that a slow test run can't miss the 0.6 seconds.
   defp tap_as_it_appears(conn, selector) do
     evaluate(conn, """
-    window.earlyTaps = 0
-    const tap = () => { document.querySelector(`#{selector}`).click(); window.earlyTaps++ }
+    window.earlyTapsDone = false
+    const tap = () => document.querySelector(`#{selector}`).click()
     const observer = new MutationObserver(() => {
       if (!document.querySelector(`#{selector}`)) return
       observer.disconnect()
       tap()
-      setTimeout(tap, 300)
+      setTimeout(() => { tap(); window.earlyTapsDone = true }, 300)
     })
     observer.observe(document.body, {childList: true, subtree: true})
     """)
@@ -56,7 +56,7 @@ defmodule SpeechwaveWeb.E2E.PollSwitchTest do
 
   defp wait_out_tap_guard(conn) do
     Process.sleep(700)
-    evaluate(conn, "window.earlyTaps", &assert(&1 in [nil, 2]))
+    evaluate(conn, "window.earlyTapsDone !== false", &assert/1)
   end
 
   # Everything a screen reader is told from here on, in order.
@@ -120,12 +120,12 @@ defmodule SpeechwaveWeb.E2E.PollSwitchTest do
 
       # The selector is Playwright's, so the page waits for the title itself.
       evaluate(conn, """
-      window.earlyTaps = 0
+      window.earlyTapsDone = false
       new MutationObserver((_changes, observer) => {
         if (!document.querySelector("#poll-title").textContent.includes("And now?")) return
         observer.disconnect()
         document.querySelector("#{@option_b}").click()
-        window.earlyTaps = 2
+        window.earlyTapsDone = true
       }).observe(document.body, {childList: true, characterData: true, subtree: true})
       """)
 

@@ -150,6 +150,18 @@ defmodule SpeechwaveWeb.PollSwitchTest do
       assert_said(ctx.view, "Poll open: Which one? Choose from A to B. You voted B.")
     end
 
+    # As after a server restart, when the phone is back before the extension.
+    test "is told when that Poll reopens later", ctx do
+      shown_poll = poll_id(ctx.view)
+      report(ctx.extension, 4)
+      {:ok, view, _html} = live(ctx.conn, "/t/#{ctx.talk.slug}")
+      render_hook(view, "participant_key", %{"id" => ctx.browser, "shown_poll" => shown_poll})
+      assert_emoji(view)
+
+      report(ctx.extension, 3, ctx.poll.id)
+      assert_said(view, "Poll open: Which one? Choose from A to B. You voted B.")
+    end
+
     test "is told that a Vote was saved after all", ctx do
       params = %{
         "id" => ctx.browser,
