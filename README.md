@@ -59,6 +59,7 @@ Add, remove, or reorder emojis here. No other changes needed: the template loops
 | `assets/js/hooks/emoji_buttons.js`                                                      | Client-side 5s cooldown UI                                     |
 | `assets/js/hooks/emoji_stream.js`                                                       | Floating emoji animation on `new_reaction` event               |
 | `assets/js/hooks/participant_key.js`                                                    | Sends the browser's anonymous id, which claims a Place         |
+| `assets/js/hooks/poll_switch.js`                                                        | Ignores early taps and keeps focus as a Poll opens or closes   |
 | [speechwave-live/chrome-extension](https://github.com/speechwave-live/chrome-extension) | Chrome Manifest V3 extension (separate repo)                   |
 
 ## Stack

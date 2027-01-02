@@ -5,73 +5,89 @@
     data-talk-slug={@talk.slug}
     class="participant-page p-6 max-w-md mx-auto"
   >
-    <%= if @open_poll do %>
-      <p id="poll-talk-title" class="mb-1 text-sm text-steel">{@talk.title}</p>
-      <h1 id="poll-title" class="mb-5 text-2xl font-bold leading-tight break-words">
-        {@open_poll.title}
-      </h1>
-    <% else %>
-      <h1 class="text-2xl font-bold mb-2">{@talk.title}</h1>
-    <% end %>
-    <%= if @place == :full do %>
-      <div
-        id="talk-full"
-        class="rounded-lg border border-hairline bg-canvas p-4 flex flex-col gap-3"
-      >
-        <h2 class="text-lg font-semibold">This talk has reached its participant limit</h2>
-        <p class="text-steel">
-          It has reached its limit of {@participant_limit} people connected at once.
-          The page isn't broken. When someone leaves, a place opens up.
-        </p>
-        <a
-          id="try-again"
-          href={~p"/t/#{@talk.slug}"}
-          class="self-start rounded-md bg-ink px-4 py-2 font-semibold text-canvas hover:bg-charcoal"
+    <%!-- Always on the page, because a screen reader only notices changes to an
+    element that is already there. --%>
+    <p id="poll-status" role="status" class="sr-only">{@announcement}</p>
+    <div id="poll-switch" phx-hook="PollSwitch" data-poll-id={@open_poll && @open_poll.id}>
+      <%= if @open_poll do %>
+        <p id="poll-talk-title" class="mb-1 text-sm text-steel">{@talk.title}</p>
+        <h1
+          id="poll-title"
+          tabindex="-1"
+          class="mb-5 text-2xl font-bold leading-tight break-words"
         >
-          Try again
-        </a>
-      </div>
-    <% else %>
-      <p :if={!@open_poll} class="text-steel mb-6">
-        React live! Your emoji appears on the speaker's screen
-      </p>
-
-      <div
-        :if={!@open_poll or !Polls.typed_answers?(@open_poll.options)}
-        id="emoji-stream"
-        phx-hook="EmojiStream"
-        phx-update="ignore"
-        class="relative h-32 w-full overflow-hidden mb-6"
-      >
-      </div>
-
-      <.poll_options
-        :if={@open_poll}
-        poll={@open_poll}
-        typed?={Polls.typed_answers?(@open_poll.options)}
-        voted_option_id={@voted_option_id}
-        vote_failed?={@vote_failed?}
-      />
-
-      <div
-        :if={!@open_poll}
-        id="emoji-buttons"
-        phx-hook="EmojiButtons"
-        class="flex flex-col gap-2"
-      >
-        <div class="flex gap-3 flex-wrap">
-          <%= for emoji <- @emojis do %>
-            <button
-              phx-click="react"
-              phx-value-emoji={emoji}
-              class="text-3xl hover:scale-125 transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
-            >
-              {emoji}
-            </button>
-          <% end %>
+          {@open_poll.title}
+        </h1>
+      <% else %>
+        <h1 class="text-2xl font-bold mb-2">{@talk.title}</h1>
+      <% end %>
+      <%= if @place == :full do %>
+        <div
+          id="talk-full"
+          class="rounded-lg border border-hairline bg-canvas p-4 flex flex-col gap-3"
+        >
+          <h2 class="text-lg font-semibold">This talk has reached its participant limit</h2>
+          <p class="text-steel">
+            It has reached its limit of {@participant_limit} people connected at once.
+            The page isn't broken. When someone leaves, a place opens up.
+          </p>
+          <a
+            id="try-again"
+            href={~p"/t/#{@talk.slug}"}
+            class="self-start rounded-md bg-ink px-4 py-2 font-semibold text-canvas hover:bg-charcoal"
+          >
+            Try again
+          </a>
         </div>
-        <span class="cooldown-label text-sm text-steel">Tap to react</span>
-      </div>
-    <% end %>
+      <% else %>
+        <p :if={!@open_poll} class="text-steel mb-6">
+          React live! Your emoji appears on the speaker's screen
+        </p>
+
+        <div
+          :if={!@open_poll or !Polls.typed_answers?(@open_poll.options)}
+          id="emoji-stream"
+          phx-hook="EmojiStream"
+          phx-update="ignore"
+          class="relative h-32 w-full overflow-hidden mb-6"
+        >
+        </div>
+
+        <.poll_options
+          :if={@open_poll}
+          poll={@open_poll}
+          typed?={Polls.typed_answers?(@open_poll.options)}
+          voted_option_id={@voted_option_id}
+          vote_failed?={@vote_failed?}
+        />
+
+        <div
+          :if={!@open_poll}
+          id="emoji-buttons"
+          phx-hook="EmojiButtons"
+          role="group"
+          aria-label="Emoji reactions"
+          tabindex="-1"
+          class="flex flex-col gap-2"
+        >
+          <div class="flex gap-3 flex-wrap">
+            <%= for emoji <- @emojis do %>
+              <button
+                phx-click="react"
+                phx-value-emoji={emoji}
+                class="text-3xl hover:scale-125 transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                {emoji}
+              </button>
+            <% end %>
+          </div>
+          <span class="cooldown-label text-sm text-steel">Tap to react</span>
+        </div>
+        <%!-- Below the emoji, so that they don't move when it disappears. --%>
+        <p :if={@poll_closed} id="poll-closed" class="mt-3 text-sm font-medium">
+          {@poll_closed}
+        </p>
+      <% end %>
+    </div>
   </div>
 </Layouts.app>

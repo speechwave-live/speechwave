@@ -27,6 +27,8 @@ defmodule SpeechwaveWeb.E2E.VotingTest do
       conn
       |> visit("/t/#{talk.slug}")
       |> assert_has("#poll-options")
+      # The page ignores taps for 0.6 seconds after the options appear.
+      |> tap(fn _ -> Process.sleep(700) end)
       |> click(option("A"))
       |> assert_has(chosen("A"))
 

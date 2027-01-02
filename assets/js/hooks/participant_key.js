@@ -13,6 +13,7 @@ import {participantKey} from "../participant_key"
 function sendParticipantKey(hook) {
   hook.participantKey ??= participantKey(hook.el.dataset.talkSlug)
   const params = {id: hook.participantKey}
+  if (hook.shownPoll) params.shown_poll = hook.shownPoll
   if (hook.unsavedVote) params.unsaved_vote = hook.unsavedVote
   hook.pushEvent("participant_key", params)
     // Kept until the server has it, in case the connection drops again first.
@@ -22,6 +23,15 @@ function sendParticipantKey(hook) {
     .catch(() => {})
 }
 
+// Putting the text in again makes a screen reader say it each time, not only the
+// first.
+function sayVoteFailed(hook) {
+  const message = hook.el.querySelector("#vote-failed")
+  if (!message) return
+  message.removeAttribute("hidden")
+  message.textContent = message.textContent
+}
+
 const isChosen = option => option.getAttribute("aria-pressed") === "true"
 
 // Without a connection the server can't say that a Vote wasn't saved, so the
@@ -29,12 +39,13 @@ const isChosen = option => option.getAttribute("aria-pressed") === "true"
 // the Vote may have been saved with only the answer lost.
 function voteFailed(hook) {
   hook.unsavedVote = hook.tappedOption
-  hook.el.querySelector("#vote-failed")?.removeAttribute("hidden")
+  sayVoteFailed(hook)
 }
 
 const ParticipantKey = {
   mounted() {
     sendParticipantKey(this)
+    this.handleEvent("vote_failed", () => sayVoteFailed(this))
 
     this.el.addEventListener("click", e => {
       const option = e.target.closest("#poll-options button")
@@ -50,6 +61,8 @@ const ParticipantKey = {
   // Called again each time an attempt to reconnect fails.
   disconnected() {
     this.offline = true
+    // After a reconnect the server starts afresh and would announce this Poll again.
+    this.shownPoll = this.el.querySelector("#poll-switch").dataset.pollId
     const waiting = [...this.el.querySelectorAll("#poll-options .phx-click-loading")]
     waiting.forEach(option => option.classList.remove("phx-click-loading"))
     if (waiting.some(option => !isChosen(option))) voteFailed(this)

@@ -28,12 +28,13 @@ import CopyToClipboard from "./hooks/copy_to_clipboard"
 import EmojiButtons from "./hooks/emoji_buttons"
 import EmojiStream from "./hooks/emoji_stream"
 import ParticipantKey from "./hooks/participant_key"
+import PollSwitch from "./hooks/poll_switch"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, CopyToClipboard, EmojiButtons, EmojiStream, ParticipantKey},
+  hooks: {...colocatedHooks, CopyToClipboard, EmojiButtons, EmojiStream, ParticipantKey, PollSwitch},
 })
 
 // Show progress bar on live navigation and form submits
