@@ -99,6 +99,11 @@ defmodule SpeechwaveWeb.NewVotesTest do
       view = join_talk(ctx.conn, ctx.talk)
       assert_poll_open(view, "Letters?")
       assert has_element?(view, "#emoji-stream")
+
+      # Voters see their own ✨ too, as they do their own Reactions.
+      vote(view, "A")
+      :ok = ReactionBatcher.flush()
+      assert_push_event(view, "reactions_batch", %{emojis: ["✨"]}, @push_timeout)
     end
   end
 
