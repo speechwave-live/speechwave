@@ -19,8 +19,8 @@
 - `lib/speechwave/accounts/.ex` — imported by **5** files
 - `lib/speechwave/reactions/reaction.ex` — imported by **5** files
 - `lib/speechwave/talks/talk.ex` — imported by **5** files
+- `lib/speechwave/polls.ex` — imported by **5** files
 - `lib/speechwave_web/user_auth.ex` — imported by **5** files
-- `lib/speechwave/polls.ex` — imported by **4** files
 - `lib/speechwave/talks/session.ex` — imported by **4** files
 
 ## Import Map (who imports what)

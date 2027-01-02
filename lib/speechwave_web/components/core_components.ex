@@ -119,6 +119,28 @@ defmodule SpeechwaveWeb.CoreComponents do
   end
 
   @doc """
+  The warning for a Speaker whose connected Chrome extension is too old for
+  Polls. See `SpeechwaveWeb.ExtensionConnections.too_old_for_polls?/2`.
+  """
+  attr :class, :any, default: nil
+
+  def old_extension_warning(assigns) do
+    ~H"""
+    <p
+      id="old-extension-warning"
+      role="status"
+      class={[
+        "flex items-start gap-2 rounded-lg border border-[#c37d0d] bg-white p-3 text-sm text-gray-900",
+        @class
+      ]}
+    >
+      <.icon name="hero-exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-[#c37d0d]" />
+      Your Chrome extension is too old for Polls. Update it to use them.
+    </p>
+    """
+  end
+
+  @doc """
   Renders an input with label and error messages.
 
   A `Phoenix.HTML.FormField` may be passed as argument,

@@ -9,10 +9,8 @@ defmodule SpeechwaveWeb.ReactionChannel do
   # Audience size limits are NOT handled here (see Speechwave.ParticipantPlaces).
   # The only connection limit here is an account-sharing guardrail: one user
   # may have at most @max_extension_connections extension connections open at
-  # the same time, across all of their talks. Each connection registers itself
-  # in Phoenix Presence on the topic "speakers:<user id>". Presence removes
-  # the entry automatically when the channel process exits, so we never need
-  # to clean up by hand.
+  # the same time, across all of their talks (see
+  # SpeechwaveWeb.ExtensionConnections).
   use Phoenix.Channel
 
   alias Speechwave.Accounts
@@ -20,6 +18,7 @@ defmodule SpeechwaveWeb.ReactionChannel do
   alias Speechwave.Plans
   alias Speechwave.Polls
   alias Speechwave.Talks
+  alias SpeechwaveWeb.ExtensionConnections
   alias SpeechwaveWeb.Presence
 
   require Logger
@@ -42,10 +41,16 @@ defmodule SpeechwaveWeb.ReactionChannel do
 
             send(self(), :after_join)
 
-            reply = user |> join_payload() |> put_polls(talk, params)
+            supports_polls? = supports_polls?(params)
+            reply = user |> join_payload() |> put_polls(talk, supports_polls?)
 
             {:ok, Speechwave.ApiVersion.join_reply(reply, api_version),
-             assign(socket, talk: talk, user: user, api_version: api_version)}
+             assign(socket,
+               talk: talk,
+               user: user,
+               api_version: api_version,
+               supports_polls?: supports_polls?
+             )}
 
           {:error, reason} ->
             reject_join(reason, api_version)
@@ -95,11 +100,11 @@ defmodule SpeechwaveWeb.ReactionChannel do
     do: {:reply, {:error, %{reason: wire_reason(reason, socket.assigns.api_version)}}, socket}
 
   # Counts this user's live extension connections. This check and the later
-  # Presence.track in :after_join are not atomic, so two joins that arrive at
+  # ExtensionConnections.track in :after_join are not atomic, so two joins that arrive at
   # the same instant can both pass. That is acceptable: the limit is a soft
   # guardrail against account sharing, not a billing boundary.
   defp under_connection_limit?(user) do
-    map_size(Presence.list("speakers:#{user.id}")) < @max_extension_connections
+    ExtensionConnections.count(user) < @max_extension_connections
   end
 
   defp join_payload(user) do
@@ -116,19 +121,18 @@ defmodule SpeechwaveWeb.ReactionChannel do
     }
   end
 
+  defp supports_polls?(%{"supports" => supports}) when is_list(supports), do: "polls" in supports
+  defp supports_polls?(_params), do: false
+
   # Only an extension that says it supports Polls is told about them. Others
   # keep working for Reactions.
-  defp put_polls(reply, talk, %{"supports" => supports}) when is_list(supports) do
-    if "polls" in supports do
-      # Subscribes before reading, so a change in between isn't missed.
-      Polls.subscribe_to_changes(talk.id)
-      Map.put(reply, :polls, Polls.list_poll_titles(talk.id))
-    else
-      reply
-    end
+  defp put_polls(reply, talk, true) do
+    # Subscribes before reading, so a change in between isn't missed.
+    Polls.subscribe_to_changes(talk.id)
+    Map.put(reply, :polls, Polls.list_poll_titles(talk.id))
   end
 
-  defp put_polls(reply, _talk, _params), do: reply
+  defp put_polls(reply, _talk, false), do: reply
 
   def handle_info(:polls_changed, socket) do
     push(socket, "polls_changed", %{polls: Polls.list_poll_titles(socket.assigns.talk.id)})
@@ -141,13 +145,11 @@ defmodule SpeechwaveWeb.ReactionChannel do
         joined_at: System.system_time(:second)
       })
 
-    # Track this connection under the user's own topic too, so the join check
-    # can count connections across all of the user's talks. `self()` is the
-    # channel process, so each connection gets a distinct key.
-    {:ok, _} =
-      Presence.track(self(), "speakers:#{socket.assigns.user.id}", "conn:#{inspect(self())}", %{
-        joined_at: System.system_time(:second)
-      })
+    # Track this connection under the user too, so the join check can count
+    # connections across all of the user's talks, and the Speaker's pages can
+    # warn about an extension that is too old for Polls.
+    %{user: user, talk: talk, supports_polls?: supports_polls?} = socket.assigns
+    {:ok, _} = ExtensionConnections.track(user, talk, supports_polls?)
 
     {:noreply, socket}
   end

@@ -2,12 +2,16 @@ defmodule SpeechwaveWeb.DashboardLive do
   use SpeechwaveWeb, :live_view
 
   alias Speechwave.Plans
+  alias Speechwave.Polls
   alias Speechwave.Talks
   alias Speechwave.Talks.Talk
+  alias SpeechwaveWeb.ExtensionConnections
 
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
     user = scope.user
+
+    if connected?(socket), do: ExtensionConnections.subscribe(user)
 
     {:ok,
      assign(socket,
@@ -23,11 +27,16 @@ defmodule SpeechwaveWeb.DashboardLive do
        full_session_count: Talks.count_full_sessions_this_month(scope),
        monthly_session_limit: Plans.limit(:full_sessions_per_month, user.plan),
        participant_limit: Plans.limit(:participant_limit, user.plan),
-       qr_cache: %{}
+       qr_cache: %{},
+       old_extension?: false
      )}
   end
 
   def handle_params(_params, _uri, socket), do: {:noreply, socket}
+
+  # One of the Speaker's Chrome extensions has connected or disconnected.
+  def handle_info(%Phoenix.Socket.Broadcast{event: "presence_diff"}, socket),
+    do: {:noreply, assign_old_extension(socket)}
 
   def handle_event("validate", %{"talk" => attrs}, socket) do
     slug =
@@ -50,7 +59,8 @@ defmodule SpeechwaveWeb.DashboardLive do
         qr = Speechwave.QRCode.to_data_uri(url)
 
         {:noreply,
-         assign(socket,
+         socket
+         |> assign(
            created_talk: talk,
            talks: Talks.list_talks(scope),
            form: to_form(Talk.changeset(%Talk{}, %{})),
@@ -60,7 +70,8 @@ defmodule SpeechwaveWeb.DashboardLive do
            sessions: [],
            renaming_session_id: nil,
            rename_form: nil
-         )}
+         )
+         |> assign_old_extension()}
 
       {:error, changeset} ->
         {:noreply, assign(socket, form: to_form(changeset))}
@@ -80,7 +91,8 @@ defmodule SpeechwaveWeb.DashboardLive do
         sessions = Talks.list_sessions(talk.id)
 
         {:noreply,
-         assign(socket,
+         socket
+         |> assign(
            selected_talk: talk,
            selected_talk_url: url,
            selected_qr_data_uri: qr,
@@ -88,7 +100,8 @@ defmodule SpeechwaveWeb.DashboardLive do
            sessions: sessions,
            renaming_session_id: nil,
            rename_form: nil
-         )}
+         )
+         |> assign_old_extension()}
     end
   end
 
@@ -146,6 +159,20 @@ defmodule SpeechwaveWeb.DashboardLive do
 
   def handle_event("clipboard_copy", %{"message" => message}, socket) do
     {:noreply, put_flash(socket, :info, message)}
+  end
+
+  # Whether the selected Talk's panel warns that the connected Chrome extension
+  # is too old for the Talk's Polls.
+  defp assign_old_extension(%{assigns: %{selected_talk: nil}} = socket), do: socket
+
+  defp assign_old_extension(socket) do
+    %{current_scope: scope, selected_talk: talk} = socket.assigns
+
+    assign(socket,
+      old_extension?:
+        ExtensionConnections.too_old_for_polls?(scope.user, talk) and
+          Polls.list_polls(scope, talk.id) != []
+    )
   end
 
   defp talk_url(talk), do: SpeechwaveWeb.Endpoint.url() <> "/t/#{talk.slug}"

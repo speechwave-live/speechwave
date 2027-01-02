@@ -40,9 +40,14 @@ defmodule SpeechwaveWeb.PollCase do
   end
 
   # SQLite hands out the same talk ids again after each test's rollback, so a
-  # slide or Place left by the previous test could be taken for this one's.
+  # slide, Place or connected extension left by the previous test could be taken
+  # for this one's.
   def set_up_poll(_context) do
-    for server <- [Speechwave.CurrentSlides, Speechwave.ParticipantPlaces] do
+    for server <- [
+          Speechwave.CurrentSlides,
+          Speechwave.ParticipantPlaces,
+          SpeechwaveWeb.Presence
+        ] do
       :ok = Supervisor.terminate_child(Speechwave.Supervisor, server)
       {:ok, _pid} = Supervisor.restart_child(Speechwave.Supervisor, server)
     end
@@ -57,15 +62,19 @@ defmodule SpeechwaveWeb.PollCase do
     {:ok, user: user, talk: talk, poll: poll, extension: connect_extension(talk, user)}
   end
 
-  def connect_extension(talk, user) do
+  # `params` are what the extension says about itself when it joins.
+  def connect_extension(
+        talk,
+        user,
+        params \\ %{"api_version" => 2, "supports" => ["polls"]}
+      ) do
     {:ok, _, channel} =
       SpeechwaveWeb.UserSocket
       |> ChannelTest.socket(nil, %{})
-      |> ChannelTest.subscribe_and_join("reactions:#{talk.slug}", %{
-        "api_key" => user.api_key,
-        "api_version" => 2,
-        "supports" => ["polls"]
-      })
+      |> ChannelTest.subscribe_and_join(
+        "reactions:#{talk.slug}",
+        Map.put(params, "api_key", user.api_key)
+      )
 
     channel
   end
