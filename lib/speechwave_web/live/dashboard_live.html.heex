@@ -166,6 +166,8 @@
           >
             <h2 class="text-lg font-semibold text-gray-800 mb-3">{@selected_talk.title}</h2>
 
+            <.old_extension_warning :if={@old_extension?} class="mb-4" />
+
             <p class="text-xs font-medium text-gray-500 mb-1">URL for your audience:</p>
             <div class="flex items-center gap-2 mb-4">
               <a

@@ -24,6 +24,7 @@ defmodule SpeechwaveWeb.PollsLive do
   alias Speechwave.Polls.PollOption
   alias Speechwave.Polls.ResultsDrawing
   alias Speechwave.Talks
+  alias SpeechwaveWeb.ExtensionConnections
 
   @starting_options 4
   # For pictures of results, by the option's position: one for each option a
@@ -44,6 +45,9 @@ defmodule SpeechwaveWeb.PollsLive do
     scope = socket.assigns.current_scope
     talk = Talks.get_talk!(scope, talk_id)
 
+    # Subscribes before reading, so a change in between isn't missed.
+    if connected?(socket), do: ExtensionConnections.subscribe(scope.user)
+
     {:ok,
      socket
      |> assign(
@@ -55,9 +59,14 @@ defmodule SpeechwaveWeb.PollsLive do
        example_poll: @example_poll,
        new_poll_id: nil
      )
+     |> assign_old_extension()
      |> close_form()
      |> load_polls()}
   end
+
+  # One of the Speaker's Chrome extensions has connected or disconnected.
+  def handle_info(%Phoenix.Socket.Broadcast{event: "presence_diff"}, socket),
+    do: {:noreply, assign_old_extension(socket)}
 
   # The form has closed since the event was sent, for example after a double
   # click on "Save poll".
@@ -166,6 +175,11 @@ defmodule SpeechwaveWeb.PollsLive do
 
   def handle_event("clipboard_copy", %{"message" => message}, socket) do
     {:noreply, put_flash(socket, :info, message)}
+  end
+
+  defp assign_old_extension(socket) do
+    %{current_scope: scope, talk: talk} = socket.assigns
+    assign(socket, old_extension?: ExtensionConnections.too_old_for_polls?(scope.user, talk))
   end
 
   defp save_poll(socket, %{poll: %Poll{id: nil}} = draft),

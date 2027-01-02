@@ -3,9 +3,9 @@
 > **Stack:** phoenix | ecto | unknown | elixir
 > **Monorepo:** assets, speechwave-load-test
 
-> 15 routes (3 inferred) + 3 ws | 12 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 7 events | 85% test coverage
-> **Token savings:** this file is ~2,800 tokens. Without it, AI exploration would cost ~25,200 tokens. **Saves ~22,400 tokens per conversation.**
-> **Last scanned:** 2027-01-01 23:52 — re-run after significant changes
+> 15 routes (3 inferred) + 3 ws | 12 models | 0 components | 1 lib files | 9 env vars | 1 middleware | 6 events | 85% test coverage
+> **Token savings:** this file is ~2,800 tokens. Without it, AI exploration would cost ~25,000 tokens. **Saves ~22,200 tokens per conversation.**
+> **Last scanned:** 2027-01-02 00:16 — re-run after significant changes
 
 ---
 
@@ -184,8 +184,8 @@
 - `lib/speechwave/accounts/.ex` — imported by **5** files
 - `lib/speechwave/reactions/reaction.ex` — imported by **5** files
 - `lib/speechwave/talks/talk.ex` — imported by **5** files
+- `lib/speechwave/polls.ex` — imported by **5** files
 - `lib/speechwave_web/user_auth.ex` — imported by **5** files
-- `lib/speechwave/polls.ex` — imported by **4** files
 - `lib/speechwave/talks/session.ex` — imported by **4** files
 
 ## Import Map (who imports what)
@@ -209,7 +209,6 @@
 - `slides:#{talk.slug}` [channel] — `lib/speechwave_web/live/talk_live.ex`
 - `audience:#{a}` [channel] — `test/speechwave/reaction_batcher_test.exs`
 - `audience:#{b}` [channel] — `test/speechwave/reaction_batcher_test.exs`
-- `speakers:#{user.id}` [channel] — `test/speechwave_web/channels/reaction_channel_test.exs`
 - `reactions:#{talk.slug}` [channel] — `test/speechwave_web/live/talk_live_test.exs`
 - `user:#{user.id}:disconnect` [channel] — `test/speechwave_web/live/user_live/settings_test.exs`
 
@@ -218,7 +217,7 @@
 # Test Coverage
 
 > **85%** of routes and models are covered by tests
-> 80 test files found
+> 81 test files found
 
 ## Covered Routes
 

@@ -25,6 +25,8 @@
         Polls need an up-to-date Chrome extension.
       </p>
 
+      <.old_extension_warning :if={@old_extension?} class="mb-6" />
+
       <p
         :if={@limit_reached?}
         id="poll-limit-message"
